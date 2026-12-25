@@ -1,0 +1,37 @@
+business_unit,month,forecast_headcount
+Finance,2026-10-01,614
+Finance,2026-11-01,614
+Finance,2026-12-01,614
+Finance,2027-01-01,614
+Finance,2027-02-01,614
+Finance,2027-03-01,614
+Language Services,2026-10-01,2427
+Language Services,2026-11-01,2432
+Language Services,2026-12-01,2437
+Language Services,2027-01-01,2441
+Language Services,2027-02-01,2445
+Language Services,2027-03-01,2450
+Operations,2026-10-01,1576
+Operations,2026-11-01,1579
+Operations,2026-12-01,1581
+Operations,2027-01-01,1583
+Operations,2027-02-01,1585
+Operations,2027-03-01,1588
+People,2026-10-01,635
+People,2026-11-01,635
+People,2026-12-01,635
+People,2027-01-01,635
+People,2027-02-01,635
+People,2027-03-01,635
+Sales,2026-10-01,1147
+Sales,2026-11-01,1148
+Sales,2026-12-01,1148
+Sales,2027-01-01,1149
+Sales,2027-02-01,1149
+Sales,2027-03-01,1150
+Technology,2026-10-01,1766
+Technology,2026-11-01,1767
+Technology,2026-12-01,1767
+Technology,2027-01-01,1768
+Technology,2027-02-01,1768
+Technology,2027-03-01,1768

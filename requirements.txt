@@ -1,0 +1,17 @@
+# Direct dependencies at the versions last run (Python 3.13). Installs use requirements.lock, which adds
+# every indirect dependency and a hash for each file. After a change here, rebuild both locks (see README).
+altair==6.3.0
+duckdb==1.5.6
+fastapi==0.143.0
+Jinja2==3.1.6
+lifelines==0.30.3
+lightgbm==4.7.0
+numpy==2.5.4
+pandas==2.3.3
+pyarrow==25.0.1
+PyYAML==6.0.3
+scikit-learn==1.9.1
+shap==0.53.0
+statsmodels==0.15.0
+streamlit==1.65.0
+uvicorn==0.54.0

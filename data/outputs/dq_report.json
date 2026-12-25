@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "unique_worker",
+      "description": "Each pseudonymised worker appears once",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "history_has_worker",
+      "description": "Every job-history row belongs to a known worker",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "manager_exists",
+      "description": "Every manager reference points to a known worker",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "application_has_req",
+      "description": "Every application belongs to a known requisition",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "snapshot_has_job",
+      "description": "Every monthly snapshot has a job record and a pay range",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "compa_plausible",
+      "description": "Compa-ratios sit inside a plausible 0.5-1.6 band",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "payroll_reconciles",
+      "description": "HRIS month-end headcount equals payroll paid headcount per legal entity",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "ats_hires_reconcile",
+      "description": "External ATS hires per month equal HRIS new joiners per month",
+      "failing_rows": 0,
+      "passed": true
+    },
+    {
+      "check": "ingest_contract",
+      "description": "Every source row meets its schema contract",
+      "failing_rows": 0,
+      "passed": true,
+      "detail": {}
+    }
+  ]
+}

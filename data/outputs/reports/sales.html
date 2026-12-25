@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRBP pack – Sales – September 2026</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#ffffff; --panel:#f6f7f9;
+          --good:#1b7f4b; --bad:#b3261e; --accent:#2c5fa8; --warn:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:24px 16px 48px; }
+  header h1 { margin:0 0 4px; font-size:24px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .banner { background:#fff6e0; border:1px solid #f0d58c; color:var(--warn); padding:8px 12px; border-radius:6px; margin:12px 0 20px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  nav a { font-size:12px; padding:3px 8px; border:1px solid var(--line); border-radius:999px; color:var(--accent); text-decoration:none; }
+  nav a.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  h2 { font-size:17px; margin:28px 0 10px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .tile .label { font-size:12px; color:var(--muted); }
+  .tile .value { font-size:24px; font-weight:600; margin:2px 0; }
+  .tile .chg { font-size:12px; }
+  .tile svg { color:var(--accent); display:block; margin-top:6px; max-width:100%; }
+  .good { color:var(--good); } .bad { color:var(--bad); } .neutral { color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .band { font-size:11px; padding:2px 6px; border-radius:4px; }
+  .band.high { background:#fde7e5; color:var(--bad); } .band.watch { background:#fff3d6; color:var(--warn); }
+  .band.normal { background:#e7f4ec; color:var(--good); } .band.suppressed { background:#eceef2; color:var(--muted); }
+  .alert { border-left:3px solid var(--bad); padding:6px 10px; margin:6px 0; background:var(--panel); }
+  .alert.medium { border-color:var(--warn); }
+  .note { color:var(--muted); font-size:12px; }
+  footer { margin-top:36px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:10px; }
+  @media print { nav { display:none; } .tile, table { break-inside:avoid; } main { padding:0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <nav><a href="all.html" class="">Company</a><a href="finance.html" class="">Finance</a><a href="language-services.html" class="">Language Services</a><a href="operations.html" class="">Operations</a><a href="people.html" class="">People</a><a href="sales.html" class="on">Sales</a><a href="technology.html" class="">Technology</a></nav>
+  <h1>Sales – monthly people pack</h1>
+  <p class="sub">As of September 2026 · data quality: <span class="good">all checks passed</span></p>
+  <div class="banner">Synthetic data. Every number in this pack comes from a simulated company built to test the pipeline; it describes no real organisation or person.</div>
+</header>
+
+<h2>Key indicators</h2>
+<div class="tiles">
+
+  <div class="tile" title="Active workers on the last day of the month.">
+    <div class="label">Headcount (month end)</div>
+    <div class="value">1,147</div>
+    <div class="chg neutral">+5 vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,23.2 9.6,13.6 19.1,13.6 28.7,23.2 38.3,15.2 47.8,15.2 57.4,28.0 67.0,21.6 76.5,24.8 86.1,21.6 95.7,23.2 105.2,12.0 114.8,20.0 124.3,23.2 133.9,26.4 143.5,31.2 153.0,37.6 162.6,42.4 172.2,44.0 181.7,39.2 191.3,21.6 200.9,8.8 210.4,12.0 220.0,4.0"/></svg>
+  </div>
+
+  <div class="tile" title="Voluntary exits in the trailing 12 months divided by the average month-end headcount over the same 12 months.">
+    <div class="label">Voluntary attrition (rolling 12 months)</div>
+    <div class="value">14.3%</div>
+    <div class="chg bad">+3.0 pts vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,22.7 9.6,35.0 19.1,30.8 28.7,32.6 38.3,38.7 47.8,44.0 57.4,39.8 67.0,37.4 76.5,35.8 86.1,34.2 95.7,36.8 105.2,43.7 114.8,35.2 124.3,29.2 133.9,25.7 143.5,20.6 153.0,10.2 162.6,4.0 172.2,6.5 181.7,10.6 191.3,15.8 200.9,21.0 210.4,18.5 220.0,14.3"/></svg>
+  </div>
+
+  <div class="tile" title="Exits flagged as regretted by the manager in the trailing 12 months over average headcount.">
+    <div class="label">Regretted attrition (rolling 12 months)</div>
+    <div class="value">4.3%</div>
+    <div class="chg bad">+1.5 pts vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,41.0 9.6,42.5 19.1,44.0 28.7,38.3 38.3,35.4 47.8,38.3 57.4,34.1 67.0,28.4 76.5,31.3 86.1,31.3 95.7,34.2 105.2,32.8 114.8,28.6 124.3,22.8 133.9,17.1 143.5,14.2 153.0,9.8 162.6,4.0 172.2,6.8 181.7,9.6 191.3,9.6 200.9,12.6 210.4,9.7 220.0,8.3"/></svg>
+  </div>
+
+  <div class="tile" title="Share of requisitions filled in the trailing 12 months that were filled by an existing employee.">
+    <div class="label">Internal fill rate (rolling 12 months)</div>
+    <div class="value">13.6%</div>
+    <div class="chg bad">-4.9 pts vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,18.0 9.6,17.8 19.1,6.8 28.7,4.0 38.3,5.1 47.8,5.6 57.4,16.2 67.0,13.6 76.5,13.1 86.1,12.7 95.7,14.0 105.2,15.6 114.8,15.1 124.3,11.5 133.9,21.0 143.5,27.9 153.0,33.2 162.6,36.5 172.2,34.5 181.7,31.9 191.3,34.3 200.9,34.8 210.4,40.9 220.0,44.0"/></svg>
+  </div>
+
+  <div class="tile" title="Median calendar days from requisition opened to filled, for requisitions filled in the month.">
+    <div class="label">Time to fill (median days, filled in month)</div>
+    <div class="value">–</div>
+    <div class="chg neutral">no comparison</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,36.4 10.0,9.7 20.0,4.0 30.0,21.1 40.0,44.0 50.0,36.4 60.0,42.1 70.0,32.6 80.0,32.6 90.0,40.2 100.0,25.0 110.0,9.7 120.0,34.5 130.0,13.5 140.0,25.0 150.0,32.6 160.0,21.1 170.0,7.8 180.0,42.1 190.0,36.4 200.0,9.7 210.0,44.0 220.0,42.1"/></svg>
+  </div>
+
+  <div class="tile" title="Accepted offers divided by all offers (accepted plus declined), by application month, trailing 12 months.">
+    <div class="label">Offer acceptance (rolling 12 months)</div>
+    <div class="value">47.6%</div>
+    <div class="chg good">+1.1 pts vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,19.6 9.6,11.6 19.1,8.6 28.7,11.2 38.3,9.0 47.8,24.2 57.4,15.9 67.0,17.0 76.5,36.8 86.1,4.0 95.7,23.2 105.2,31.7 114.8,18.3 124.3,17.2 133.9,40.2 143.5,44.0 153.0,19.6 162.6,38.0 172.2,29.1 181.7,27.9 191.3,13.5 200.9,43.9 210.4,26.4 220.0,10.4"/></svg>
+  </div>
+
+  <div class="tile" title="Hiring cost of externally filled requisitions in the trailing 12 months divided by their number, to the nearest 100 EUR.">
+    <div class="label">Cost per external hire (rolling 12 months, EUR)</div>
+    <div class="value">€1,900</div>
+    <div class="chg bad">+€100 vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,14.0 9.6,24.0 19.1,44.0 28.7,44.0 38.3,34.0 47.8,44.0 57.4,44.0 67.0,44.0 76.5,34.0 86.1,24.0 95.7,14.0 105.2,14.0 114.8,24.0 124.3,24.0 133.9,14.0 143.5,14.0 153.0,14.0 162.6,4.0 172.2,4.0 181.7,4.0 191.3,4.0 200.9,4.0 210.4,4.0 220.0,4.0"/></svg>
+  </div>
+
+  <div class="tile" title="Mean of each active worker&#39;s most recent quarterly engagement score; non-respondents excluded.">
+    <div class="label">Engagement (latest survey score, 1-5)</div>
+    <div class="value">3.56</div>
+    <div class="chg bad">no change vs last year</div>
+    <svg viewBox="0 0 220 48" width="220" height="48" role="img" aria-label="trend"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0.0,43.4 9.6,44.0 19.1,42.0 28.7,22.5 38.3,21.9 47.8,22.6 57.4,6.4 67.0,4.1 76.5,4.0 86.1,12.2 95.7,10.4 105.2,9.8 114.8,15.5 124.3,15.1 133.9,14.4 143.5,18.6 153.0,19.8 162.6,18.0 172.2,16.0 181.7,16.1 191.3,16.9 200.9,13.5 210.4,12.0 220.0,11.8"/></svg>
+  </div>
+
+</div>
+<p class="note">Hover a tile for its definition. Values for groups under 10 people are suppressed (–).</p>
+
+<h2>Alerts</h2>
+<div class="alert medium"><strong>attrition rising</strong> · Sales — Rolling 12-month voluntary attrition is 14.3%, up 3.0 points on a year ago.</div><div class="alert medium"><strong>team attrition risk</strong> · Sales - IN — Expected six-month voluntary exit rate 8.1% (~30 of 377), at least 1.25x the company rate. Main drivers: compa_ratio, engagement_score, months_since_promo. Suggested: HRBP review with the team lead.</div>
+
+
+<h2>Team attrition outlook (next six months)</h2>
+<p class="note">Team-level expected voluntary exits from the attrition model. No individual is scored or listed. Bands compare each team with the company rate (high ≥ 1.25×, watch ≥ 1.10×). Drivers are the actionable factors pushing the team's risk up the most. Model: all features logistic · PR-AUC 0.103 vs base rate 0.062 · top-10% recall 22%. On past data, high teams lost 6.9% against 5.8% for normal teams, so treat a band as a prompt to look, not a finding.</p>
+<div class="scroll"><table>
+  <tr><th>Team</th><th class="num">Headcount</th><th class="num">Expected exits</th><th class="num">Rate</th><th>Band</th><th>Main drivers</th></tr>
+  
+  <tr><td>Sales - IN</td><td class="num">377</td>
+      <td class="num">30.4</td>
+      <td class="num">8.1%</td>
+      <td><span class="band high">high</span></td><td>compa ratio, engagement score, months since promo</td></tr>
+  
+  <tr><td>Sales - US</td><td class="num">130</td>
+      <td class="num">10.0</td>
+      <td class="num">7.7%</td>
+      <td><span class="band watch">watch</span></td><td>compa ratio, rating, tenure months</td></tr>
+  
+  <tr><td>Sales - NL</td><td class="num">55</td>
+      <td class="num">3.6</td>
+      <td class="num">6.6%</td>
+      <td><span class="band normal">normal</span></td><td>compa ratio, training 12m, rating</td></tr>
+  
+  <tr><td>Sales - PL</td><td class="num">135</td>
+      <td class="num">8.9</td>
+      <td class="num">6.6%</td>
+      <td><span class="band normal">normal</span></td><td>rating, tenure months, months since promo</td></tr>
+  
+  <tr><td>Sales - SG</td><td class="num">54</td>
+      <td class="num">3.0</td>
+      <td class="num">5.5%</td>
+      <td><span class="band normal">normal</span></td><td>compa ratio, tenure months, rating</td></tr>
+  
+  <tr><td>Sales - ES</td><td class="num">81</td>
+      <td class="num">4.1</td>
+      <td class="num">5.0%</td>
+      <td><span class="band normal">normal</span></td><td>months since promo, compa ratio</td></tr>
+  
+  <tr><td>Sales - DE</td><td class="num">130</td>
+      <td class="num">5.7</td>
+      <td class="num">4.4%</td>
+      <td><span class="band normal">normal</span></td><td>months since promo</td></tr>
+  
+  <tr><td>Sales - GB</td><td class="num">185</td>
+      <td class="num">7.9</td>
+      <td class="num">4.3%</td>
+      <td><span class="band normal">normal</span></td><td>engagement score, months since promo, training 12m</td></tr>
+  
+</table></div>
+
+<h2>Headcount forecast</h2>
+<div class="scroll"><table><tr><th class="num">Oct 2026</th><th class="num">Nov 2026</th><th class="num">Dec 2026</th><th class="num">Jan 2027</th><th class="num">Feb 2027</th><th class="num">Mar 2027</th></tr>
+<tr><td class="num">1,147</td><td class="num">1,148</td><td class="num">1,148</td><td class="num">1,149</td><td class="num">1,149</td><td class="num">1,150</td></tr></table></div>
+<p class="note">Damped-trend exponential smoothing. On rolling-origin backtests it beat a 'no change' forecast in 2 of 6 business units, so treat it as a planning baseline, not a commitment.</p>
+
+
+<h2>Pay equity (company-wide categories)</h2>
+<div class="scroll"><table>
+  <tr><th>Category (family | level)</th><th class="num">Women</th><th class="num">Men</th><th class="num">Raw gap</th><th class="num">Adjusted gap</th><th class="num">95% CI</th></tr>
+  <tr><td>Engineering|4</td><td class="num">102</td><td class="num">181</td>
+    <td class="num">8.1%</td><td class="num">5.9%</td>
+    <td class="num">4.1% to 7.6%</td></tr><tr><td>Sales|3</td><td class="num">102</td><td class="num">147</td>
+    <td class="num">6.7%</td><td class="num">8.2%</td>
+    <td class="num">6.5% to 9.8%</td></tr><tr><td>Sales|4</td><td class="num">70</td><td class="num">117</td>
+    <td class="num">11.0%</td><td class="num">8.1%</td>
+    <td class="num">6.0% to 10.2%</td></tr>
+</table></div>
+<p class="note">Categories with an adjusted gap of 5% or more after country, tenure and rating. Under the EU Pay Transparency Directive these need a joint pay assessment unless an objective, gender-neutral reason explains them.</p>
+
+
+<footer>Generated by the people-analytics pipeline. KPI definitions live in src/pa/kpis.yaml; methods and limitations in docs/MODEL_CARD.md and docs/DPIA.md.</footer>
+</main>
+</body>
+</html>

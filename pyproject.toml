@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "people-analytics-automation"
+version = "1.0.0"
+description = "End-to-end people analytics and HR automation pipeline on synthetic HRIS data"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26", "pandas>=2.2", "pyarrow>=15", "duckdb>=1.1", "pyyaml>=6",
+  "scikit-learn>=1.5", "lightgbm>=4.3", "shap>=0.45", "statsmodels>=0.14", "lifelines>=0.29",
+  "jinja2>=3.1", "fastapi>=0.110", "uvicorn>=0.29", "streamlit>=1.35", "altair>=5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "httpx>=0.27", "ruff>=0.5", "mypy>=1.10", "types-PyYAML>=6"]
+
+[project.scripts]
+pa = "pa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pa = ["kpis.yaml", "reports/templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: full-scale recovery tests (several minutes)"]
+addopts = "-m 'not slow' -q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+src = ["src", "tests", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["B008", "E501"]  # line length is left to the formatter; long SQL strings stay readable
+
+[tool.mypy]
+files = ["src/pa"]
+strict = true
+# pandas, scikit-learn, lightgbm and similar libraries ship no type hints; their objects count as Any
+ignore_missing_imports = true
+
+[tool.coverage.report]
+fail_under = 90  # checked in CI; needs the whole fast suite
+exclude_also = ["if __name__ == .__main__.:"]

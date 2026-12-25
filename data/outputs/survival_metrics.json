@@ -1,0 +1,188 @@
+{
+  "person_months": 475893,
+  "voluntary_events": 5346,
+  "recovery": [
+    {
+      "term": "low_pay_per_tenth",
+      "planted": 0.35,
+      "estimate": 0.245,
+      "ci_low": 0.21,
+      "ci_high": 0.279,
+      "same_sign": true,
+      "ci_covers_planted": false,
+      "ratio_to_planted": 0.7
+    },
+    {
+      "term": "stagnation_36m",
+      "planted": 0.45,
+      "estimate": 0.389,
+      "ci_low": 0.32,
+      "ci_high": 0.457,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 0.86
+    },
+    {
+      "term": "manager_change_6m",
+      "planted": 0.55,
+      "estimate": 0.466,
+      "ci_low": 0.36,
+      "ci_high": 0.573,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 0.85
+    },
+    {
+      "term": "engagement_per_sd",
+      "planted": -0.35,
+      "estimate": -0.24,
+      "ci_low": -0.269,
+      "ci_high": -0.212,
+      "same_sign": true,
+      "ci_covers_planted": false,
+      "ratio_to_planted": 0.69
+    },
+    {
+      "term": "first_year",
+      "planted": 0.4,
+      "estimate": 0.456,
+      "ci_low": 0.375,
+      "ci_high": 0.537,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 1.14
+    },
+    {
+      "term": "long_tenure_60m",
+      "planted": -0.3,
+      "estimate": -0.306,
+      "ci_low": -0.387,
+      "ci_high": -0.226,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 1.02
+    },
+    {
+      "term": "april",
+      "planted": 0.35,
+      "estimate": 0.343,
+      "ci_low": 0.254,
+      "ci_high": 0.431,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 0.98
+    },
+    {
+      "term": "january",
+      "planted": 0.2,
+      "estimate": 0.211,
+      "ci_low": 0.119,
+      "ci_high": 0.302,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 1.05
+    },
+    {
+      "term": "source_referral_first_year",
+      "planted": -0.35,
+      "estimate": -0.145,
+      "ci_low": -0.301,
+      "ci_high": 0.011,
+      "same_sign": true,
+      "ci_covers_planted": false,
+      "ratio_to_planted": 0.41
+    },
+    {
+      "term": "source_agency_first_year",
+      "planted": 0.3,
+      "estimate": 0.293,
+      "ci_low": 0.146,
+      "ci_high": 0.44,
+      "same_sign": true,
+      "ci_covers_planted": true,
+      "ratio_to_planted": 0.98
+    }
+  ],
+  "cox": [
+    {
+      "covariate": "low_pay_per_tenth",
+      "log_hr": 0.219,
+      "hazard_ratio": 1.245,
+      "p_value": 0.0
+    },
+    {
+      "covariate": "stagnation_36m",
+      "log_hr": 0.275,
+      "hazard_ratio": 1.317,
+      "p_value": 0.0
+    },
+    {
+      "covariate": "manager_change_6m",
+      "log_hr": 0.47,
+      "hazard_ratio": 1.599,
+      "p_value": 0.0
+    },
+    {
+      "covariate": "engagement_z",
+      "log_hr": -0.213,
+      "hazard_ratio": 0.808,
+      "p_value": 0.0
+    },
+    {
+      "covariate": "april",
+      "log_hr": 0.309,
+      "hazard_ratio": 1.362,
+      "p_value": 0.0
+    },
+    {
+      "covariate": "january",
+      "log_hr": 0.205,
+      "hazard_ratio": 1.228,
+      "p_value": 0.006
+    }
+  ],
+  "km_by_source": [
+    {
+      "hire_source": "Referral",
+      "hires": 1177,
+      "retained_6m": 0.908,
+      "retained_12m": 0.81,
+      "retained_24m": 0.7
+    },
+    {
+      "hire_source": "LinkedIn",
+      "hires": 1376,
+      "retained_6m": 0.887,
+      "retained_12m": 0.804,
+      "retained_24m": 0.699
+    },
+    {
+      "hire_source": "Job board",
+      "hires": 1484,
+      "retained_6m": 0.876,
+      "retained_12m": 0.799,
+      "retained_24m": 0.693
+    },
+    {
+      "hire_source": "Careers site",
+      "hires": 1130,
+      "retained_6m": 0.885,
+      "retained_12m": 0.792,
+      "retained_24m": 0.687
+    },
+    {
+      "hire_source": "Campus",
+      "hires": 483,
+      "retained_6m": 0.876,
+      "retained_12m": 0.76,
+      "retained_24m": 0.677
+    },
+    {
+      "hire_source": "Agency",
+      "hires": 931,
+      "retained_6m": 0.849,
+      "retained_12m": 0.733,
+      "retained_24m": 0.637
+    }
+  ]
+}

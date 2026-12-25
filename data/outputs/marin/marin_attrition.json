@@ -1,0 +1,450 @@
+{
+  "source": "Contains information from 'Employee Jobs and Attributes' (County of Marin, CA, https://data.marincounty.gov), made available under the Open Database License (ODbL) 1.0; analysed and aggregated by this project.",
+  "label": "voluntary exit (not retirement) in the 12 months after a year-end snapshot",
+  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
+  "periods": {
+    "2013-2020": {
+      "data_quality": {
+        "rows": 18034,
+        "employees": 3639,
+        "active_rows_carrying_a_future_termination_date": 2380,
+        "active_rows_after_a_recorded_exit_excluded": 0,
+        "outcome_unknown_excluded": {
+          "2013": 3,
+          "2017": 1,
+          "2018": 42,
+          "2019": 3
+        },
+        "inactive_rows_without_hire_date": 0,
+        "exits_with_blank_reason": 0
+      },
+      "exit_rates_by_year_end": [
+        {
+          "year_end": 2013,
+          "employees": 1851,
+          "voluntary_rate_pct": 2.7,
+          "retirement_rate_pct": 3.73,
+          "other_rate_pct": 0.65
+        },
+        {
+          "year_end": 2014,
+          "employees": 1941,
+          "voluntary_rate_pct": 2.73,
+          "retirement_rate_pct": 4.07,
+          "other_rate_pct": 0.82
+        },
+        {
+          "year_end": 2015,
+          "employees": 2037,
+          "voluntary_rate_pct": 5.15,
+          "retirement_rate_pct": 2.9,
+          "other_rate_pct": 0.49
+        },
+        {
+          "year_end": 2016,
+          "employees": 2116,
+          "voluntary_rate_pct": 4.91,
+          "retirement_rate_pct": 4.49,
+          "other_rate_pct": 1.18
+        },
+        {
+          "year_end": 2017,
+          "employees": 2104,
+          "voluntary_rate_pct": 5.18,
+          "retirement_rate_pct": 4.33,
+          "other_rate_pct": 0.71
+        },
+        {
+          "year_end": 2018,
+          "employees": 2062,
+          "voluntary_rate_pct": 5.09,
+          "retirement_rate_pct": 3.73,
+          "other_rate_pct": 0.48
+        },
+        {
+          "year_end": 2019,
+          "employees": 2068,
+          "voluntary_rate_pct": 3.43,
+          "retirement_rate_pct": 4.21,
+          "other_rate_pct": 0.63
+        }
+      ],
+      "attrition": {
+        "train_snapshots": [
+          2013,
+          2014,
+          2015,
+          2016
+        ],
+        "test_snapshots": [
+          2017,
+          2018,
+          2019
+        ],
+        "train_rows": 7945,
+        "test_rows": 6234,
+        "train_exits": 312,
+        "test_exits": 285,
+        "train_prevalence": 0.0393,
+        "test_prevalence": 0.0457,
+        "models": {
+          "base_rate": {
+            "pr_auc": 0.0457,
+            "roc_auc": 0.5,
+            "brier": 0.0437,
+            "recall_at_capacity": 0.0877,
+            "precision_at_capacity": 0.0401
+          },
+          "tenure_only_logistic": {
+            "pr_auc": 0.0837,
+            "roc_auc": 0.693,
+            "brier": 0.0434,
+            "recall_at_capacity": 0.1965,
+            "precision_at_capacity": 0.0899
+          },
+          "all_features_logistic": {
+            "pr_auc": 0.0918,
+            "roc_auc": 0.6736,
+            "brier": 0.0428,
+            "recall_at_capacity": 0.2596,
+            "precision_at_capacity": 0.1188
+          },
+          "lightgbm": {
+            "pr_auc": 0.0784,
+            "roc_auc": 0.6482,
+            "brier": 0.0436,
+            "recall_at_capacity": 0.2211,
+            "precision_at_capacity": 0.1011
+          }
+        },
+        "pr_auc_ci": {
+          "tenure_only_logistic": [
+            0.072,
+            0.1003
+          ],
+          "all_features_logistic": [
+            0.0766,
+            0.1166
+          ],
+          "lightgbm": [
+            0.0661,
+            0.0972
+          ]
+        },
+        "lightgbm_minus_logistic_pr_auc_ci": [
+          -0.0293,
+          -0.0007
+        ],
+        "logistic_minus_tenure_pr_auc_ci": [
+          -0.0067,
+          0.0283
+        ],
+        "chosen_model": "all_features_logistic",
+        "calibration_ratio": 1.042,
+        "calibration_by_decile": [
+          {
+            "decile": 0,
+            "mean_predicted": 0.01237213815931959,
+            "observed": 0.016516516516516516,
+            "n": 666
+          },
+          {
+            "decile": 1,
+            "mean_predicted": 0.02074127479429067,
+            "observed": 0.025817555938037865,
+            "n": 581
+          },
+          {
+            "decile": 2,
+            "mean_predicted": 0.02476992490083956,
+            "observed": 0.027287319422150885,
+            "n": 623
+          },
+          {
+            "decile": 3,
+            "mean_predicted": 0.028663804162149337,
+            "observed": 0.0304,
+            "n": 625
+          },
+          {
+            "decile": 4,
+            "mean_predicted": 0.034019982140385534,
+            "observed": 0.02090032154340836,
+            "n": 622
+          },
+          {
+            "decile": 5,
+            "mean_predicted": 0.039713561498142244,
+            "observed": 0.0449438202247191,
+            "n": 623
+          },
+          {
+            "decile": 6,
+            "mean_predicted": 0.048097615624496846,
+            "observed": 0.03365384615384615,
+            "n": 624
+          },
+          {
+            "decile": 7,
+            "mean_predicted": 0.06174933379676768,
+            "observed": 0.05778491171749599,
+            "n": 623
+          },
+          {
+            "decile": 8,
+            "mean_predicted": 0.08079395947719746,
+            "observed": 0.08173076923076923,
+            "n": 624
+          },
+          {
+            "decile": 9,
+            "mean_predicted": 0.1258635344364249,
+            "observed": 0.1187800963081862,
+            "n": 623
+          }
+        ],
+        "leakage_gini": {
+          "hired_before_2013": 0.2282,
+          "department": 0.1685,
+          "job_group": 0.242,
+          "eeo_class": 0.133,
+          "management_level": 0.0636,
+          "hire_origin": 0.2405,
+          "tenure_years": 0.1231
+        },
+        "leakage_reviewed_limits": {
+          "tenure_years": 0.5
+        }
+      },
+      "fairness_gaps": {
+        "gender_female_minus_male": {
+          "flag_rate": [
+            0.0581,
+            0.0402,
+            0.0781
+          ],
+          "recall": [
+            0.1904,
+            0.1047,
+            0.2827
+          ]
+        },
+        "age_under35_minus_55plus": {
+          "flag_rate": [
+            0.1723,
+            0.1417,
+            0.2026
+          ],
+          "recall": [
+            0.0724,
+            -0.1036,
+            0.2252
+          ]
+        }
+      },
+      "department_rank_correlation": 0.568
+    },
+    "2022-2026": {
+      "data_quality": {
+        "rows": 11869,
+        "employees": 2970,
+        "active_rows_carrying_a_future_termination_date": 0,
+        "active_rows_after_a_recorded_exit_excluded": 180,
+        "outcome_unknown_excluded": {},
+        "inactive_rows_without_hire_date": 3,
+        "exits_with_blank_reason": 2
+      },
+      "exit_rates_by_year_end": [
+        {
+          "year_end": 2022,
+          "employees": 2182,
+          "voluntary_rate_pct": 3.53,
+          "retirement_rate_pct": 2.06,
+          "other_rate_pct": 0.78
+        },
+        {
+          "year_end": 2023,
+          "employees": 2192,
+          "voluntary_rate_pct": 2.87,
+          "retirement_rate_pct": 1.87,
+          "other_rate_pct": 0.41
+        },
+        {
+          "year_end": 2024,
+          "employees": 2206,
+          "voluntary_rate_pct": 1.95,
+          "retirement_rate_pct": 2.45,
+          "other_rate_pct": 0.63
+        }
+      ],
+      "attrition": {
+        "train_snapshots": [
+          2022,
+          2023
+        ],
+        "test_snapshots": [
+          2024
+        ],
+        "train_rows": 4374,
+        "test_rows": 2206,
+        "train_exits": 140,
+        "test_exits": 43,
+        "train_prevalence": 0.032,
+        "test_prevalence": 0.0195,
+        "models": {
+          "base_rate": {
+            "pr_auc": 0.0195,
+            "roc_auc": 0.5,
+            "brier": 0.0193,
+            "recall_at_capacity": 0.1163,
+            "precision_at_capacity": 0.0226
+          },
+          "tenure_only_logistic": {
+            "pr_auc": 0.0425,
+            "roc_auc": 0.7312,
+            "brier": 0.019,
+            "recall_at_capacity": 0.2791,
+            "precision_at_capacity": 0.0543
+          },
+          "all_features_logistic": {
+            "pr_auc": 0.0471,
+            "roc_auc": 0.7306,
+            "brier": 0.0192,
+            "recall_at_capacity": 0.2791,
+            "precision_at_capacity": 0.0543
+          },
+          "lightgbm": {
+            "pr_auc": 0.0335,
+            "roc_auc": 0.6648,
+            "brier": 0.02,
+            "recall_at_capacity": 0.186,
+            "precision_at_capacity": 0.0362
+          }
+        },
+        "pr_auc_ci": {
+          "tenure_only_logistic": [
+            0.0288,
+            0.0652
+          ],
+          "all_features_logistic": [
+            0.0294,
+            0.0768
+          ],
+          "lightgbm": [
+            0.0216,
+            0.0585
+          ]
+        },
+        "lightgbm_minus_logistic_pr_auc_ci": [
+          -0.0355,
+          0.0045
+        ],
+        "logistic_minus_tenure_pr_auc_ci": [
+          -0.0104,
+          0.0279
+        ],
+        "chosen_model": "all_features_logistic",
+        "calibration_ratio": 1.586,
+        "calibration_by_decile": [
+          {
+            "decile": 0,
+            "mean_predicted": 0.0019917294693537852,
+            "observed": 0.0,
+            "n": 221
+          },
+          {
+            "decile": 1,
+            "mean_predicted": 0.005258138588297814,
+            "observed": 0.004524886877828055,
+            "n": 221
+          },
+          {
+            "decile": 2,
+            "mean_predicted": 0.009554700788103514,
+            "observed": 0.00909090909090909,
+            "n": 220
+          },
+          {
+            "decile": 3,
+            "mean_predicted": 0.01477178534301411,
+            "observed": 0.004524886877828055,
+            "n": 221
+          },
+          {
+            "decile": 4,
+            "mean_predicted": 0.020707228679351614,
+            "observed": 0.02262443438914027,
+            "n": 221
+          },
+          {
+            "decile": 5,
+            "mean_predicted": 0.02706278103663455,
+            "observed": 0.013636363636363636,
+            "n": 220
+          },
+          {
+            "decile": 6,
+            "mean_predicted": 0.03366908120937138,
+            "observed": 0.022727272727272728,
+            "n": 220
+          },
+          {
+            "decile": 7,
+            "mean_predicted": 0.042942728664444,
+            "observed": 0.01809954751131222,
+            "n": 221
+          },
+          {
+            "decile": 8,
+            "mean_predicted": 0.057771501324038736,
+            "observed": 0.045454545454545456,
+            "n": 220
+          },
+          {
+            "decile": 9,
+            "mean_predicted": 0.09542876490204824,
+            "observed": 0.05429864253393665,
+            "n": 221
+          }
+        ],
+        "leakage_gini": {
+          "promoted_12m": 0.029,
+          "department": 0.2876,
+          "eeo_class": 0.1142,
+          "is_management": 0.0546,
+          "tenure_years": 0.3861
+        },
+        "leakage_reviewed_limits": {
+          "tenure_years": 0.5
+        }
+      },
+      "fairness_gaps": {
+        "gender_female_minus_male": {
+          "flag_rate": [
+            -0.0356,
+            -0.061,
+            -0.0113
+          ],
+          "recall": [
+            0.0818,
+            -0.1741,
+            0.318
+          ]
+        },
+        "age_under35_minus_55plus": {
+          "flag_rate": [
+            0.1559,
+            0.1124,
+            0.201
+          ],
+          "recall": [
+            0.0476,
+            -0.4333,
+            0.4582
+          ]
+        }
+      },
+      "department_rank_correlation": 0.271
+    }
+  }
+}

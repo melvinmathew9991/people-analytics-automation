@@ -1,0 +1,74 @@
+[
+  {
+    "rule": "attrition_rising",
+    "severity": "medium",
+    "scope": "People",
+    "message": "Rolling 12-month voluntary attrition is 14.4%, up 2.5 points on a year ago."
+  },
+  {
+    "rule": "attrition_rising",
+    "severity": "medium",
+    "scope": "Sales",
+    "message": "Rolling 12-month voluntary attrition is 14.3%, up 3.0 points on a year ago."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Operations - NL",
+    "message": "Expected six-month voluntary exit rate 9.9% (~6 of 58), at least 1.25x the company rate. Main drivers: manager_changed_6m, months_since_promo, job_level. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Finance - US",
+    "message": "Expected six-month voluntary exit rate 9.7% (~7 of 69), at least 1.25x the company rate. Main drivers: compa_ratio, tenure_months, manager_changed_6m. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Technology - ES",
+    "message": "Expected six-month voluntary exit rate 9.2% (~8 of 91), at least 1.25x the company rate. Main drivers: engagement_score, compa_ratio, tenure_months. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Language Services - US",
+    "message": "Expected six-month voluntary exit rate 8.5% (~20 of 230), at least 1.25x the company rate. Main drivers: rating, manager_changed_6m, tenure_months. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Finance - SG",
+    "message": "Expected six-month voluntary exit rate 8.1% (~2 of 27), at least 1.25x the company rate. Main drivers: tenure_months, rating, compa_ratio. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "Sales - IN",
+    "message": "Expected six-month voluntary exit rate 8.1% (~30 of 377), at least 1.25x the company rate. Main drivers: compa_ratio, engagement_score, months_since_promo. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "team_attrition_risk",
+    "severity": "medium",
+    "scope": "People - IN",
+    "message": "Expected six-month voluntary exit rate 8.1% (~20 of 242), at least 1.25x the company rate. Main drivers: manager_changed_6m, rating, job_level. Suggested: HRBP review with the team lead."
+  },
+  {
+    "rule": "pay_gap_5pct",
+    "severity": "high",
+    "scope": "Engineering|4",
+    "message": "Adjusted gender pay gap is 5% or more in this category: a joint pay assessment is required under the EU Pay Transparency Directive unless it is justified."
+  },
+  {
+    "rule": "pay_gap_5pct",
+    "severity": "high",
+    "scope": "Sales|3",
+    "message": "Adjusted gender pay gap is 5% or more in this category: a joint pay assessment is required under the EU Pay Transparency Directive unless it is justified."
+  },
+  {
+    "rule": "pay_gap_5pct",
+    "severity": "high",
+    "scope": "Sales|4",
+    "message": "Adjusted gender pay gap is 5% or more in this category: a joint pay assessment is required under the EU Pay Transparency Directive unless it is justified."
+  }
+]

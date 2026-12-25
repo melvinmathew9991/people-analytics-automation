@@ -1,0 +1,20 @@
+# Person-level data never leaves the machine that generated it
+data/raw/
+data/clean/
+data/restricted/
+data/warehouse/
+# Published, aggregated outputs (data/outputs, data/powerbi) are committed for the public demo
+
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.DS_Store

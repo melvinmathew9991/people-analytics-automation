@@ -1,0 +1,83 @@
+{
+  "capacity": 0.1,
+  "groups": [
+    {
+      "group_type": "gender",
+      "group": "Female",
+      "n": 13459,
+      "observed_rate": 0.0682,
+      "mean_predicted": 0.0623,
+      "calibration_ratio": 0.9138,
+      "flag_rate": 0.1146,
+      "recall": 0.2211,
+      "precision": 0.1316
+    },
+    {
+      "group_type": "gender",
+      "group": "Male",
+      "n": 18824,
+      "observed_rate": 0.0573,
+      "mean_predicted": 0.0583,
+      "calibration_ratio": 1.0163,
+      "flag_rate": 0.0896,
+      "recall": 0.215,
+      "precision": 0.1375
+    },
+    {
+      "group_type": "age_band",
+      "group": "30-44",
+      "n": 20017,
+      "observed_rate": 0.0588,
+      "mean_predicted": 0.057,
+      "calibration_ratio": 0.9708,
+      "flag_rate": 0.0782,
+      "recall": 0.1777,
+      "precision": 0.1335
+    },
+    {
+      "group_type": "age_band",
+      "group": "45+",
+      "n": 3332,
+      "observed_rate": 0.0369,
+      "mean_predicted": 0.0403,
+      "calibration_ratio": 1.0926,
+      "flag_rate": 0.0144,
+      "recall": 0.1057,
+      "precision": 0.2708
+    },
+    {
+      "group_type": "age_band",
+      "group": "<30",
+      "n": 8934,
+      "observed_rate": 0.0781,
+      "mean_predicted": 0.0738,
+      "calibration_ratio": 0.9446,
+      "flag_rate": 0.1808,
+      "recall": 0.3052,
+      "precision": 0.1319
+    }
+  ],
+  "gaps": {
+    "gender_flag_rate_female_minus_male": [
+      0.025,
+      0.0128,
+      0.0367
+    ],
+    "age_flag_rate_under30_minus_45plus": [
+      0.1664,
+      0.1518,
+      0.1809
+    ],
+    "gender_recall_female_minus_male": [
+      0.0061,
+      -0.0394,
+      0.0452
+    ],
+    "age_recall_under30_minus_45plus": [
+      0.1995,
+      0.105,
+      0.272
+    ]
+  },
+  "gender_proxy_auc": 0.5647
+}

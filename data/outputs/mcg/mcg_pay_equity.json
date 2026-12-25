@@ -1,0 +1,159 @@
+{
+  "source": "Source: Montgomery County, Maryland, open data portal (https://data.montgomerycountymd.gov), Employee Salaries datasets; analysed and aggregated by this project.",
+  "latest_year": 2025,
+  "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "data_quality": {
+    "2019": {
+      "rows": 10105,
+      "analysed": 10105,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 0
+    },
+    "2020": {
+      "rows": 9958,
+      "analysed": 9958,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 0
+    },
+    "2021": {
+      "rows": 9907,
+      "analysed": 9907,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 0
+    },
+    "2022": {
+      "rows": 10052,
+      "analysed": 10013,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 39
+    },
+    "2023": {
+      "rows": 10291,
+      "analysed": 10258,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 33
+    },
+    "2024": {
+      "rows": 10398,
+      "analysed": 10376,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 22
+    },
+    "2025": {
+      "rows": 10632,
+      "analysed": 10610,
+      "salary_missing_or_not_positive": 0,
+      "gender_not_f_or_m": 0,
+      "no_grade": 22
+    }
+  },
+  "method": "within-grade OLS of log base salary on female + department; HC3 (HC1 fallback); 5% flag",
+  "grades": 100,
+  "grades_reported": 49,
+  "grades_suppressed": 51,
+  "employees_in_reported_grades": 9782,
+  "flagged_women_paid_less": [
+    "12",
+    "15",
+    "EX3"
+  ],
+  "flagged_women_paid_more": [
+    "10",
+    "13",
+    "G4",
+    "N22",
+    "N26"
+  ],
+  "grades_ci_excludes_zero": 3,
+  "expected_by_chance_at_95pct": 2.5,
+  "flags_with_ci_excluding_zero": [
+    "10"
+  ],
+  "pooled_by_year": {
+    "2019": {
+      "employees": 10105,
+      "women": 4148,
+      "raw_gap_pct": 4.85,
+      "adjusted_gap_pct": 1.65,
+      "adjusted_ci_low_pct": 0.75,
+      "adjusted_ci_high_pct": 2.54
+    },
+    "2020": {
+      "employees": 9958,
+      "women": 4091,
+      "raw_gap_pct": 4.25,
+      "adjusted_gap_pct": 1.62,
+      "adjusted_ci_low_pct": 0.7,
+      "adjusted_ci_high_pct": 2.52
+    },
+    "2021": {
+      "employees": 9907,
+      "women": 4101,
+      "raw_gap_pct": 3.37,
+      "adjusted_gap_pct": 1.45,
+      "adjusted_ci_low_pct": 0.53,
+      "adjusted_ci_high_pct": 2.36
+    },
+    "2022": {
+      "employees": 10013,
+      "women": 4181,
+      "raw_gap_pct": 5.21,
+      "adjusted_gap_pct": 1.98,
+      "adjusted_ci_low_pct": 1.09,
+      "adjusted_ci_high_pct": 2.86
+    },
+    "2023": {
+      "employees": 10258,
+      "women": 4345,
+      "raw_gap_pct": 5.44,
+      "adjusted_gap_pct": 1.6,
+      "adjusted_ci_low_pct": 0.74,
+      "adjusted_ci_high_pct": 2.46
+    },
+    "2024": {
+      "employees": 10376,
+      "women": 4393,
+      "raw_gap_pct": 3.01,
+      "adjusted_gap_pct": 1.63,
+      "adjusted_ci_low_pct": 0.75,
+      "adjusted_ci_high_pct": 2.49
+    },
+    "2025": {
+      "employees": 10610,
+      "women": 4479,
+      "raw_gap_pct": 2.39,
+      "adjusted_gap_pct": 1.7,
+      "adjusted_ci_low_pct": 0.89,
+      "adjusted_ci_high_pct": 2.51
+    }
+  },
+  "sensitivity": {
+    "division_instead_of_department": {
+      "raw_gap_pct": 2.39,
+      "adjusted_gap_pct": -0.31,
+      "adjusted_ci_low_pct": -1.11,
+      "adjusted_ci_high_pct": 0.5
+    },
+    "excluding_pay_under_half_grade_median": {
+      "raw_gap_pct": 1.63,
+      "adjusted_gap_pct": 1.25,
+      "adjusted_ci_low_pct": 0.57,
+      "adjusted_ci_high_pct": 1.93,
+      "rows_excluded": 149
+    }
+  }
+}
