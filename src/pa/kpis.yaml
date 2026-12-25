@@ -1,0 +1,119 @@
+# KPI catalogue. One definition per KPI, used by the HRBP pack, the Streamlit app, the API and the
+# Power BI DAX measures (powerbi/measures.md mirrors these definitions).
+#
+# Every query returns: month, business_unit ('All' = company), value, base.
+# `base` is the population the value is computed on; values with base < MIN_CELL are suppressed, and so are
+# counts of people (unit: people) from 1 to MIN_CELL - 1.
+# Cost per hire is rounded: an agency fee is a share of salary, so an exact cost could reveal one hire's pay.
+# Views available to the SQL (built in kpis.py): bu_month, req_month, app_month.
+
+headcount:
+  label: Headcount (month end)
+  definition: Active workers on the last day of the month.
+  unit: people
+  better: none
+  owner: HR Operations
+  grain: business unit x month
+  sql: SELECT month, business_unit, headcount_end AS value, headcount_end AS base FROM bu_month
+
+hires:
+  label: External hires
+  definition: Workers whose hire date falls in the month.
+  unit: people
+  better: none
+  owner: Talent Acquisition
+  grain: business unit x month
+  sql: SELECT month, business_unit, hires AS value, headcount_end AS base FROM bu_month
+
+voluntary_attrition_12m:
+  label: Voluntary attrition (rolling 12 months)
+  definition: Voluntary exits in the trailing 12 months divided by the average month-end headcount over the same 12 months.
+  unit: rate
+  better: lower
+  owner: HR Business Partners
+  grain: business unit x month
+  sql: |
+    SELECT month, business_unit,
+           CASE WHEN n12 = 12 THEN vol12 / avg_hc12 END AS value, avg_hc12 AS base
+    FROM (SELECT month, business_unit,
+                 sum(voluntary_exits) OVER w AS vol12, avg(headcount_end) OVER w AS avg_hc12, count(*) OVER w AS n12
+          FROM bu_month WINDOW w AS (PARTITION BY business_unit ORDER BY month ROWS 11 PRECEDING))
+
+regretted_attrition_12m:
+  label: Regretted attrition (rolling 12 months)
+  definition: Exits flagged as regretted by the manager in the trailing 12 months over average headcount.
+  unit: rate
+  better: lower
+  owner: HR Business Partners
+  grain: business unit x month
+  sql: |
+    SELECT month, business_unit,
+           CASE WHEN n12 = 12 THEN reg12 / avg_hc12 END AS value, avg_hc12 AS base
+    FROM (SELECT month, business_unit,
+                 sum(regretted_exits) OVER w AS reg12, avg(headcount_end) OVER w AS avg_hc12, count(*) OVER w AS n12
+          FROM bu_month WINDOW w AS (PARTITION BY business_unit ORDER BY month ROWS 11 PRECEDING))
+
+internal_fill_rate_12m:
+  label: Internal fill rate (rolling 12 months)
+  definition: Share of requisitions filled in the trailing 12 months that were filled by an existing employee.
+  unit: rate
+  better: higher
+  owner: Talent Acquisition
+  grain: business unit x month
+  sql: |
+    SELECT month, business_unit, CASE WHEN n12 = 12 THEN internal12 / nullif(filled12, 0) END AS value, filled12 AS base
+    FROM (SELECT month, business_unit, sum(internal) OVER w AS internal12, sum(filled) OVER w AS filled12,
+                 count(*) OVER w AS n12
+          FROM req_month WINDOW w AS (PARTITION BY business_unit ORDER BY month ROWS 11 PRECEDING))
+
+time_to_fill_days:
+  label: Time to fill (median days, filled in month)
+  definition: Median calendar days from requisition opened to filled, for requisitions filled in the month.
+  unit: days
+  better: lower
+  owner: Talent Acquisition
+  grain: business unit x month
+  sql: SELECT month, business_unit, median_days_to_fill AS value, filled AS base FROM req_month
+
+cost_per_hire_eur_12m:
+  label: Cost per external hire (rolling 12 months, EUR)
+  definition: Hiring cost of externally filled requisitions in the trailing 12 months divided by their number, to the nearest 100 EUR.
+  unit: eur
+  better: lower
+  owner: Talent Acquisition
+  grain: business unit x month
+  sql: |
+    SELECT month, business_unit, CASE WHEN n12 = 12 THEN round(cost12 / nullif(ext12, 0), -2) END AS value, ext12 AS base
+    FROM (SELECT month, business_unit, sum(external_cost) OVER w AS cost12, sum(filled - internal) OVER w AS ext12,
+                 count(*) OVER w AS n12
+          FROM req_month WINDOW w AS (PARTITION BY business_unit ORDER BY month ROWS 11 PRECEDING))
+
+offer_acceptance_12m:
+  label: Offer acceptance (rolling 12 months)
+  definition: Accepted offers divided by all offers (accepted plus declined), by application month, trailing 12 months.
+  unit: rate
+  better: higher
+  owner: Talent Acquisition
+  grain: business unit x month
+  sql: |
+    SELECT month, business_unit, CASE WHEN n12 = 12 THEN acc12 / nullif(off12, 0) END AS value, off12 AS base
+    FROM (SELECT month, business_unit, sum(accepted) OVER w AS acc12, sum(offers) OVER w AS off12, count(*) OVER w AS n12
+          FROM app_month WINDOW w AS (PARTITION BY business_unit ORDER BY month ROWS 11 PRECEDING))
+
+engagement:
+  label: Engagement (latest survey score, 1-5)
+  definition: Mean of each active worker's most recent quarterly engagement score; non-respondents excluded.
+  unit: score
+  better: higher
+  owner: People Experience
+  grain: business unit x month
+  sql: SELECT month, business_unit, avg_engagement AS value, engaged_n AS base FROM bu_month
+
+compa_ratio:
+  label: Average compa-ratio
+  definition: Mean of base pay divided by the midpoint of the worker's pay range, for active workers.
+  unit: ratio
+  better: none
+  owner: Reward
+  grain: business unit x month
+  sql: SELECT month, business_unit, avg_compa_ratio AS value, headcount_end AS base FROM bu_month

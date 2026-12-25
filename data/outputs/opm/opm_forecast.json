@@ -1,0 +1,264 @@
+{
+  "horizon_months": 6,
+  "origins": 20,
+  "series": [
+    "All",
+    "DEPARTMENT OF AGRICULTURE",
+    "DEPARTMENT OF COMMERCE",
+    "DEPARTMENT OF DEFENSE",
+    "DEPARTMENT OF ENERGY",
+    "DEPARTMENT OF HEALTH AND HUMAN SERVICES",
+    "DEPARTMENT OF HOMELAND SECURITY",
+    "DEPARTMENT OF JUSTICE",
+    "DEPARTMENT OF LABOR",
+    "DEPARTMENT OF STATE",
+    "DEPARTMENT OF THE INTERIOR",
+    "DEPARTMENT OF THE TREASURY",
+    "DEPARTMENT OF TRANSPORTATION",
+    "DEPARTMENT OF VETERANS AFFAIRS",
+    "ENVIRONMENTAL PROTECTION AGENCY",
+    "NATIONAL AERONAUTICS AND SPACE ADMINISTRATION",
+    "SOCIAL SECURITY ADMINISTRATION"
+  ],
+  "mean_mase": {
+    "naive": 6.428,
+    "drift": 6.817,
+    "ets_damped": 7.125,
+    "seasonal_naive": 14.89
+  },
+  "median_mase": {
+    "naive": 3.85,
+    "drift": 4.382,
+    "ets_damped": 5.392,
+    "seasonal_naive": 12.738
+  },
+  "best_model": "naive",
+  "ets_beats_naive_units": 4,
+  "units": 17,
+  "by_unit": {
+    "All": {
+      "drift": 7.836,
+      "ets_damped": 7.59,
+      "naive": 7.049,
+      "seasonal_naive": 17.429
+    },
+    "DEPARTMENT OF AGRICULTURE": {
+      "drift": 3.721,
+      "ets_damped": 4.678,
+      "naive": 3.509,
+      "seasonal_naive": 6.349
+    },
+    "DEPARTMENT OF COMMERCE": {
+      "drift": 4.075,
+      "ets_damped": 4.703,
+      "naive": 4.554,
+      "seasonal_naive": 11.61
+    },
+    "DEPARTMENT OF DEFENSE": {
+      "drift": 6.356,
+      "ets_damped": 7.25,
+      "naive": 6.653,
+      "seasonal_naive": 15.152
+    },
+    "DEPARTMENT OF ENERGY": {
+      "drift": 9.436,
+      "ets_damped": 10.186,
+      "naive": 7.961,
+      "seasonal_naive": 18.754
+    },
+    "DEPARTMENT OF HEALTH AND HUMAN SERVICES": {
+      "drift": 10.712,
+      "ets_damped": 10.504,
+      "naive": 11.085,
+      "seasonal_naive": 25.4
+    },
+    "DEPARTMENT OF HOMELAND SECURITY": {
+      "drift": 3.773,
+      "ets_damped": 3.316,
+      "naive": 2.655,
+      "seasonal_naive": 8.019
+    },
+    "DEPARTMENT OF JUSTICE": {
+      "drift": 7.754,
+      "ets_damped": 9.163,
+      "naive": 8.012,
+      "seasonal_naive": 18.584
+    },
+    "DEPARTMENT OF LABOR": {
+      "drift": 8.553,
+      "ets_damped": 8.527,
+      "naive": 8.586,
+      "seasonal_naive": 21.209
+    },
+    "DEPARTMENT OF STATE": {
+      "drift": 6.84,
+      "ets_damped": 7.229,
+      "naive": 6.011,
+      "seasonal_naive": 15.552
+    },
+    "DEPARTMENT OF THE INTERIOR": {
+      "drift": 3.628,
+      "ets_damped": 3.675,
+      "naive": 3.45,
+      "seasonal_naive": 3.873
+    },
+    "DEPARTMENT OF THE TREASURY": {
+      "drift": 6.754,
+      "ets_damped": 7.474,
+      "naive": 6.011,
+      "seasonal_naive": 14.472
+    },
+    "DEPARTMENT OF TRANSPORTATION": {
+      "drift": 5.679,
+      "ets_damped": 5.769,
+      "naive": 4.858,
+      "seasonal_naive": 12.326
+    },
+    "DEPARTMENT OF VETERANS AFFAIRS": {
+      "drift": 4.894,
+      "ets_damped": 2.513,
+      "naive": 3.298,
+      "seasonal_naive": 10.438
+    },
+    "ENVIRONMENTAL PROTECTION AGENCY": {
+      "drift": 10.047,
+      "ets_damped": 9.439,
+      "naive": 9.148,
+      "seasonal_naive": 20.13
+    },
+    "NATIONAL AERONAUTICS AND SPACE ADMINISTRATION": {
+      "drift": 11.993,
+      "ets_damped": 14.847,
+      "naive": 11.83,
+      "seasonal_naive": 19.324
+    },
+    "SOCIAL SECURITY ADMINISTRATION": {
+      "drift": 3.84,
+      "ets_damped": 4.269,
+      "naive": 4.609,
+      "seasonal_naive": 14.505
+    }
+  },
+  "by_origin_month": {
+    "2024-10": {
+      "drift": 2.858,
+      "ets_damped": 2.334,
+      "naive": 2.56,
+      "seasonal_naive": 6.392
+    },
+    "2024-11": {
+      "drift": 3.731,
+      "ets_damped": 3.163,
+      "naive": 3.088,
+      "seasonal_naive": 6.136
+    },
+    "2024-12": {
+      "drift": 4.841,
+      "ets_damped": 5.046,
+      "naive": 3.848,
+      "seasonal_naive": 6.292
+    },
+    "2025-01": {
+      "drift": 6.665,
+      "ets_damped": 6.735,
+      "naive": 5.385,
+      "seasonal_naive": 6.567
+    },
+    "2025-02": {
+      "drift": 7.754,
+      "ets_damped": 7.026,
+      "naive": 6.507,
+      "seasonal_naive": 7.221
+    },
+    "2025-03": {
+      "drift": 7.565,
+      "ets_damped": 7.531,
+      "naive": 6.808,
+      "seasonal_naive": 8.301
+    },
+    "2025-04": {
+      "drift": 8.26,
+      "ets_damped": 6.15,
+      "naive": 7.36,
+      "seasonal_naive": 9.651
+    },
+    "2025-05": {
+      "drift": 8.574,
+      "ets_damped": 6.928,
+      "naive": 7.889,
+      "seasonal_naive": 12.138
+    },
+    "2025-06": {
+      "drift": 8.289,
+      "ets_damped": 7.06,
+      "naive": 7.807,
+      "seasonal_naive": 14.15
+    },
+    "2025-07": {
+      "drift": 9.545,
+      "ets_damped": 7.651,
+      "naive": 9.154,
+      "seasonal_naive": 16.743
+    },
+    "2025-08": {
+      "drift": 11.553,
+      "ets_damped": 9.983,
+      "naive": 11.249,
+      "seasonal_naive": 19.893
+    },
+    "2025-09": {
+      "drift": 14.31,
+      "ets_damped": 12.892,
+      "naive": 14.091,
+      "seasonal_naive": 23.129
+    },
+    "2025-10": {
+      "drift": 15.134,
+      "ets_damped": 13.593,
+      "naive": 15.058,
+      "seasonal_naive": 25.259
+    },
+    "2025-11": {
+      "drift": 6.003,
+      "ets_damped": 9.944,
+      "naive": 6.656,
+      "seasonal_naive": 22.3
+    },
+    "2025-12": {
+      "drift": 6.321,
+      "ets_damped": 7.619,
+      "naive": 6.901,
+      "seasonal_naive": 22.758
+    },
+    "2026-01": {
+      "drift": 6.78,
+      "ets_damped": 5.559,
+      "naive": 7.299,
+      "seasonal_naive": 22.787
+    },
+    "2026-02": {
+      "drift": 1.542,
+      "ets_damped": 7.528,
+      "naive": 1.518,
+      "seasonal_naive": 18.795
+    },
+    "2026-03": {
+      "drift": 1.71,
+      "ets_damped": 7.31,
+      "naive": 1.501,
+      "seasonal_naive": 17.979
+    },
+    "2026-04": {
+      "drift": 2.244,
+      "ets_damped": 5.143,
+      "naive": 1.776,
+      "seasonal_naive": 16.724
+    },
+    "2026-05": {
+      "drift": 2.664,
+      "ets_damped": 3.31,
+      "naive": 2.11,
+      "seasonal_naive": 14.58
+    }
+  }
+}

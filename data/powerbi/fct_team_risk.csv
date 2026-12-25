@@ -1,0 +1,49 @@
+org_unit,business_unit,headcount,expected_exits_6m,expected_rate_6m,band,top_drivers,as_of
+Operations - NL,Operations,58,5.7,0.099,high,"manager_changed_6m, months_since_promo, job_level",2026-09-01
+Finance - US,Finance,69,6.7,0.0966,high,"compa_ratio, tenure_months, manager_changed_6m",2026-09-01
+Technology - ES,Technology,91,8.3,0.0917,high,"engagement_score, compa_ratio, tenure_months",2026-09-01
+Language Services - US,Language Services,230,19.5,0.0849,high,"rating, manager_changed_6m, tenure_months",2026-09-01
+Finance - SG,Finance,27,2.2,0.0811,high,"tenure_months, rating, compa_ratio",2026-09-01
+Sales - IN,Sales,377,30.4,0.0807,high,"compa_ratio, engagement_score, months_since_promo",2026-09-01
+People - IN,People,242,19.5,0.0806,high,"manager_changed_6m, rating, job_level",2026-09-01
+Language Services - IN,Language Services,821,64.5,0.0785,watch,"tenure_months, compa_ratio, training_12m",2026-09-01
+People - GB,People,85,6.6,0.0782,watch,"manager_changed_6m, training_12m, compa_ratio",2026-09-01
+Operations - ES,Operations,86,6.7,0.0778,watch,"engagement_score, manager_changed_6m, rating",2026-09-01
+Technology - US,Technology,177,13.7,0.0775,watch,"months_since_promo, engagement_score, training_12m",2026-09-01
+Sales - US,Sales,130,10.0,0.0772,watch,"compa_ratio, rating, tenure_months",2026-09-01
+People - ES,People,37,2.7,0.0717,watch,"engagement_score, rating, tenure_months",2026-09-01
+Operations - SG,Operations,90,6.4,0.0711,watch,"training_12m, tenure_months, rating",2026-09-01
+Technology - NL,Technology,83,5.8,0.0693,normal,"tenure_months, training_12m, compa_ratio",2026-09-01
+Technology - IN,Technology,668,44.9,0.0673,normal,"engagement_score, compa_ratio, tenure_months",2026-09-01
+People - NL,People,35,2.3,0.0668,normal,"months_since_promo, compa_ratio, engagement_score",2026-09-01
+People - PL,People,63,4.2,0.0665,normal,"compa_ratio, tenure_months, engagement_score",2026-09-01
+Sales - NL,Sales,55,3.6,0.0661,normal,"compa_ratio, training_12m, rating",2026-09-01
+Operations - IN,Operations,584,38.6,0.066,normal,"manager_changed_6m, months_since_promo, job_level",2026-09-01
+Sales - PL,Sales,135,8.9,0.0659,normal,"rating, tenure_months, months_since_promo",2026-09-01
+Operations - US,Operations,179,11.4,0.064,normal,months_since_promo,2026-09-01
+Finance - DE,Finance,72,4.6,0.0639,normal,"rating, manager_changed_6m, tenure_months",2026-09-01
+Finance - IN,Finance,228,14.3,0.0628,normal,"manager_changed_6m, training_12m",2026-09-01
+People - SG,People,33,2.0,0.0619,normal,"manager_changed_6m, rating, job_level",2026-09-01
+Technology - PL,Technology,167,10.1,0.0605,normal,"compa_ratio, training_12m",2026-09-01
+People - DE,People,61,3.7,0.06,normal,"compa_ratio, engagement_score, months_since_promo",2026-09-01
+People - US,People,79,4.6,0.0581,normal,"engagement_score, rating, months_since_promo",2026-09-01
+Operations - PL,Operations,158,9.1,0.0578,normal,"months_since_promo, training_12m, job_level",2026-09-01
+Finance - NL,Finance,29,1.6,0.0561,normal,"compa_ratio, tenure_months, engagement_score",2026-09-01
+Operations - DE,Operations,183,10.1,0.0553,normal,"engagement_score, job_level",2026-09-01
+Language Services - NL,Language Services,132,7.3,0.0552,normal,"engagement_score, manager_changed_6m, training_12m",2026-09-01
+Sales - SG,Sales,54,3.0,0.0551,normal,"compa_ratio, tenure_months, rating",2026-09-01
+Technology - DE,Technology,185,10.0,0.0542,normal,"compa_ratio, engagement_score, manager_changed_6m",2026-09-01
+Finance - GB,Finance,99,5.4,0.0541,normal,"months_since_promo, engagement_score, job_level",2026-09-01
+Finance - PL,Finance,53,2.9,0.054,normal,job_level,2026-09-01
+Language Services - SG,Language Services,137,7.3,0.0535,normal,"rating, tenure_months, training_12m",2026-09-01
+Finance - ES,Finance,37,1.9,0.0522,normal,"tenure_months, compa_ratio, engagement_score",2026-09-01
+Language Services - DE,Language Services,270,14.1,0.0522,normal,"compa_ratio, tenure_months, months_since_promo",2026-09-01
+Language Services - GB,Language Services,401,20.2,0.0505,normal,"compa_ratio, engagement_score, rating",2026-09-01
+Sales - ES,Sales,81,4.1,0.0501,normal,"months_since_promo, compa_ratio",2026-09-01
+Operations - GB,Operations,237,11.7,0.0495,normal,"engagement_score, months_since_promo, training_12m",2026-09-01
+Language Services - ES,Language Services,155,6.9,0.0447,normal,training_12m,2026-09-01
+Sales - DE,Sales,130,5.7,0.0442,normal,months_since_promo,2026-09-01
+Sales - GB,Sales,185,7.9,0.043,normal,"engagement_score, months_since_promo, training_12m",2026-09-01
+Technology - SG,Technology,103,4.0,0.0387,normal,"months_since_promo, compa_ratio, engagement_score",2026-09-01
+Language Services - PL,Language Services,277,10.5,0.0379,normal,"engagement_score, manager_changed_6m, months_since_promo",2026-09-01
+Technology - GB,Technology,292,10.7,0.0367,normal,"months_since_promo, training_12m",2026-09-01

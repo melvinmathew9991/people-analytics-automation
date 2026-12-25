@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "every_month_present",
+      "blocking": true,
+      "passed": true,
+      "description": "Employment, accessions and separations file present for every month in the window",
+      "detail": []
+    },
+    {
+      "check": "counts_parse",
+      "blocking": true,
+      "passed": true,
+      "description": "Every record's count field parses as an integer",
+      "failing_rows": 0
+    },
+    {
+      "check": "schema_contract",
+      "blocking": true,
+      "passed": true,
+      "description": "Every file has the required columns (enforced at download; a breach stops the fetch)"
+    },
+    {
+      "check": "stock_flow_reconciliation",
+      "blocking": false,
+      "passed": true,
+      "description": "Month-on-month headcount change vs accessions minus separations (median gap under 0.5% of headcount)",
+      "median_gap_pct": 0.151,
+      "worst_month": "2025-10-01",
+      "worst_gap_pct": 4.1
+    },
+    {
+      "check": "unknown_codes",
+      "blocking": false,
+      "passed": true,
+      "description": "Share of headcount with unknown department or invalid occupational category under 1%",
+      "share": 0.00065
+    },
+    {
+      "check": "separation_category_known",
+      "blocking": false,
+      "passed": true,
+      "description": "Separations with an occupational category after filling OPM's 'NO DATA REPORTED' from the series code (under 2% still unknown)",
+      "share_imputed": 0.4003,
+      "share_still_unknown": 0.0121,
+      "ambiguous_series": 0
+    }
+  ]
+}

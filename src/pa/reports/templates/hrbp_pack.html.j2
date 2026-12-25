@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRBP pack – {{ unit_title }} – {{ as_of }}</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#ffffff; --panel:#f6f7f9;
+          --good:#1b7f4b; --bad:#b3261e; --accent:#2c5fa8; --warn:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:24px 16px 48px; }
+  header h1 { margin:0 0 4px; font-size:24px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .banner { background:#fff6e0; border:1px solid #f0d58c; color:var(--warn); padding:8px 12px; border-radius:6px; margin:12px 0 20px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  nav a { font-size:12px; padding:3px 8px; border:1px solid var(--line); border-radius:999px; color:var(--accent); text-decoration:none; }
+  nav a.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  h2 { font-size:17px; margin:28px 0 10px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .tile .label { font-size:12px; color:var(--muted); }
+  .tile .value { font-size:24px; font-weight:600; margin:2px 0; }
+  .tile .chg { font-size:12px; }
+  .tile svg { color:var(--accent); display:block; margin-top:6px; max-width:100%; }
+  .good { color:var(--good); } .bad { color:var(--bad); } .neutral { color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .band { font-size:11px; padding:2px 6px; border-radius:4px; }
+  .band.high { background:#fde7e5; color:var(--bad); } .band.watch { background:#fff3d6; color:var(--warn); }
+  .band.normal { background:#e7f4ec; color:var(--good); } .band.suppressed { background:#eceef2; color:var(--muted); }
+  .alert { border-left:3px solid var(--bad); padding:6px 10px; margin:6px 0; background:var(--panel); }
+  .alert.medium { border-color:var(--warn); }
+  .note { color:var(--muted); font-size:12px; }
+  footer { margin-top:36px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:10px; }
+  @media print { nav { display:none; } .tile, table { break-inside:avoid; } main { padding:0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <nav>{% for u in units %}<a href="{{ u.file }}" class="{{ 'on' if u.name == unit_title else '' }}">{{ u.name }}</a>{% endfor %}</nav>
+  <h1>{{ unit_title }} – monthly people pack</h1>
+  <p class="sub">As of {{ as_of }} · data quality: {% if dq.passed %}<span class="good">all checks passed</span>{% elif dq %}<span class="bad">checks failed – do not circulate</span>{% else %}not run{% endif %}</p>
+  <div class="banner">Synthetic data. Every number in this pack comes from a simulated company built to test the pipeline; it describes no real organisation or person.</div>
+</header>
+
+<h2>Key indicators</h2>
+<div class="tiles">
+{% for t in tiles %}
+  <div class="tile" title="{{ t.definition }}">
+    <div class="label">{{ t.label }}</div>
+    <div class="value">{{ t.value }}</div>
+    <div class="chg {{ t.tone }}">{{ t.change }}</div>
+    {{ t.spark | safe }}
+  </div>
+{% endfor %}
+</div>
+<p class="note">Hover a tile for its definition. Values for groups under 10 people are suppressed (–).</p>
+
+<h2>Alerts</h2>
+{% if alerts %}{% for a in alerts %}<div class="alert {{ a.severity }}"><strong>{{ a.rule.replace('_', ' ') }}</strong> · {{ a.scope }} — {{ a.message }}</div>{% endfor %}
+{% else %}<p class="note">No alerts this month.</p>{% endif %}
+
+<h2>Team attrition outlook (next six months)</h2>
+<p class="note">Team-level expected voluntary exits from the attrition model. No individual is scored or listed. Bands compare each team with the company rate (high ≥ 1.25×, watch ≥ 1.10×). Drivers are the actionable factors pushing the team's risk up the most.{% if model_line %} {{ model_line }}.{% endif %}</p>
+<div class="scroll"><table>
+  <tr><th>Team</th><th class="num">Headcount</th><th class="num">Expected exits</th><th class="num">Rate</th><th>Band</th><th>Main drivers</th></tr>
+  {% for r in teams %}
+  <tr><td>{{ r.org_unit }}</td><td class="num">{{ r.headcount if r.headcount is not none else '–' }}</td>
+      <td class="num">{{ '%.1f' % r.expected_exits_6m if r.expected_exits_6m is not none else '–' }}</td>
+      <td class="num">{{ '%.1f%%' % (100 * r.expected_rate_6m) if r.expected_rate_6m is not none else '–' }}</td>
+      <td><span class="band {{ r.band }}">{{ r.band }}</span></td><td>{{ (r.top_drivers or '–').replace('_', ' ') }}</td></tr>
+  {% endfor %}
+</table></div>
+
+<h2>Headcount forecast</h2>
+{% if forecast %}<div class="scroll"><table><tr>{% for f in forecast %}<th class="num">{{ f.month }}</th>{% endfor %}</tr>
+<tr>{% for f in forecast %}<td class="num">{{ f.value }}</td>{% endfor %}</tr></table></div>
+<p class="note">Damped-trend exponential smoothing. On rolling-origin backtests it beat a 'no change' forecast in {{ fc_wins }} of {{ fc_units }} business units, so treat it as a planning baseline, not a commitment.</p>
+{% else %}<p class="note">Forecast not available.</p>{% endif %}
+
+<h2>Pay equity (company-wide categories)</h2>
+{% if pay_flags %}<div class="scroll"><table>
+  <tr><th>Category (family | level)</th><th class="num">Women</th><th class="num">Men</th><th class="num">Raw gap</th><th class="num">Adjusted gap</th><th class="num">95% CI</th></tr>
+  {% for p in pay_flags %}<tr><td>{{ p.category }}</td><td class="num">{{ p.n_female }}</td><td class="num">{{ p.n_male }}</td>
+    <td class="num">{{ '%.1f%%' % p.raw_gap_pct }}</td><td class="num">{{ '%.1f%%' % p.adjusted_gap_pct }}</td>
+    <td class="num">{{ '%.1f%% to %.1f%%' % (p.adjusted_ci_low_pct, p.adjusted_ci_high_pct) }}</td></tr>{% endfor %}
+</table></div>
+<p class="note">Categories with an adjusted gap of 5% or more after country, tenure and rating. Under the EU Pay Transparency Directive these need a joint pay assessment unless an objective, gender-neutral reason explains them.</p>
+{% else %}<p class="note">No category at or above the 5% adjusted-gap threshold.</p>{% endif %}
+
+<footer>Generated by the people-analytics pipeline. KPI definitions live in src/pa/kpis.yaml; methods and limitations in docs/MODEL_CARD.md and docs/DPIA.md.</footer>
+</main>
+</body>
+</html>

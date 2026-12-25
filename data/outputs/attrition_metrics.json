@@ -1,0 +1,209 @@
+{
+  "train_rows": 94354,
+  "test_rows": 32283,
+  "train_snapshots": [
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33,
+    36
+  ],
+  "test_snapshots": [
+    42,
+    45,
+    48,
+    51
+  ],
+  "train_prevalence": 0.06314517667507472,
+  "test_prevalence": 0.06185918285165567,
+  "models": {
+    "base_rate": {
+      "pr_auc": 0.06185918285165567,
+      "roc_auc": 0.5,
+      "brier": 0.058034278128694966,
+      "recall_at_capacity": 0.09664496745117676,
+      "precision_at_capacity": 0.05978934324659232
+    },
+    "tenure_only_logistic": {
+      "pr_auc": 0.08987089906766356,
+      "roc_auc": 0.6081764378721553,
+      "brier": 0.05760378237328301,
+      "recall_at_capacity": 0.18527791687531298,
+      "precision_at_capacity": 0.11462205700123916
+    },
+    "all_features_logistic": {
+      "pr_auc": 0.10330385870789534,
+      "roc_auc": 0.6403194899990481,
+      "brier": 0.05714739308221312,
+      "recall_at_capacity": 0.21732598898347522,
+      "precision_at_capacity": 0.13444857496902107
+    },
+    "lightgbm": {
+      "pr_auc": 0.10203577242522766,
+      "roc_auc": 0.6335737509718318,
+      "brier": 0.05730498492442104,
+      "recall_at_capacity": 0.20230345518277415,
+      "precision_at_capacity": 0.1251548946716233
+    }
+  },
+  "pr_auc_ci": {
+    "tenure_only_logistic": [
+      0.08329025123315197,
+      0.09766795415585297
+    ],
+    "all_features_logistic": [
+      0.0953487068303191,
+      0.11377488050576502
+    ],
+    "lightgbm": [
+      0.09374567306174862,
+      0.11252315585930656
+    ]
+  },
+  "logistic_minus_tenure_pr_auc_ci": [
+    0.005573426347578207,
+    0.020818720117081742
+  ],
+  "lightgbm_minus_tenure_pr_auc_ci": [
+    0.005437530737198468,
+    0.01971434893881539
+  ],
+  "lightgbm_minus_logistic_pr_auc_ci": [
+    -0.006518814702210623,
+    0.004602504739061653
+  ],
+  "chosen_model": "all_features_logistic",
+  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
+  "calibration_by_decile": [
+    {
+      "decile": 0,
+      "mean_predicted": 0.019883890226856746,
+      "observed": 0.025394859089501395,
+      "n": 3229
+    },
+    {
+      "decile": 1,
+      "mean_predicted": 0.029538878721121646,
+      "observed": 0.03283767038413878,
+      "n": 3228
+    },
+    {
+      "decile": 2,
+      "mean_predicted": 0.03643426784999843,
+      "observed": 0.0442998760842627,
+      "n": 3228
+    },
+    {
+      "decile": 3,
+      "mean_predicted": 0.0430376392386135,
+      "observed": 0.040272614622057,
+      "n": 3228
+    },
+    {
+      "decile": 4,
+      "mean_predicted": 0.04974263533212449,
+      "observed": 0.05512542582842985,
+      "n": 3229
+    },
+    {
+      "decile": 5,
+      "mean_predicted": 0.0568947606737889,
+      "observed": 0.05916976456009913,
+      "n": 3228
+    },
+    {
+      "decile": 6,
+      "mean_predicted": 0.06558474842602605,
+      "observed": 0.0644361833952912,
+      "n": 3228
+    },
+    {
+      "decile": 7,
+      "mean_predicted": 0.07619570365408859,
+      "observed": 0.07094175960346964,
+      "n": 3228
+    },
+    {
+      "decile": 8,
+      "mean_predicted": 0.09188608863737938,
+      "observed": 0.09138785625774473,
+      "n": 3228
+    },
+    {
+      "decile": 9,
+      "mean_predicted": 0.130301616187989,
+      "observed": 0.1347166305357696,
+      "n": 3229
+    }
+  ],
+  "team_validation": {
+    "snapshots": [
+      42,
+      48
+    ],
+    "bands": {
+      "high": {
+        "team_periods": 15,
+        "people": 3170,
+        "expected_exits": 253.3,
+        "observed_exits": 220,
+        "expected_rate": 0.0799,
+        "observed_rate": 0.0694,
+        "share_with_high_observed_rate": 0.2
+      },
+      "normal": {
+        "team_periods": 68,
+        "people": 11079,
+        "expected_exits": 582.1,
+        "observed_exits": 646,
+        "expected_rate": 0.0525,
+        "observed_rate": 0.0583,
+        "share_with_high_observed_rate": 0.206
+      },
+      "watch": {
+        "team_periods": 13,
+        "people": 1869,
+        "expected_exits": 132.0,
+        "observed_exits": 149,
+        "expected_rate": 0.0706,
+        "observed_rate": 0.0797,
+        "share_with_high_observed_rate": 0.385
+      }
+    },
+    "high_over_normal": 1.19,
+    "high_over_normal_ci": [
+      1.042,
+      1.425
+    ],
+    "rank_correlation": 0.416,
+    "rank_correlation_ci": [
+      0.235,
+      0.584
+    ],
+    "rank_correlation_past_rate_baseline": 0.327
+  },
+  "leakage_gini": {
+    "compa_ratio": 0.211,
+    "tenure_months": 0.1849,
+    "months_since_promo": 0.0636,
+    "manager_changed_6m": 0.0225,
+    "engagement_score": 0.1516,
+    "engagement_age_months": 0.0177,
+    "rating": 0.0769,
+    "training_12m": 0.0554,
+    "job_level": 0.044,
+    "month_of_year": 0.001,
+    "job_family": 0.0212,
+    "country": 0.0958,
+    "business_unit": 0.0234,
+    "org_unit": 0.1442,
+    "hire_source": 0.0946
+  }
+}

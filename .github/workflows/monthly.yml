@@ -1,0 +1,50 @@
+name: Monthly people pack
+
+on:
+  schedule:
+    - cron: "17 3 2 * *"  # 03:17 UTC on the 2nd of each month, after month-end payroll close
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PA_HMAC_KEY: ${{ secrets.PA_HMAC_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install --require-hashes -r requirements.lock
+      - name: Ensure alert label exists
+        run: gh label create people-analytics-alert --color B60205 --force
+      - name: Run pipeline (stops before publishing if data quality fails)
+        # a fresh folder, so the outputs committed to the repo can never be uploaded as this month's
+        run: PYTHONPATH=src python -m pa run --create-issues --base "$RUNNER_TEMP/run"
+      - name: Upload HRBP pack and Power BI extracts
+        uses: actions/upload-artifact@v4
+        with:
+          name: people-pack-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/run/data/outputs/reports/
+            ${{ runner.temp }}/run/data/outputs/*.json
+            ${{ runner.temp }}/run/data/powerbi/
+          retention-days: 90
+      - name: Upload the data-quality report if the run failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-run-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/run/data/outputs/dq_report.json
+            ${{ runner.temp }}/run/data/outputs/alerts.json
+          if-no-files-found: ignore
+          retention-days: 90

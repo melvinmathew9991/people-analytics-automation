@@ -1,0 +1,38 @@
+{
+  "source": "Source: U.S. Office of Personnel Management, Federal Workforce Data (https://data.opm.gov), EHRI Status and Dynamics record-level files, reduced to counts by this project.",
+  "window": {
+    "start": "2021-10",
+    "end": "2026-10"
+  },
+  "tables": {
+    "dim_opm_month": 61,
+    "mart_opm_dept_month": 8174,
+    "mart_opm_segment_month": 1729,
+    "ref_opm_series_category": 662,
+    "stg_opm_flows": 679942,
+    "stg_opm_stock": 1028393
+  },
+  "data_quality_passed": true,
+  "kpi_definitions": {
+    "headcount": "On-board employees in the monthly snapshot.",
+    "new_hires_12m": "New-hire accessions (competitive, excepted and SES appointments) in the trailing 12 months.",
+    "quit_rate_12m": "Quits in the trailing 12 months over average monthly headcount.",
+    "retirement_rate_12m": "Voluntary, early-out and other retirements in the trailing 12 months over average headcount.",
+    "rif_or_termination_rate_12m": "Reductions in force and terminations (incl. expired appointments), trailing 12 months, over average headcount.",
+    "separation_rate_12m": "All separations except transfers to another agency, trailing 12 months, over average headcount.",
+    "drp_separations_12m": "Separations flagged as Deferred Resignation Program, trailing 12 months.",
+    "net_change_12m": "Headcount now minus headcount 12 months earlier."
+  },
+  "latest_month": "2026-10-01",
+  "latest_federal": {
+    "drp_separations_12m": 40574.0,
+    "headcount": 2020602.0,
+    "net_change_12m": -76932.0,
+    "new_hires_12m": 188007.0,
+    "quit_rate_12m": 0.0417,
+    "retirement_rate_12m": 0.0462,
+    "rif_or_termination_rate_12m": 0.015,
+    "separation_rate_12m": 0.1097
+  },
+  "forecast_best_model": "naive"
+}

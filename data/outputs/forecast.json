@@ -1,0 +1,56 @@
+{
+  "horizon_months": 6,
+  "origins": 19,
+  "mean_mase": {
+    "drift": 2.251,
+    "ets_damped": 2.263,
+    "naive": 2.348,
+    "seasonal_naive": 4.435
+  },
+  "median_mase": {
+    "drift": 1.819,
+    "ets_damped": 1.783,
+    "naive": 1.853,
+    "seasonal_naive": 3.648
+  },
+  "best_model": "drift",
+  "ets_beats_naive": true,
+  "by_business_unit": {
+    "Finance": {
+      "drift": 2.026,
+      "ets_damped": 1.889,
+      "naive": 1.808,
+      "seasonal_naive": 2.698
+    },
+    "Language Services": {
+      "drift": 2.157,
+      "ets_damped": 2.57,
+      "naive": 2.618,
+      "seasonal_naive": 5.108
+    },
+    "Operations": {
+      "drift": 1.299,
+      "ets_damped": 1.224,
+      "naive": 2.215,
+      "seasonal_naive": 7.377
+    },
+    "People": {
+      "drift": 3.239,
+      "ets_damped": 3.164,
+      "naive": 3.002,
+      "seasonal_naive": 5.322
+    },
+    "Sales": {
+      "drift": 1.917,
+      "ets_damped": 1.894,
+      "naive": 1.651,
+      "seasonal_naive": 2.762
+    },
+    "Technology": {
+      "drift": 2.872,
+      "ets_damped": 2.838,
+      "naive": 2.796,
+      "seasonal_naive": 3.341
+    }
+  }
+}

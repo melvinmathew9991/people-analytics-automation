@@ -1,0 +1,231 @@
+"""Command line entry point: ``python -m pa run`` executes the monthly pipeline end to end.
+
+Steps: generate -> ingest -> warehouse -> quality -> kpis -> hiring -> models -> powerbi -> alerts -> report.
+A failed data-quality check stops the run before anything is published.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any, ParamSpec, TypeVar
+
+from pa import config
+
+log = logging.getLogger("pa")
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+@dataclass(frozen=True)
+class Paths:
+    raw: Path = config.RAW
+    clean: Path = config.CLEAN
+    restricted: Path = config.RESTRICTED
+    warehouse: Path = config.WAREHOUSE
+    outputs: Path = config.OUTPUTS
+    powerbi: Path = config.POWERBI
+
+    @classmethod
+    def under(cls, base: Path) -> Paths:
+        d = base / "data"
+        return cls(d / "raw", d / "clean", d / "restricted", d / "warehouse" / "people.duckdb", d / "outputs", d / "powerbi")
+
+    def make(self) -> None:
+        for p in (self.raw, self.clean, self.restricted, self.warehouse.parent, self.outputs, self.powerbi):
+            p.mkdir(parents=True, exist_ok=True)
+
+
+class PipelineError(RuntimeError):
+    """A step failed in a way that must stop publication."""
+
+
+def _step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    def wrap(fn: Callable[P, R]) -> Callable[P, R]:
+        def inner(*a: P.args, **k: P.kwargs) -> R:
+            t = time.perf_counter()
+            log.info("%s ...", name)
+            result = fn(*a, **k)
+            log.info("%s done in %.1fs", name, time.perf_counter() - t)
+            return result
+
+        return inner
+
+    return wrap
+
+
+def run(
+    paths: Paths = Paths(),
+    sim: config.SimConfig | None = None,
+    generate: bool = True,
+    models: bool = True,
+    create_issues: bool = False,
+    key: bytes | None = None,
+) -> dict[str, Any]:
+    from pa import alerts, generator, hiring, ingest, kpis, powerbi, quality, warehouse
+    from pa.reports import hrbp_pack
+
+    paths.make()
+    summary: dict[str, Any] = {}
+    if generate:
+        truth = _step("generate")(generator.generate)(sim or config.SimConfig(), config.Planted(), paths.raw)
+        summary["generate"] = {"months": len(truth["monthly"]), "defects_injected": truth["defects"]}
+    summary["ingest"] = {
+        k: v for k, v in _step("ingest")(ingest.run)(paths.raw, paths.clean, paths.restricted, key).items() if k != "issues"
+    }
+    summary["warehouse"] = _step("warehouse")(warehouse.build)(paths.clean, paths.warehouse)
+    dq = _step("quality")(quality.run)(paths.warehouse, paths.clean, paths.outputs)
+    summary["quality_passed"] = dq["passed"]
+    if not dq["passed"]:
+        alerts.run(paths.outputs, create_issues=create_issues)
+        failed = [c["check"] for c in dq["checks"] if not c["passed"]]
+        raise PipelineError(f"data-quality checks failed: {failed}; nothing published")
+    _step("kpis")(kpis.run)(paths.warehouse, paths.outputs)
+    _step("hiring")(hiring.run)(paths.warehouse, paths.outputs)
+    if models:
+        summary["models"] = run_models(paths)
+    summary["powerbi"] = _step("powerbi export")(powerbi.export)(paths.warehouse, paths.outputs, paths.powerbi)
+    summary["alerts"] = len(_step("alerts")(alerts.run)(paths.outputs, create_issues=create_issues))
+    summary["reports"] = [p.name for p in _step("report")(hrbp_pack.render)(paths.outputs)]
+    return summary
+
+
+def run_models(paths: Paths) -> dict[str, Any]:
+    from pa.models import attrition, fairness, forecast, mobility, pay_equity, survival
+    from pa.models.common import FEATURES, protected, snapshot_frame
+
+    out, db = paths.outputs, paths.warehouse
+    df = _step("attrition: features")(snapshot_frame)(db)
+    res = _step("attrition: train and evaluate")(attrition.train_and_evaluate)(df)
+    attrition.save(res, out)
+    prot = protected(paths.restricted)
+    fair = _step("fairness audit")(fairness.run)(res.test, df.loc[res.test.index, FEATURES], prot, out)
+    surv = _step("survival")(survival.run)(db, out)
+    pay = _step("pay equity")(pay_equity.run)(prot, db, out)
+    mob = _step("mobility")(mobility.run)(prot, db, out)
+    fc = _step("forecast")(forecast.run)(db, out)
+    m = res.metrics
+    return {
+        "attrition_chosen": m["chosen_model"],
+        "attrition_pr_auc": {k: round(v["pr_auc"], 4) for k, v in m["models"].items()},
+        "gender_proxy_auc": fair["gender_proxy_auc"],
+        "survival_terms_covered": int(sum(r["ci_covers_planted"] for r in surv["recovery"])),
+        "pay_flagged": pay["flagged"],
+        "promotion_gap_ci_covers": mob["ci_covers_planted"],
+        "forecast_best": fc["best_model"],
+    }
+
+
+def run_opm(args: argparse.Namespace) -> int:
+    from pa.opm import analyse, source
+
+    try:
+        summary = analyse.run(args.start, args.end, download=not args.skip_download, keep_raw=args.keep_raw)
+    except analyse.OPMQualityError as exc:
+        log.error("%s", exc)
+        return 2
+    except source.SourceError as exc:
+        log.error("OPM source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2, default=str))
+    return 0
+
+
+def run_mcg(args: argparse.Namespace) -> int:
+    from pa import mcg
+
+    try:
+        summary = mcg.run(download=not args.skip_download)
+    except mcg.MCGError as exc:
+        log.error("Montgomery County source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2, default=str))
+    return 0
+
+
+def run_marin(args: argparse.Namespace) -> int:
+    from pa import marin
+    from pa.models.leakage import LeakageError
+
+    try:
+        summary = marin.run(download=not args.skip_download)
+    except LeakageError as exc:
+        log.error("Marin County: %s; nothing published", exc)
+        return 2
+    except marin.MarinError as exc:
+        log.error("Marin County source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2, default=str))
+    return 0
+
+
+def run_stability(args: argparse.Namespace) -> int:
+    from pa import stability
+
+    try:
+        result = stability.run(args.seeds, args.jobs, args.employees)
+    except stability.StabilityError as exc:
+        log.error("%s", exc)
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pa", description="People analytics pipeline")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="run the monthly pipeline")
+    r.add_argument("--base", type=Path, help="write all data under this folder instead of ./data")
+    r.add_argument("--seed", type=int, default=42)
+    r.add_argument("--employees", type=int, default=config.SimConfig.n_initial, help="initial headcount to simulate")
+    r.add_argument("--defects", action="store_true", help="inject known data defects (negative control)")
+    r.add_argument("--skip-generate", action="store_true", help="use the raw exports already in place")
+    r.add_argument("--skip-models", action="store_true")
+    r.add_argument("--create-issues", action="store_true", help="open a GitHub issue per alert (needs gh)")
+    o = sub.add_parser("opm", help="real-data track: US federal workforce data from OPM (data.opm.gov)")
+    o.add_argument("--start", default="2021-10", help="first month, YYYY-MM (default: same window as the synthetic run)")
+    o.add_argument("--end", default=None, help="last month, YYYY-MM (default: latest published)")
+    o.add_argument("--skip-download", action="store_true", help="use the cached aggregates only; no network")
+    o.add_argument("--keep-raw", action="store_true", help="keep the record-level files after aggregating (not recommended)")
+    mc = sub.add_parser("mcg", help="real-data pay-equity check: Montgomery County, MD employee salaries")
+    mc.add_argument("--skip-download", action="store_true", help="use the cached yearly files only; no network")
+    ma = sub.add_parser("marin", help="real-data attrition check: Marin County, CA employee records")
+    ma.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
+    s = sub.add_parser("stability", help="re-run the synthetic pipeline on several seeds and compare the findings")
+    s.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2, 3, 4, 5, 6])
+    s.add_argument("--jobs", type=int, default=3, help="runs at the same time (each needs about 2 GB of memory)")
+    s.add_argument("--employees", type=int, default=config.SimConfig.n_initial)
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+
+    if args.cmd == "opm":
+        return run_opm(args)
+    if args.cmd == "mcg":
+        return run_mcg(args)
+    if args.cmd == "marin":
+        return run_marin(args)
+    if args.cmd == "stability":
+        return run_stability(args)
+
+    paths = Paths.under(args.base) if args.base else Paths()
+    sim = replace(config.SimConfig(), seed=args.seed, n_initial=args.employees, inject_defects=args.defects)
+    try:
+        summary = run(paths, sim, generate=not args.skip_generate, models=not args.skip_models, create_issues=args.create_issues)
+    except PipelineError as exc:
+        log.error("%s", exc)
+        return 2
+    except Exception:  # last-resort guard so CI shows one clear failure
+        log.exception("pipeline failed")
+        return 1
+    print(json.dumps(summary, indent=2, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
