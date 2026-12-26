@@ -33,6 +33,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `python scripts/check_image.py`: builds the API image and tests every endpoint, in CI too.
 
 ### Fixed
+- Hidden counts of a group now always add up to at least 10 people. Four figures of the reference run are newly blank.
 - Changing the secret key no longer changes any published figure.
 - `pa run --skip-models` in a new folder no longer fails while writing the report pack.
 - A folder name with an apostrophe no longer breaks the pipeline. `pa opm` accepts only a real month for `--start` and `--end`.

@@ -32,7 +32,7 @@
   still passed, turnover read 14.9% instead of 13.7%, and the forecast test was meaningless. The run now repairs such reports, and stops on any jump over 10%.
 - **A weakness in the shared small-count rule.** When one small count is hidden, the rule hides the next smallest as well, but that can be a zero, and then the
   hidden cells still add up to under 10 people. Fulton uses a stricter rule. In a full-size simulated run it happens three times (KPI and Power BI tables);
-  the federal and Marin tables are not affected. Fixing it changes published seed 42 files, so it is logged as A13 for a decision.
+  the federal and Marin tables are not affected. It was logged as A13 and [fixed afterwards](sprint-14.md#added-after-sprint-11-a-stricter-second-step).
 
 ## Limits
 

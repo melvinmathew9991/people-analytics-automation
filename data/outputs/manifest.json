@@ -1,8 +1,8 @@
 {
-  "run_id": "20261226T093229Z",
-  "started": "2026-12-26T09:32:29+00:00",
+  "run_id": "20261226T114211Z",
+  "started": "2026-12-26T11:42:11+00:00",
   "code": {
-    "commit": "b9973069d673477c484a130aae44f5f68498bee5",
+    "commit": "0cfb02654a5a3ae0ab1ad3f29dd04f0c360488e1",
     "uncommitted_changes": false
   },
   "simulation": {
@@ -149,7 +149,7 @@
     "funnel_by_source.parquet": "523d21706bc8a05822911eb3e898b61a8fae408b7fc1aad5c6c6c4ef6b3665a0",
     "headcount_forecast.parquet": "bcbace6f015afea249b61eed580b8d1534ac0a571227231ccbe3fc1819c3e883",
     "headcount_history.parquet": "bd4dd41149a7cc86f01fb1601c4817c414bc768ec7ec4efe2af75f80add167f9",
-    "kpi_unit_month.parquet": "04b02740a32ca44d1012a65822be6ae3236ec62ec68e66b106c6b57ff5b7856f",
+    "kpi_unit_month.parquet": "5895049a0b1d8053dfd3fabb49bda12fa7620b2f3e88f131b612aefd541627be",
     "mobility.json": "ea62d78a7ec1a019b01bc1367b06626ea7164f934af418858e9697f8b2262807",
     "pay_equity.json": "d4be18a27d94c7e2e4e35aa7ff8fad83f6fd6e7b9762af4831bf0958096b4e38",
     "pay_equity.parquet": "b7ea90a535ccb3f7dfe3a58249ff188296ddd42cd9ffdb00c5b3292ca69ee16f",
@@ -174,11 +174,11 @@
     "dim_org.csv": "3a469c760ced275759002d926c6407d7e3da5951f1edbaa2777bbad1b2c32e88",
     "fct_funnel.csv": "97ba9a9b101b142f9e3841e514881cd9084b88c0389ffc1f588eab6912ced894",
     "fct_headcount_forecast.csv": "065d91945b346ca8a964f3af7560add71fb25b8bb6f68cd9edbf68d2d4db6cea",
-    "fct_kpi.csv": "1f9a74f4a2e2087939a4c33988ccefee2fae51e81cdec3532cd3d57964893e51",
+    "fct_kpi.csv": "9a03589bd46dd69f0252fef02050f49f708aa1a8cb824463531e39ee36b98a86",
     "fct_pay_equity.csv": "000fa9ebdd6b416c185b8ae2d55c279e402f5792c5d13e150fb9220470ddd766",
     "fct_source_quality.csv": "7959e9f60071f66ca49b1ba14215126c56a73e5111864fac3a238ab6f64fbc3b",
     "fct_team_risk.csv": "2cf99795b249fc8bddc30135ee652f5daad9a6b0fd8220fe6ca68a46df906f12",
     "fct_unit_month.csv": "9f873fcd69a51ac75f1924b909a664a14fff0a8a1e3824d4a320759f50c0557e",
-    "fct_unit_year.csv": "d33a82d291efcd08dd9dc75fe69dc8a9ce72ff96baac717126067ea1d7bc45e0"
+    "fct_unit_year.csv": "b66c6464c96aec6836263d252db8a27e5699bd71dcf03992e5a6a2a47e50c99d"
   }
 }

@@ -39,7 +39,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | D8 | Traceable, repeatable runs | Every run writes a manifest and saves its model; two runs with different secret keys give the same published figures | 16 | Done |
 | D9 | Sound model selection | Models are chosen on validation data and reported on untouched test data | 16 | Done |
 | D10 | Forecast with intervals | Meets the forecast target in [success metrics](success-metrics.md) | 16 | Done |
-| D11 | Fulton County track | Totals reconcile to the county's own monthly metrics; data card written | 11 | In review |
+| D11 | Fulton County track | Totals reconcile to the county's own monthly metrics; data card written | 11 | Done |
 | D12 | Power BI report | Every card equals the SQL value for the same filter | 13 | Open |
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Open |
 | D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Open |
