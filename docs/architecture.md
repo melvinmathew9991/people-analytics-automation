@@ -26,7 +26,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
  ingest      schema contract → row-level issue report → HMAC pseudonyms → protected attributes split off
         │    ─────────── PII BOUNDARY: nothing below holds a name, e-mail, raw ID, gender or birth year ───────────
         ▼                                              data/restricted/protected.parquet (gender, birth year,
- warehouse   DuckDB: staging → conformed → marts         nationality), read only by fairness, pay equity, mobility
+ warehouse   DuckDB: staging → conformed → marts         by pseudonym), read only by fairness, pay equity, mobility
         ▼
  quality     9 checks incl. payroll and ATS reconciliation ── any failure: alert, exit code 2, previous results kept
         ▼
@@ -63,8 +63,10 @@ All code is in `src/pa/`.
 | `models/leakage.py` | Single-feature Gini screen that stops the run |
 | `models/pay_equity.py` | Raw and adjusted gap per job category; 5% flag |
 | `models/mobility.py` | Promotion gap, internal fill rate, transfers |
-| `models/forecast.py` | Damped ETS against naive, seasonal naive and drift; rolling-origin MASE |
+| `models/forecast.py` | Naive, seasonal naive, drift and damped ETS; the one with the lowest backtest error is published, with 80% ranges |
 | `reports/`, `alerts.py`, `powerbi.py`, `api.py` | HRBP pack, rule-based alerts, Power BI extracts, team-level API |
+| `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |
+| `targets.py` | Success targets against ten seeds that were never used in development |
 | `stability.py` | Re-runs the pipeline on several seeds and compares the findings |
 | `opm/`, `mcg.py`, `marin.py` | Real-data tracks |
 | `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `stability` |
@@ -137,8 +139,8 @@ the monthly workflow has not run there yet.
 | Data pipeline | Contracts, pseudonyms, quality gate, all-or-nothing publication, moving monthly window | Retention and deletion | 16 |
 | Feature store | Features are columns of `fct_employee_month` | None needed: one monthly batch model, no real-time features, one source for training and scoring | – |
 | Embedding store | None | None needed: no text or language model | – |
-| Training | Every run, fixed settings in code | Settings in `config/`; validation data separate from test data | 16 |
-| Model registry | None | Saved model and JSON manifest per run, with hashes of data, code and settings | 16 |
+| Training | Every run, settings in `config/settings.toml`; the model is chosen on validation data, separate from test data | Same | Done in 16 |
+| Model registry | Saved model and JSON manifest per run in `data/runs/`, with hashes of data, model, settings and results | Same | Done in 16 |
 | Serving | Batch: results are files, read by the dashboard and API | Same, with a smaller API image | 15, 17 |
 | Monitoring | Quality checks and alerts | Data drift, calibration and performance drift, compared with the reference run | 18 |
 | Feedback loop | None | Predicted exits are compared with actual exits six months later, by team; the result decides whether to retrain | 18 |

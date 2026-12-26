@@ -11,12 +11,12 @@ Severity combines likelihood and impact.
 | A2 | Counts of 1 to 9 appear in the federal tables, and 8 internal-hiring counts can be worked out from a published rate and its base | Critical | Data protection officer | Closed: rule extended, every published file searched by a test | 14 |
 | A3 | `pillow` has 43 known advisories and `lightgbm` one | Critical | Security | Closed: `pillow` 13.0.0; two advisories without a fix assessed in [security](security.md) | 14 |
 | A4 | The monthly run always simulates October 2021 to September 2026 | Critical | Data engineer | Closed: `--through latest`; the reference run is unchanged | 14 |
-| A5 | Changing the secret key slightly changes model results (LightGBM PR-AUC 0.1026 or 0.1028) | High | Data scientist | Order rows independently of the pseudonym | 16 |
-| A6 | The model is chosen and reported on the same test data | High | Data scientist | Add validation data | 16 |
-| A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Manifest, saved models, monitoring | 16, 18 |
+| A5 | Changing the secret key slightly changes model results (LightGBM PR-AUC 0.1026 or 0.1028) | High | Data scientist | Closed: rows follow a fixed order without the key; two keys give identical files, tested | 16 |
+| A6 | The model is chosen and reported on the same test data | High | Data scientist | Closed: chosen on validation snapshots 30 to 36, reported on test snapshots from 42 | 16 |
+| A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Manifest, saved models and `pa verify` built in 16; monitoring and rollback open | 16, 18 |
 | A8 | No rate limit or audit log on the API | High | Security | Add both | 17 |
-| A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Add retention and deletion | 16 |
-| A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Generate payroll separately, with its own errors | 16 |
+| A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Closed: raw files go after a successful run, refused rows at the next intake; `pa purge` for the rest | 16 |
+| A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Closed: payroll has its own calendar and errors; the check allows 0.5% or 3 people | 16 |
 | A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | Closed: `scripts/setup.py` installs 3.13; seed 42 metrics match within 0.00002 | 15 |
 | A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Closed: 562 MB, without modelling libraries; built and tested in CI | 15 |
 

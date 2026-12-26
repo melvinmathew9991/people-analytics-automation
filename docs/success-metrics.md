@@ -36,6 +36,23 @@ Missing two of the three planted pay gaps on one seed would not break a target a
 The age gap in who is flagged is large on every seed and is expected to stay. It has no pass mark; it is reported and limits how the
 output may be used ([responsible AI](responsible-ai.md)).
 
+## Outcome (sprint 16, 26 December 2026)
+
+Seeds 7 to 16, full size, from `data/outputs/success_targets.json`. Six targets met, one missed, one reported without a pass mark.
+
+| Area | Result | Met |
+|---|---|---|
+| Attrition model | 10 of 10 seeds | Yes |
+| Team bands | 10 of 10 seeds | Yes |
+| Pay equity, false alarms | Seed 15 flags Corporate level 6 | **No** |
+| Pay equity, recovery | 290 of 300 categories (96.7%); 27 of 30 planted gaps flagged | Yes |
+| Leakage | Highest 0.25; the planted leak is caught by a test | Yes |
+| Forecast choice | 10 of 10 seeds | Yes |
+| Forecast intervals | 81.6% over all seeds; each seed between 72.1% and 85.8% | Yes |
+| Fairness | Reported on every run; interval excludes zero on seeds 10, 12 and 16 | [Reviewed](reviews/sprint-16.md#gender-recall-gap-written-review) |
+
+These seeds are now used up as a fair test. A future change to the methods needs new ones.
+
 ## Real-data tracks
 
 No accuracy target: these results are already published. They must reproduce exactly from the cached files, except for small counts that sprint 14 hides.

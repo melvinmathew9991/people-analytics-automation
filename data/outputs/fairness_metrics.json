@@ -18,7 +18,7 @@
       "n": 18824,
       "observed_rate": 0.0573,
       "mean_predicted": 0.0583,
-      "calibration_ratio": 1.0163,
+      "calibration_ratio": 1.0162,
       "flag_rate": 0.0896,
       "recall": 0.215,
       "precision": 0.1375
@@ -60,24 +60,24 @@
   "gaps": {
     "gender_flag_rate_female_minus_male": [
       0.025,
-      0.0128,
-      0.0367
+      0.0147,
+      0.0351
     ],
     "age_flag_rate_under30_minus_45plus": [
       0.1664,
       0.1518,
-      0.1809
+      0.1818
     ],
     "gender_recall_female_minus_male": [
       0.0061,
-      -0.0394,
-      0.0452
+      -0.0327,
+      0.0512
     ],
     "age_recall_under30_minus_45plus": [
       0.1995,
-      0.105,
-      0.272
+      0.1173,
+      0.2788
     ]
   },
-  "gender_proxy_auc": 0.5647
+  "gender_proxy_auc": 0.5664
 }

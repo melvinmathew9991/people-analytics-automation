@@ -27,118 +27,148 @@
     "base_rate": {
       "pr_auc": 0.06185918285165567,
       "roc_auc": 0.5,
-      "brier": 0.058034278128694966,
-      "recall_at_capacity": 0.09664496745117676,
-      "precision_at_capacity": 0.05978934324659232
+      "brier": 0.05803427812869497,
+      "recall_at_capacity": null,
+      "precision_at_capacity": null
     },
     "tenure_only_logistic": {
       "pr_auc": 0.08987089906766356,
       "roc_auc": 0.6081764378721553,
-      "brier": 0.05760378237328301,
-      "recall_at_capacity": 0.18527791687531298,
-      "precision_at_capacity": 0.11462205700123916
+      "brier": 0.057603782373283,
+      "recall_at_capacity": 0.18627941912869303,
+      "precision_at_capacity": 0.11524163568773234
     },
     "all_features_logistic": {
-      "pr_auc": 0.10330385870789534,
-      "roc_auc": 0.6403194899990481,
-      "brier": 0.05714739308221312,
+      "pr_auc": 0.10330327804233777,
+      "roc_auc": 0.6403201182940627,
+      "brier": 0.05714738853164659,
       "recall_at_capacity": 0.21732598898347522,
       "precision_at_capacity": 0.13444857496902107
     },
     "lightgbm": {
-      "pr_auc": 0.10203577242522766,
-      "roc_auc": 0.6335737509718318,
-      "brier": 0.05730498492442104,
-      "recall_at_capacity": 0.20230345518277415,
-      "precision_at_capacity": 0.1251548946716233
+      "pr_auc": 0.10371862351248609,
+      "roc_auc": 0.635112065178928,
+      "brier": 0.05725179272973661,
+      "recall_at_capacity": 0.2073109664496745,
+      "precision_at_capacity": 0.12825278810408922
     }
   },
   "pr_auc_ci": {
     "tenure_only_logistic": [
-      0.08329025123315197,
-      0.09766795415585297
+      0.0822994646318564,
+      0.0977545253094272
     ],
     "all_features_logistic": [
-      0.0953487068303191,
-      0.11377488050576502
+      0.09494855373712584,
+      0.11418630423918329
     ],
     "lightgbm": [
-      0.09374567306174862,
-      0.11252315585930656
+      0.09493094523528517,
+      0.1144348876211765
     ]
   },
   "logistic_minus_tenure_pr_auc_ci": [
-    0.005573426347578207,
-    0.020818720117081742
+    0.006086564843068239,
+    0.021808006813772898
   ],
   "lightgbm_minus_tenure_pr_auc_ci": [
-    0.005437530737198468,
-    0.01971434893881539
+    0.006041525954219818,
+    0.02178949841614723
   ],
   "lightgbm_minus_logistic_pr_auc_ci": [
-    -0.006518814702210623,
-    0.004602504739061653
+    -0.005629938776470173,
+    0.005433769781198572
   ],
   "chosen_model": "all_features_logistic",
-  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
+  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on validation snapshots has a 95% CI above zero",
+  "selection": {
+    "fit_snapshots": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24
+    ],
+    "validation_snapshots": [
+      30,
+      33,
+      36
+    ],
+    "validation_rows": 23905,
+    "pr_auc": {
+      "all_features_logistic": 0.1036311763983119,
+      "lightgbm": 0.0971316863522731
+    },
+    "lightgbm_minus_logistic_pr_auc_ci": [
+      -0.0135859961107702,
+      -0.0012056856931014174
+    ]
+  },
+  "chosen_minus_tenure_pr_auc_ci": [
+    0.006086564843068239,
+    0.021808006813772898
+  ],
   "calibration_by_decile": [
     {
       "decile": 0,
-      "mean_predicted": 0.019883890226856746,
+      "mean_predicted": 0.019883681559538888,
       "observed": 0.025394859089501395,
       "n": 3229
     },
     {
       "decile": 1,
-      "mean_predicted": 0.029538878721121646,
+      "mean_predicted": 0.02953862127598161,
       "observed": 0.03283767038413878,
       "n": 3228
     },
     {
       "decile": 2,
-      "mean_predicted": 0.036434267849998425,
+      "mean_predicted": 0.03643399369938441,
       "observed": 0.0442998760842627,
       "n": 3228
     },
     {
       "decile": 3,
-      "mean_predicted": 0.04303763923861349,
+      "mean_predicted": 0.04303737276828918,
       "observed": 0.040272614622057,
       "n": 3228
     },
     {
       "decile": 4,
-      "mean_predicted": 0.04974263533212449,
+      "mean_predicted": 0.04974233672247831,
       "observed": 0.05512542582842985,
       "n": 3229
     },
     {
       "decile": 5,
-      "mean_predicted": 0.0568947606737889,
+      "mean_predicted": 0.056894451250370195,
       "observed": 0.05916976456009913,
       "n": 3228
     },
     {
       "decile": 6,
-      "mean_predicted": 0.06558474842602605,
+      "mean_predicted": 0.06558444567500725,
       "observed": 0.0644361833952912,
       "n": 3228
     },
     {
       "decile": 7,
-      "mean_predicted": 0.07619570365408858,
+      "mean_predicted": 0.0761954234417557,
       "observed": 0.07094175960346964,
       "n": 3228
     },
     {
       "decile": 8,
-      "mean_predicted": 0.09188608863737938,
+      "mean_predicted": 0.0918857389372049,
       "observed": 0.09138785625774473,
       "n": 3228
     },
     {
       "decile": 9,
-      "mean_predicted": 0.130301616187989,
+      "mean_predicted": 0.13030094299013628,
       "observed": 0.1347166305357696,
       "n": 3229
     }

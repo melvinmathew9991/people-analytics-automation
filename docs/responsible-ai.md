@@ -14,13 +14,14 @@ The code supports this: individual scores exist only in memory, and no output, r
 
 ## 2. Fairness
 
-- Gender, age and nationality are never model inputs. A test enforces it. They are joined after scoring, for the audit only.
+- Gender and age are never model inputs. A test enforces it. They are joined after scoring, for the audit only.
 - Every run reports flag rate, recall and calibration by gender and age band, with intervals for the gaps.
-- **Age.** Of the people who leave, those under 30 are flagged far more often than those over 45 (30.5% against 10.6% on seed 42, and a
-  gap of 20 to 33 points on all seven seeds). The cause is tenure and career stage, which are real drivers of exits. Teams with many young staff will look riskier.
-- **Gender.** Results depend on the simulated company: the recall gap is clear on 3 of 7 seeds. On real Marin County records, women who
+- **Age.** Of the people who leave, those under 30 are flagged far more often than those over 45 (30.5% against 10.6% on seed 42; a gap
+  of 20 to 27 points on the 3 of 17 seeds where the groups are large enough to show it). The cause is tenure and career stage, which are real drivers of exits. Teams with many young staff will look riskier.
+- **Gender.** Women who leave are flagged somewhat more often than men who leave: by 3 points on average over 17 seeds, clearly so on 6
+  of them. See the [written review](reviews/sprint-16.md#gender-recall-gap-written-review). On real Marin County records, women who
   left were flagged more often than men who left (32% against 13%).
-- **Proxies.** The model's features predict gender only weakly (AUC 0.56, where 0.5 is chance).
+- **Proxies.** The model's features predict gender only weakly (AUC 0.57, where 0.5 is chance).
 - **Limits of the audit.** Gender is binary in the simulation. Disability, ethnicity and caring responsibilities are not covered in the main pipeline.
 
 ## 3. Explainability

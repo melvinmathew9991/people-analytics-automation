@@ -20,7 +20,7 @@ Classes: **public**, **internal**, **personal**, **sensitive**. The class is the
 |---|---|---|---|
 | Raw exports: names, emails, phone, national ID, birth date | `data/raw/*.csv` | Sensitive | No |
 | Rejected rows, still with identifiers | `data/restricted/quarantine_*` | Sensitive | No |
-| Gender, birth year, nationality by pseudonym | `data/restricted/protected.parquet` | Sensitive | No |
+| Gender, birth year by pseudonym | `data/restricted/protected.parquet` | Sensitive | No |
 | Cleaned tables and warehouse, by pseudonym | `data/clean/`, `data/warehouse/` | Personal | No |
 | Marin and Montgomery County rows | `data/raw/marin/`, `data/raw/mcg/` | Personal (published by the counties) | No |
 | Federal counts by segment | `data/raw/opm/agg/` | Internal | No |
@@ -35,7 +35,7 @@ Pseudonymised data is still personal data: whoever holds the key can match a kno
 | Workforce reporting | Job, organisation, dates | India DPDP Act 2023: employment purposes (section 7(i)) or consent. GDPR: legitimate interests |
 | Team attrition risk | The above, plus pay, rating, survey, training | As above. Survey answers need a clear notice, because staff may expect them to be anonymous |
 | Pay equity | Pay, gender, job, country | GDPR: legal obligation where pay-transparency law applies |
-| Fairness checks | Gender, birth year | Confirm separately. Nationality is held but not used by any current analysis: remove it or justify it in sprint 16 |
+| Fairness checks | Gender, birth year | Confirm separately. Nationality is no longer collected: no analysis used it |
 
 Data collected for one purpose is not reused for another without a new assessment.
 
@@ -73,10 +73,10 @@ from a total and the other groups. Zero is shown. The code is in `src/pa/suppres
 
 | Data | Proposed limit | Status |
 |---|---|---|
-| Raw exports | Delete after a successful run, 30 days at most | Not built: sprint 16 |
-| Rejected rows | Delete once corrected, 30 days at most | Not built: sprint 16 |
+| Raw exports | Delete after a successful run, 30 days at most | Built: a successful run deletes them (`--keep-raw` turns this off); `pa purge` applies the 30 days |
+| Rejected rows | Delete once corrected, 30 days at most | Built: the next intake replaces them; `pa purge` applies the 30 days |
 | Cleaned tables, warehouse, protected table | Current run and the one before | Overwritten each run; no history kept |
-| Saved models | 24 months; they hold no person-level rows | Not built: sprint 16 |
+| Saved models and manifests | 24 months; they hold no person-level rows | Built: every run and `pa purge` delete older ones |
 | Published aggregates | Per HR policy | In git history |
 
 The time limits are proposals for the target organisation. It would replace them with its own HR retention policy.
@@ -102,7 +102,8 @@ data/raw/*.csv ─► ingest.py ─► data/clean/*.parquet ─► sql/01–03 �
 data/outputs/ + warehouse ─► data/powerbi/        data/outputs/ ─► dashboard, API, report pack, alerts
 ```
 
-From sprint 16 each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes.
+Each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes. `pa verify` compares the
+published files with it. After a failed run the raw exports stay for a rerun, so `pa purge` must be scheduled (sprint 18).
 
 ## 9. Rights of the people in the data
 

@@ -1,0 +1,184 @@
+{
+  "run_id": "20261226T093229Z",
+  "started": "2026-12-26T09:32:29+00:00",
+  "code": {
+    "commit": "b9973069d673477c484a130aae44f5f68498bee5",
+    "uncommitted_changes": false
+  },
+  "simulation": {
+    "seed": 42,
+    "n_initial": 7700,
+    "months": 60,
+    "start": "2021-10-01",
+    "annual_growth": 0.012,
+    "teams_per_bu_country": 1,
+    "inject_defects": false
+  },
+  "settings": {
+    "privacy": {
+      "min_cell": 10
+    },
+    "retention": {
+      "raw_days": 30,
+      "rejected_days": 30,
+      "model_months": 24
+    },
+    "quality": {
+      "compa_low": 0.4,
+      "compa_high": 2.0,
+      "payroll_cutoff_day": 25,
+      "payroll_tolerance_share": 0.005,
+      "payroll_tolerance_people": 3
+    },
+    "leakage": {
+      "gini_limit": 0.35
+    },
+    "attrition": {
+      "snapshot_step": 3,
+      "train_last_month": 36,
+      "embargo_months": 6,
+      "validation_snapshots": 3,
+      "capacity": 0.1,
+      "band_high": 1.25,
+      "band_watch": 1.1,
+      "lightgbm": {
+        "n_estimators": 400,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "min_child_samples": 200,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0,
+        "verbose": -1
+      }
+    },
+    "pay_equity": {
+      "flag_gap": 0.05
+    },
+    "forecast": {
+      "horizon": 6,
+      "first_origin": 36,
+      "first_calibration_origin": 24,
+      "interval_level": 0.8
+    },
+    "alerts": {
+      "attrition_rise": 0.02,
+      "engagement_drop": 0.15
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "system": "Windows",
+    "packages": {
+      "duckdb": "1.5.6",
+      "lifelines": "0.30.3",
+      "lightgbm": "4.7.0",
+      "numpy": "2.5.4",
+      "pandas": "2.3.3",
+      "pyarrow": "25.0.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "shap": "0.53.0",
+      "statsmodels": "0.15.0"
+    }
+  },
+  "inputs": {
+    "ats_applications.csv": "65bbfe28f02799bde6c7653374b0aef19b1affc9765852f959b1090599d57e97",
+    "ats_requisitions.csv": "5c19a9301162d78a0302ab45bdeba03f30a2baf39c8f7b50d5667f5bc3d3bc2c",
+    "fx_rates.csv": "440a3a3f01c91fa46f6a44173c80875a693f5c0bc79dc54f5d1493d5b03bef37",
+    "hris_job_history.csv": "cb8b00d5dc0d419e2919907827d45cb07f7a1afa06fe9ac939cc003d67281ba4",
+    "hris_pay_ranges.csv": "616e682275f743fd3b0da2cf9ace35a0287ea836dcfc7b2b4c7d03b52a33cdb3",
+    "hris_workers.csv": "bb5038169ecde27ae1eef50decb23114e4636296a4d710fd684dc5927b5d1310",
+    "lms_completions.csv": "cc0f6b2919382d3178a03738cc24aff62a54724de99ba85665a674a6b4cbdab0",
+    "payroll_headcount.csv": "8168a7961658e85337b4ffa2600a73e69c9bf9c7d3a5381131437dc7e7f83414",
+    "perf_reviews.csv": "4065b5b80d502769582f6bcee92a7e65df18d4ec8f630e6449770533b49e57d0",
+    "survey_responses.csv": "379555b3868be728f0308c426153c239775e42ac7fb74ee56c47a532c97ac6f8"
+  },
+  "model": {
+    "file": "attrition_model.joblib",
+    "sha256": "dd0287beff2464843494f5f151bc6196c0d32e63bc4d3be491ee163bd2ae8afb",
+    "kind": "all_features_logistic",
+    "seed": 42,
+    "features": [
+      "compa_ratio",
+      "tenure_months",
+      "months_since_promo",
+      "manager_changed_6m",
+      "engagement_score",
+      "engagement_age_months",
+      "rating",
+      "training_12m",
+      "job_level",
+      "month_of_year",
+      "job_family",
+      "country",
+      "business_unit",
+      "org_unit",
+      "hire_source"
+    ],
+    "rows": 126637,
+    "snapshots": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36,
+      42,
+      45,
+      48,
+      51
+    ]
+  },
+  "outputs": {
+    "alerts.json": "ea1a0c972d88fe4b2b78c57def18653a376d7aec75a2ad84855c48638ccfbddc",
+    "attrition_importance.parquet": "9a6f4923129ae435615ccb24bd15e298c97e8dc343f75e23e852bc34f31e187e",
+    "attrition_metrics.json": "74d27cf06d327fe866953a56788300f3caf843cee72c844030fe160046c2f608",
+    "attrition_team_risk.parquet": "cf813f5fd820540ebf27937a008555fe866e5f341c012388574458c4e664eb7f",
+    "dq_report.json": "7ac4dc41b668326375792516d1e37c6e72fb630b092ce38d7176756e24629526",
+    "fairness_groups.parquet": "b0a1f2b026f1c968b6dd8bfc5428066843ce126ad50d4fe56aae9577c17aef57",
+    "fairness_metrics.json": "8abffd85e730e9f2acd7f4f9e1233b7cc3dc7ceb1b4a6856638098fad885e6fa",
+    "forecast.json": "980ed5005b7708191d030a04448631d9553d123bc525df118c51475daf9b2707",
+    "funnel_by_source.parquet": "523d21706bc8a05822911eb3e898b61a8fae408b7fc1aad5c6c6c4ef6b3665a0",
+    "headcount_forecast.parquet": "bcbace6f015afea249b61eed580b8d1534ac0a571227231ccbe3fc1819c3e883",
+    "headcount_history.parquet": "bd4dd41149a7cc86f01fb1601c4817c414bc768ec7ec4efe2af75f80add167f9",
+    "kpi_unit_month.parquet": "04b02740a32ca44d1012a65822be6ae3236ec62ec68e66b106c6b57ff5b7856f",
+    "mobility.json": "ea62d78a7ec1a019b01bc1367b06626ea7164f934af418858e9697f8b2262807",
+    "pay_equity.json": "d4be18a27d94c7e2e4e35aa7ff8fad83f6fd6e7b9762af4831bf0958096b4e38",
+    "pay_equity.parquet": "b7ea90a535ccb3f7dfe3a58249ff188296ddd42cd9ffdb00c5b3292ca69ee16f",
+    "promotion_rates.parquet": "311fda364ac62e3f4bfdb17a6ce7a7294fac5c4c4b25bc9c7a3167498b8f3934",
+    "reports/all.html": "a5b0bfbcfd8a5141b23fee5f21729308350528bb4a37608c5d83e586922e1b6e",
+    "reports/finance.html": "b63a3ea17e0154d0e8fc215ec2adc63e9882dbdc499c52521d4c2ead3e25b6a9",
+    "reports/index.html": "a5b0bfbcfd8a5141b23fee5f21729308350528bb4a37608c5d83e586922e1b6e",
+    "reports/language-services.html": "fa22c48cd79cd4bfd8bf805701b9220aa39dd890f9b23c53cbea948524c3c43f",
+    "reports/operations.html": "7e476ecd24ca324975e8df3ac245e875fb56c3f89476378a26e8aa3d14fbcb7c",
+    "reports/people.html": "272e9397c5110aa89beebe66d9ae32dae6cc17c17116333f02007aa171ea7851",
+    "reports/sales.html": "a2f2694ca15f5611b6c5841e96f3e98e911af91e1a887768488b550830343685",
+    "reports/technology.html": "d3e77d3dc30062e0ad6072cc4187d8199fbddcc201acfad4a2b65d7f4dd3e2aa",
+    "retention_by_source.parquet": "ab6288fd0c8c0033e0fb559cca0c7a80505e7a86fdedb54b5398fc8ca156d67c",
+    "source_quality.parquet": "42ef9b5b61af639418c360ee734af848354418fb745dcd0d879f0e5a03f47496",
+    "survival_metrics.json": "108d27aed37306d2aca86334672eb315cd72938f6a8b4f290ef479f786f7eec5",
+    "survival_recovery.parquet": "9411c974a6838097e96558952a21d76d0794b9b8f855a31fb834ed0e860737c7"
+  },
+  "powerbi": {
+    "dim_date.csv": "bc965ece86f53e8e682bcf603486946fc18d24edbf4f86d30563aa207f0aedf2",
+    "dim_job.csv": "31ee8143dffabc2b1a97a3ae15a8a8540f04e9eaff163ef4b0d2fe2043880aad",
+    "dim_location.csv": "3ac9bc864355dca96f83cb6731ac9150a3bb7def3d14344bc7c2364e8fe4ba96",
+    "dim_org.csv": "3a469c760ced275759002d926c6407d7e3da5951f1edbaa2777bbad1b2c32e88",
+    "fct_funnel.csv": "97ba9a9b101b142f9e3841e514881cd9084b88c0389ffc1f588eab6912ced894",
+    "fct_headcount_forecast.csv": "065d91945b346ca8a964f3af7560add71fb25b8bb6f68cd9edbf68d2d4db6cea",
+    "fct_kpi.csv": "1f9a74f4a2e2087939a4c33988ccefee2fae51e81cdec3532cd3d57964893e51",
+    "fct_pay_equity.csv": "000fa9ebdd6b416c185b8ae2d55c279e402f5792c5d13e150fb9220470ddd766",
+    "fct_source_quality.csv": "7959e9f60071f66ca49b1ba14215126c56a73e5111864fac3a238ab6f64fbc3b",
+    "fct_team_risk.csv": "2cf99795b249fc8bddc30135ee652f5daad9a6b0fd8220fe6ca68a46df906f12",
+    "fct_unit_month.csv": "9f873fcd69a51ac75f1924b909a664a14fff0a8a1e3824d4a320759f50c0557e",
+    "fct_unit_year.csv": "d33a82d291efcd08dd9dc75fe69dc8a9ce72ff96baac717126067ea1d7bc45e0"
+  }
+}

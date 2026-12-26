@@ -107,10 +107,10 @@ Read-only. Data endpoints need the header `X-API-Key`.
 | Run options | Command line: `--base`, `--seed`, `--employees`, `--through`, `--skip-models` and others |
 | Company structure, planted effects, minimum group size | `config.py` |
 | KPI definitions | `kpis.yaml` |
-| Model settings, split points, band limits | Constants in `models/attrition.py`. Split points move on by three months for every three months added after September 2026 |
+| Model settings, split points, band limits, tolerances, time limits | `config/settings.toml`, copied into every manifest. A minimum group size under 10 is refused. Split points move on by three months for every three months added after September 2026 |
 | Alert thresholds | Constants in `alerts.py` |
 
-**Sprint 16:** model settings, split rules and thresholds move to `config/`, and each run records the values it used.
+Settings of the simulated company stay in `config.py`, because they describe the test data and not the product.
 
 ## 7. Errors and exit codes
 

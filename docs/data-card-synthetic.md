@@ -27,7 +27,7 @@ only so the pseudonymisation and PII checks have something real-shaped to remove
 | survey_responses.csv | Quarterly engagement score |
 | lms_completions.csv | Course assignments and whether completed |
 | ats_requisitions.csv, ats_applications.csv | iCIMS-style requisitions and application stages |
-| payroll_headcount.csv | Paid headcount per legal entity per month (for reconciliation) |
+| payroll_headcount.csv | Paid headcount per legal entity per month (for reconciliation). Simulated as a separate system: joiners after the 25th are paid from the next month, 1% of joiners start a month late and 2% of leavers are paid a month too long |
 | fx_rates.csv | Currency to EUR |
 | ground_truth.json | Every planted effect, monthly true headcount flows, injected defects |
 

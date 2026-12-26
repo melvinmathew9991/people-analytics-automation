@@ -35,7 +35,7 @@ careful with personal data.
 | Team-level attrition model with drivers, leakage screen and fairness audit | [Model card](model-card.md) | Delivered |
 | Pay-equity check against the EU directive's 5% rule | Dashboard, report pack | Delivered |
 | Promotion, internal hiring and transfer analysis | Dashboard | Delivered, without time-to-promotion |
-| Headcount forecast per business unit | Dashboard | Delivered, without intervals |
+| Headcount forecast per business unit | Dashboard | Delivered |
 | Dashboard, monthly report pack, alerts and API | `app/`, `src/pa/` | Built, not deployed |
 | Power BI report | [Build guide](../powerbi/README.md) | Extracts and measures ready; report file open |
 | Tests of the methods on real public records | [Results](results.md) | Three tracks delivered, a fourth planned |
@@ -59,11 +59,11 @@ Results are for seed 42 unless stated; sources are in `data/outputs/`.
 | Pipeline from clean clone to marts | One command, no manual step | `python -m pa run` | Yes |
 | Data-quality checks | Pass on clean data; each planted defect caught | 9 of 9 pass; all 6 defects caught | Yes |
 | Planted attrition drivers | Right direction; within CI of planted values | 10 of 10 signs right; 7 of 10 within CI | Partly |
-| Attrition model | Beats tenure-only on PR-AUC, CI excluding zero | +0.013 (CI +0.006 to +0.021) | Yes |
+| Attrition model | Beats tenure-only on PR-AUC, CI excluding zero | +0.013 (CI +0.006 to +0.022) | Yes |
 | Leakage screen | Passes; a leaky feature makes it fail | Highest Gini 0.21 against a limit of 0.35; negative control fails | Yes |
 | Fairness | Recall and flag-rate gaps with CIs; no protected feature | Reported; age gap is large on every seed | Yes |
-| Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 4 of 7 seeds | Partly |
-| Forecast | MASE < 1 against seasonal naive | ETS has about half the error of seasonal naive (2.26 against 4.44 on the one-step naive scale), but does not beat drift | Yes |
+| Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 11 of 17 seeds; one false flag | Partly |
+| Forecast | MASE < 1 against seasonal naive | The published model (drift on seed 42) has about half the error of seasonal naive: 2.25 against 4.44 on the one-step naive scale | Yes |
 | Privacy | No direct identifier in any output; no cell under 10 people | Tested on every published file | Yes |
 | Tests / coverage | ≥ 90% of `src/`, CI green | 98%; CI passes on GitHub | Yes |
 | Cost | $0 | $0 | Yes |
