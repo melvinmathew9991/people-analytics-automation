@@ -1,4 +1,4 @@
-# Architecture — People Analytics & Automation Platform
+# Architecture
 
 Describes the system as built. Differences from the original design are in section 8.
 
@@ -75,14 +75,15 @@ All code is in `src/pa/`.
 | Power BI Desktop | Common in HR reporting teams; free on Windows | Tableau |
 | Streamlit | Free public demo from Python | — |
 | FastAPI, Docker | Small read-only API; runs on any container host | — |
-| GitHub Actions (cron) | Scheduling at $0; runs the monthly cycle | Airflow (see section 6) |
+| GitHub Actions (cron) | Scheduling at $0; runs the monthly cycle | Airflow (section 6) |
 
 ## 5. Deployment
 
 Nothing is deployed yet. The API has a Dockerfile, and the dashboard needs only `data/outputs/`, so it can run
-on Streamlit Community Cloud. Neither has been tested in its host. No workflow has run on GitHub yet.
+on Streamlit Community Cloud. Neither has been tested in its host. The CI workflow passes on GitHub;
+the monthly workflow has not run there yet.
 
-## 6. Explicitly not used
+## 6. Tools considered and left out
 
 - **Airflow** — one monthly batch job; a scheduled GitHub Action does it with nothing to host.
 - **PySpark / Databricks** — ~8,000 employees × 60 monthly snapshots ≈ 480k rows; fits in memory in DuckDB.
