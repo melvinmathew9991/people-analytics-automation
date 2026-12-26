@@ -1,8 +1,7 @@
 # Power BI report: build guide
 
-The pipeline exports a star schema to `data/powerbi/` as CSV. The `.pbix` is not in this repository:
-Power BI Desktop runs only on Windows, and the report should be built and checked by hand there.
-This guide gives the exact model and pages so the build takes about an hour.
+The pipeline exports a star schema to `data/powerbi/` as CSV. The report file (`.pbix`) has not been built yet.
+This guide gives the model, pages and checks for building it in Power BI Desktop, which runs only on Windows.
 
 Run `python -m pa run` first (or use the committed `data/powerbi/` extracts).
 

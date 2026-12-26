@@ -12,7 +12,7 @@ shown or served.
 
 ## Data
 
-Synthetic HRIS (see DATA_CARD.md). Quarterly snapshots of active employees; label = voluntary exit
+Synthetic HRIS (see the [data card](data-card-synthetic.md)). Quarterly snapshots of active employees; label = voluntary exit
 within six months after the snapshot month end. Snapshots whose six-month window runs past the end
 of the data are excluded from training and evaluation.
 

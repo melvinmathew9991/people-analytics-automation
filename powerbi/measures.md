@@ -6,8 +6,7 @@ building the report: on the company total for the latest month, **Voluntary Attr
 equal `voluntary_attrition_12m` for `All` in `data/powerbi/fct_kpi.csv`.
 
 > Status: written against the exported star schema and checked by hand against the SQL definitions.
-> They have not been executed in Power BI Desktop from this repository's build environment (Linux);
-> run the check above when you build the `.pbix`.
+> They have not been run in Power BI Desktop yet. Run the check above when building the `.pbix`.
 
 Rates come from `fct_kpi`, which holds one value per KPI, month and business unit (`All` = company) with small
 groups already hidden. They cannot be rebuilt from the team tables, where counts of 1–9 people are blank.
