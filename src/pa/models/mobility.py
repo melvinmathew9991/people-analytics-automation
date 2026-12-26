@@ -25,6 +25,7 @@ def promotion_cycles(db: Path = WAREHOUSE) -> pd.DataFrame:
                              AND j.effective_date BETWEEN f.month + INTERVAL 1 MONTH AND last_day(f.month + INTERVAL 1 MONTH)) AS promoted
             FROM fct_employee_month f
             WHERE month(f.month) = 3 AND f.active_end AND f.job_level < 6 AND f.rating IS NOT NULL
+            ORDER BY f.person_no, cycle
         """).df()
     finally:
         con.close()

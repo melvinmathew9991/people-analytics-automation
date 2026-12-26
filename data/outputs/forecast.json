@@ -14,7 +14,7 @@
     "seasonal_naive": 3.648
   },
   "best_model": "drift",
-  "ets_beats_naive": true,
+  "published_model": "drift",
   "by_business_unit": {
     "Finance": {
       "drift": 2.026,
@@ -52,5 +52,65 @@
       "naive": 2.796,
       "seasonal_naive": 3.341
     }
-  }
+  },
+  "intervals": {
+    "level": 0.8,
+    "coverage": 0.735,
+    "forecasts_checked": 684,
+    "coverage_by_step": {
+      "1": 0.754,
+      "2": 0.763,
+      "3": 0.781,
+      "4": 0.737,
+      "5": 0.693,
+      "6": 0.684
+    },
+    "coverage_by_unit": {
+      "Finance": 0.781,
+      "Language Services": 0.728,
+      "Operations": 0.921,
+      "People": 0.605,
+      "Sales": 0.763,
+      "Technology": 0.614
+    },
+    "company_coverage": 0.851
+  },
+  "company": [
+    {
+      "month": "2026-10-01",
+      "forecast_headcount": 8168,
+      "forecast_low": 8165,
+      "forecast_high": 8170
+    },
+    {
+      "month": "2026-11-01",
+      "forecast_headcount": 8175,
+      "forecast_low": 8171,
+      "forecast_high": 8180
+    },
+    {
+      "month": "2026-12-01",
+      "forecast_headcount": 8183,
+      "forecast_low": 8177,
+      "forecast_high": 8189
+    },
+    {
+      "month": "2027-01-01",
+      "forecast_headcount": 8191,
+      "forecast_low": 8183,
+      "forecast_high": 8198
+    },
+    {
+      "month": "2027-02-01",
+      "forecast_headcount": 8198,
+      "forecast_low": 8190,
+      "forecast_high": 8206
+    },
+    {
+      "month": "2027-03-01",
+      "forecast_headcount": 8206,
+      "forecast_low": 8198,
+      "forecast_high": 8214
+    }
+  ]
 }

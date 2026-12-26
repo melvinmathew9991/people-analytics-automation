@@ -10,7 +10,9 @@ from __future__ import annotations
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-GINI_LIMIT = 0.35
+from pa.config import SETTINGS
+
+GINI_LIMIT: float = SETTINGS["leakage"]["gini_limit"]
 
 
 class LeakageError(RuntimeError):

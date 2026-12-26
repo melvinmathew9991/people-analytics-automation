@@ -20,5 +20,5 @@ SMALL = replace(config.SimConfig(), n_initial=1_500, seed=7)
 def pipeline(tmp_path_factory: pytest.TempPathFactory) -> tuple[Paths, dict[str, object]]:
     base: Path = tmp_path_factory.mktemp("run")
     paths = Paths.under(base)
-    summary = run(paths, SMALL, key=b"test-only-key")
+    summary = run(paths, SMALL, key=b"test-only-key", keep_raw=True)
     return paths, summary

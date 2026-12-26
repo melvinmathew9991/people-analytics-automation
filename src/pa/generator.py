@@ -100,6 +100,10 @@ LAST = [
     "Khan",
 ]
 NEW_HIRE_LEVEL_MIX = (0.38, 0.30, 0.18, 0.09, 0.04, 0.01)
+# the simulated payroll system: its calendar and error rates
+PAYROLL_CUTOFF_DAY = 25
+PAYROLL_LATE_JOINER, PAYROLL_LATE_LEAVER = 0.01, 0.02
+PAYROLL_STREAM = 7_001
 FEMALE_BY_LEVEL = (0.48, 0.45, 0.42, 0.36, 0.30, 0.25)
 COURSES = (
     "Data Privacy Essentials",
@@ -531,7 +535,6 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
             "Date_of_Birth": [
                 f"{y}-{r.integers(1, 13):02d}-{r.integers(1, 29):02d}" for y, r in zip(s["birth_year"], streams, strict=True)
             ],
-            "Nationality": [COUNTRIES[c].code for c in s["country"]],
             "Hire_Date": hire_dates.dt.strftime("%Y-%m-%d"),
             "Termination_Date": [term_ev.get(int(w), pd.NaT) for w in s["wid"]],
             "Termination_Type": np.where(s["term_type"] == "", NOTHING, s["term_type"]),
@@ -609,8 +612,7 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
                 )
     pay_ranges = pd.DataFrame(ranges)
 
-    # payroll headcount per legal entity at month end: independent system for reconciliation
-    payroll = _payroll(workers, sim.months)
+    payroll = _payroll(workers, sim.months, sim.cfg.seed)
 
     truth = {
         "simulation": asdict(sim.cfg),
@@ -730,16 +732,24 @@ def _ats(sim: Simulator) -> tuple[pd.DataFrame, pd.DataFrame]:
     return reqs, apps
 
 
-def _payroll(workers: pd.DataFrame, months: pd.DatetimeIndex) -> pd.DataFrame:
-    hire = pd.to_datetime(workers["Hire_Date"])
-    term = pd.to_datetime(workers["Termination_Date"])
+def _payroll(workers: pd.DataFrame, months: pd.DatetimeIndex, seed: int) -> pd.DataFrame:
+    """Paid headcount per legal entity, from a payroll system with its own calendar and its own mistakes.
+
+    People who join after the cut-off are first paid the next month. On top of that, a few joiners are set up a month late
+    and a few leavers are paid a month too long. The draws use their own stream, one pair per worker, so they change nothing else.
+    """
+    hire, term = pd.to_datetime(workers["Hire_Date"]), pd.to_datetime(workers["Termination_Date"])
+    draw = np.random.default_rng([seed, PAYROLL_STREAM]).random((len(workers), 2))
+    first = (
+        hire.dt.to_period("M") + (hire.dt.day > PAYROLL_CUTOFF_DAY).astype(int) + (draw[:, 0] < PAYROLL_LATE_JOINER).astype(int)
+    )
+    stop = term.dt.to_period("M") + (draw[:, 1] < PAYROLL_LATE_LEAVER).astype(int)  # first month without pay
     rows = []
-    for m in months:
-        end = m + pd.offsets.MonthEnd(0)
-        active = (hire <= end) & (term.isna() | (term > end))
-        counts = workers.loc[active, "Legal_Entity"].value_counts()
+    for m in months.to_period("M"):
+        paid = (first <= m) & (stop.isna() | (stop > m))
+        counts = workers.loc[paid, "Legal_Entity"].value_counts()
         for ent, c in counts.items():
-            rows.append({"Pay_Period": end.strftime("%Y-%m-%d"), "Legal_Entity": ent, "Paid_Headcount": int(c)})
+            rows.append({"Pay_Period": m.end_time.strftime("%Y-%m-%d"), "Legal_Entity": ent, "Paid_Headcount": int(c)})
     return pd.DataFrame(rows)
 
 

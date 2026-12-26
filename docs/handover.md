@@ -18,6 +18,9 @@ expect about 12 issues from the first run.
 To run it locally: `python -m pa run --through latest`, which covers October 2021 to the latest full month. Without `--through` it reproduces the reference
 results, October 2021 to September 2026.
 
+A successful run deletes the raw exports and writes `data/outputs/manifest.json`. `python -m pa verify` shows which data, code and settings made the
+published files, and fails if one has changed. After a failed run the raw exports stay for a rerun: run `python -m pa purge` to delete those over 30 days old.
+
 A run publishes all of its results at the end, or none. Earlier months stay as they were, except hiring figures for the latest three months: an accepted
 offer counts only once the person has joined. With `--skip-models`, results are published without the model tables.
 
@@ -57,6 +60,6 @@ offer counts only once the person has joined. With `--skip-models`, results are 
 - Monthly workflow: not yet run on GitHub.
 - Dashboard and API: not yet deployed.
 - With real data the repository must be private, because alerts become GitHub issues that name teams.
-- No saved model versions, drift monitoring, forecast intervals, time-to-promotion analysis or time-to-hire alert.
+- No drift monitoring, time-to-promotion analysis or time-to-hire alert.
 
 Open findings are in the [risk register](risk-register.md), and the order of work in the [project plan](project-plan.md).

@@ -17,9 +17,9 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from pa.config import MIN_CELL, OUTPUTS, WAREHOUSE, Planted
+from pa.config import MIN_CELL, OUTPUTS, SETTINGS, WAREHOUSE, Planted
 
-FLAG = 0.05
+FLAG: float = SETTINGS["pay_equity"]["flag_gap"]
 
 
 def latest_population(db: Path = WAREHOUSE) -> pd.DataFrame:
@@ -30,6 +30,7 @@ def latest_population(db: Path = WAREHOUSE) -> pd.DataFrame:
                    pay_eur, least(tenure_months / 12.0, 10) AS tenure_years, rating
             FROM fct_employee_month
             WHERE active_end AND month = (SELECT max(month) FROM dim_date)
+            ORDER BY person_no
         """).df()
     finally:
         con.close()

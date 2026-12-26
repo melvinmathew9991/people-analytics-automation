@@ -16,6 +16,8 @@ methods recover effects that were planted in it. They do not measure accuracy on
 **Data and governance**
 - 14,281 workers, 482,474 employee-months, 196,055 applications. Warehouse reproduces the
   generator's monthly headcount, hires and exits exactly for all 60 months (test).
+- `data/outputs/manifest.json` names the code, settings, input hashes, saved model and output hashes behind these figures. Two runs with
+  different secret keys give identical files (test).
 - All 9 DQ checks pass on clean data. With defects injected (`--defects`), the run fails five
   checks covering all six planted defects (duplicate worker, termination before hire,
   negative pay, out-of-range rating, orphan application, payroll mismatch) and publishes nothing.
@@ -26,12 +28,13 @@ methods recover effects that were planted in it. They do not measure accuracy on
 | Model | PR-AUC (95% CI) | ROC-AUC | Recall in top 10% |
 |---|---|---|---|
 | Base rate | 0.062 | 0.500 | – |
-| Tenure-only logistic | 0.090 (0.083–0.098) | 0.608 | 18.5% |
+| Tenure-only logistic | 0.090 (0.082–0.098) | 0.608 | 18.6% |
 | All-features logistic (**shipped**) | 0.103 (0.095–0.114) | 0.640 | 21.7% |
-| LightGBM | 0.102 (0.094–0.113) | 0.634 | 20.2% |
+| LightGBM | 0.104 (0.095–0.114) | 0.635 | 20.7% |
 
-The shipped logistic model beats tenure-only by +0.013 PR-AUC (CI +0.006 to +0.021). LightGBM ties the logistic model (gain CI −0.007
-to +0.005), so the selection rule ships the simpler logistic model. Predictability is moderate by
+The shipped logistic model beats tenure-only by +0.013 PR-AUC (CI +0.006 to +0.022). The model was chosen
+on validation snapshots 30 to 36, before any test figure was computed: LightGBM did worse there (0.097 against 0.104, gain CI −0.014
+to −0.001), so the simpler logistic model ships. On the test data the two tie (gain CI −0.006 to +0.005). Predictability is moderate by
 design: the generator includes unobserved individual and team effects and a noisy survey, as real
 data would. Largest single-feature Gini 0.21 (leakage limit 0.35).
 
@@ -46,11 +49,11 @@ the 95% CI covers the planted value for 7 of 10. Pay (0.70×) and engagement (0.
 the expected result of omitted individual heterogeneity and a noisy, lagged survey. The referral
 first-year effect is recovered at 0.41× and its CI includes zero.
 
-**Fairness** (top-10% capacity): gender recall gap +0.6 pts (CI −3.9 to +4.5), flag-rate gap
-+2.5 pts (CI +1.3 to +3.7); women's exit rate is under-predicted on this seed
+**Fairness** (top-10% capacity): gender recall gap +0.6 pts (CI −3.3 to +5.1), flag-rate gap
++2.5 pts (CI +1.5 to +3.5); women's exit rate is under-predicted on this seed
 (calibration 0.91) but not on others. Age: under-30s
 are flagged at 18.1% vs 1.4% for 45+, recall 30.5% vs 10.6%. Gender proxy AUC from model features:
-0.56. See [Limitations of the results](#limitations-of-the-results).
+0.57. See [Limitations of the results](#limitations-of-the-results).
 
 **Pay equity**: 30 job categories, none suppressed. Exactly the three planted categories are
 flagged on this seed (Engineering L4 5.9%, Sales L3 8.2%, Sales L4 8.2% adjusted gap); no false flags; the 95%
@@ -59,24 +62,31 @@ CI covers the planted gap in 30 of 30 categories.
 **Promotion gap**: women's log-odds −0.273 (CI −0.340 to −0.206) vs planted −0.30.
 
 **Forecast** (6-month horizon, 19 origins × 6 units): mean MASE drift 2.25, damped ETS 2.26,
-naive 2.35, seasonal naive 4.44. ETS beats naive in only 2 of 6 units. No model reaches MASE < 1:
-at this horizon, headcount is close to a random walk.
+naive 2.35, seasonal naive 4.44. The best one, drift, is published. No model reaches MASE < 1:
+at this horizon, headcount is close to a random walk. The 80% ranges held 73.5% of the actual values in the backtest, less well five and six
+months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%.
 
 ### Which findings hold on other seeds
 
-`python -m pa stability` re-runs the full pipeline on seeds 42 and 1–6 (`data/outputs/stability.json`).
+`python -m pa stability` re-runs the full pipeline on seeds 42 and 1–6, which were used during development (`data/outputs/stability.json`).
+`python -m pa stability --targets` does the same on seeds 7–16, kept unseen until the methods were final (`data/outputs/success_targets.json`).
 
-| Finding | Across the seven seeds |
-|---|---|
-| Logistic chosen over LightGBM | 7 of 7 |
-| High-band teams lose more people than normal ones | 7 of 7, by 1.19× to 1.83×. Pooled: 7.7% vs 5.0% |
-| High-band risk is overstated | Pooled: 2,090 exits predicted, 1,824 observed |
-| Under-30s who leave are flagged more often than over-45s | 7 of 7 (recall gap +20 to +33 pts) |
-| All ten driver signs right; promotion gap CI covers the planted value | 7 of 7 |
-| All three planted pay gaps flagged | 4 of 7; the other three each miss one. No false flag on any seed |
-| Women's exits under-predicted | Only on seed 42 (0.91); the others over-predict them (1.06–1.16) |
-| Women who leave flagged more often than men who leave | CI above zero on 3 of 7; not on seed 42 |
-| Best forecast model | Changes with the seed: drift 3, naive 3, damped ETS 1 |
+| Finding | Seeds 42, 1–6 | Seeds 7–16 (unseen) |
+|---|---|---|
+| Logistic chosen over LightGBM | 7 of 7 | 10 of 10 |
+| Beats tenure-only, interval above zero | 7 of 7 | 10 of 10 |
+| High-band teams lose more people than normal ones | 7 of 7, by 1.19× to 1.83×. Pooled: 7.7% vs 5.0% | 10 of 10, by 1.36× to 1.93×. Pooled: 8.0% vs 5.1% |
+| High-band risk is overstated | 2,090 exits predicted, 1,824 observed | 2,604 predicted, 2,360 observed |
+| All ten driver signs right; promotion gap CI covers the planted value | 7 of 7 | 10 of 10 |
+| All three planted pay gaps flagged | 4 of 7; the others each miss one | 7 of 10; the others each miss one |
+| Pay category flagged without a planted gap | None | One, on seed 15 |
+| 80% forecast ranges hold the actual value | 82%, 71% to 91% by seed | 82%, 72% to 86% by seed |
+| Best forecast method | Drift 3, naive 3, damped ETS 1 | Drift 8, damped ETS 2 |
+| Women who leave flagged more often than men who leave | CI above zero on 3 of 7 | CI above zero on 3 of 10 |
+| Women's exits, predicted over observed | 0.91 on seed 42, 1.06 to 1.16 on the others | 0.99 to 1.14 |
+
+The recall gap between under-30s and over-45s is hidden on 14 of the 17 seeds, because fewer than 10 people are behind one of the figures. Where it is
+shown, it is +20 to +27 points.
 
 ## Real data: US federal workforce (OPM)
 
@@ -143,7 +153,7 @@ point-estimate rule flags 8 grades (3 with women paid less, 5 with women paid mo
 have an interval excluding zero, against 2.5 expected by chance alone, and only one flagged grade (10:
 women paid 6.0% more; raw gap 34%, a sign of part-time staff) is among them.
 
-**Implication for the method.** On synthetic data the 5% rule raised no false flags, but missed a planted gap on 3 of 7 seeds.
+**Implication for the method.** On synthetic data the 5% rule raised one false flag on 17 seeds, and missed a planted gap on 6 of them.
 On real data with small grades, the point estimate is noisy (median interval width 9 points), so a
 5% flag alone would send most grades to a joint pay assessment on noise. The output now carries an
 `evidence` column, and a flag should be read with its interval. Recovery check: lowering women's pay
@@ -186,7 +196,7 @@ next 12 months. The county's two files are modelled separately. Details, data pr
    "top 10% at risk" list would almost never include people over 45 (recall 10.6% vs 30.5%). This is
    one reason outputs stay team-level and are framed as team conversations, not individual targeting.
 3. **One seed is not enough for a fairness conclusion.** Seed 42 alone suggests women's exits are under-predicted
-   and that recall is equal by gender. Six other seeds over-predict women's exits, and three show a clear recall
+   and that recall is equal by gender. Of 16 other seeds, 15 over-predict women's exits and six show a clear recall
    gap. The model partly routes the planted pay gap through compa-ratio, so pay equity and attrition risk
    should be read together.
 4. **Measurement error attenuates drivers.** Engagement is seen only through a quarterly survey with

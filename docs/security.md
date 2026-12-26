@@ -8,7 +8,7 @@ penetration test.
 | Asset | Where | Why it matters |
 |---|---|---|
 | Raw exports and rejected rows | `data/raw/`, `data/restricted/` | Hold names, emails and IDs (simulated today) |
-| Protected attributes | `data/restricted/protected.parquet` | Gender, birth year, nationality |
+| Protected attributes | `data/restricted/protected.parquet` | Gender, birth year |
 | Pseudonym key `PA_HMAC_KEY` | Environment | With it, worker IDs can be matched to pseudonyms |
 | API key `PA_API_KEY` | Environment | Gives access to all API data |
 | Published results | `data/outputs/`, `data/powerbi/` | Could identify people if groups are too small, or mislead if wrong |

@@ -1,8 +1,14 @@
-"""Headcount forecast per business unit, judged by rolling-origin MASE against simple baselines."""
+"""Headcount forecast per business unit and for the company, with ranges.
+
+Four simple methods are compared in a rolling-origin backtest, and the one with the lowest mean error (MASE) is published.
+Ranges come from the size of that method's own past errors at each step ahead, so no error distribution is assumed. In the
+backtest each range uses only errors already known at that point, so the published coverage is a fair test of the ranges.
+"""
 
 from __future__ import annotations
 
 import json
+import math
 import warnings
 from pathlib import Path
 from typing import Any
@@ -12,10 +18,14 @@ import numpy as np
 import pandas as pd
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-from pa.config import OUTPUTS, WAREHOUSE
+from pa.config import OUTPUTS, SETTINGS, WAREHOUSE
 
-HORIZON = 6
-FIRST_ORIGIN = 36
+_CFG: dict[str, Any] = SETTINGS["forecast"]
+HORIZON: int = _CFG["horizon"]
+FIRST_ORIGIN: int = _CFG["first_origin"]
+CALIBRATION_ORIGIN: int = _CFG["first_calibration_origin"]
+LEVEL: float = _CFG["interval_level"]
+COMPANY = "All"
 
 
 def series(db: Path = WAREHOUSE) -> pd.DataFrame:
@@ -41,45 +51,122 @@ def _forecasts(y: np.ndarray, h: int) -> dict[str, np.ndarray]:
     return out
 
 
-def evaluate(df: pd.DataFrame) -> pd.DataFrame:
+def _scale(y: np.ndarray) -> float:
+    return float(np.mean(np.abs(np.diff(y))))  # in-sample one-step naive MAE
+
+
+def backtest(df: pd.DataFrame, first_origin: int = FIRST_ORIGIN) -> pd.DataFrame:
+    """Every past forecast next to what happened: one row per unit, origin, method and step ahead."""
     rows = []
     for bu, g in df.groupby("business_unit"):
         y = g["headcount"].to_numpy(dtype=float)
-        for origin in range(FIRST_ORIGIN, len(y) - HORIZON + 1):
-            train, actual = y[:origin], y[origin : origin + HORIZON]
-            scale = np.mean(np.abs(np.diff(train)))  # in-sample one-step naive MAE
+        for origin in range(first_origin, len(y) - HORIZON + 1):
+            scale = _scale(y[:origin])
             if scale == 0:
                 continue  # flat training series: MASE is undefined, so this origin is not scored
-            for name, f in _forecasts(train, HORIZON).items():
-                rows.append(
-                    {"business_unit": bu, "origin": origin, "model": name, "mase": float(np.mean(np.abs(actual - f)) / scale)}
-                )
-    return pd.DataFrame(rows)
+            for name, f in _forecasts(y[:origin], HORIZON).items():
+                for step, (actual, value) in enumerate(zip(y[origin : origin + HORIZON], f, strict=True), start=1):
+                    rows.append((bu, origin, name, step, float(actual), float(value), scale))
+    return pd.DataFrame(rows, columns=["business_unit", "origin", "model", "step", "actual", "forecast", "scale"])
+
+
+def evaluate(df: pd.DataFrame) -> pd.DataFrame:
+    """Mean absolute scaled error of each past forecast."""
+    return scores(backtest(df))
+
+
+def scores(bt: pd.DataFrame) -> pd.DataFrame:
+    err = bt.assign(mase=(bt["actual"] - bt["forecast"]).abs())
+    keys = ["business_unit", "origin", "model"]
+    out = err.groupby(keys, sort=False).agg(mase=("mase", "mean"), scale=("scale", "first")).reset_index()
+    out["mase"] = out["mase"] / out["scale"]
+    return out[[*keys, "mase"]]
+
+
+def company(bt: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """The same backtest for the sum of the unit forecasts. Unit ranges cannot be added up, so the company needs its own."""
+    total = df.groupby("month")["headcount"].sum().sort_index().to_numpy(dtype=float)
+    keys = ["origin", "model", "step"]
+    t = (
+        bt.groupby(keys)
+        .agg(actual=("actual", "sum"), forecast=("forecast", "sum"), units=("business_unit", "nunique"))
+        .reset_index()
+    )
+    t = t[t["units"] == df["business_unit"].nunique()].drop(columns="units")
+    t["scale"] = [_scale(total[:o]) for o in t["origin"]]
+    return t[t["scale"] > 0].assign(business_unit=COMPANY)
+
+
+def half_width(bt: pd.DataFrame, origin: int, step: int) -> float:
+    """Range at ``step`` months ahead, in units of the series' scale, from forecasts whose outcome was known at ``origin``."""
+    known = bt[(bt["step"] == step) & (bt["origin"] + step <= origin)]
+    if known.empty:
+        return float("nan")
+    err = ((known["actual"] - known["forecast"]).abs() / known["scale"]).to_numpy()
+    q = min(1.0, math.ceil((len(err) + 1) * LEVEL) / len(err))  # small-sample correction
+    return float(np.quantile(err, q, method="higher"))
+
+
+def coverage(bt: pd.DataFrame) -> pd.DataFrame:
+    """Was the actual value inside the range? One row per scored forecast."""
+    scored = bt[bt["origin"] >= FIRST_ORIGIN].copy()
+    width = {(o, s): half_width(bt, o, s) for o, s in scored[["origin", "step"]].drop_duplicates().itertuples(index=False)}
+    half = np.array([width[o, s] for o, s in zip(scored["origin"], scored["step"], strict=True)]) * scored["scale"]
+    return scored.assign(inside=(scored["actual"] - scored["forecast"]).abs() <= half)
+
+
+def future(history: dict[str, np.ndarray], bt: pd.DataFrame, model: str, last: pd.Timestamp) -> list[dict[str, Any]]:
+    """The published forecast: ``history`` holds the series whose forecasts are added up, keyed by unit."""
+    value = sum(_forecasts(y, HORIZON)[model] for y in history.values())
+    total = np.sum(list(history.values()), axis=0)
+    rows = []
+    for step in range(1, HORIZON + 1):
+        v, half = float(value[step - 1]), half_width(bt, len(total), step) * _scale(total)  # type: ignore[index]
+        rows.append(
+            {
+                "month": last + pd.DateOffset(months=step),
+                "forecast_headcount": round(v),
+                "forecast_low": max(0, round(v - half)),
+                "forecast_high": round(v + half),
+            }
+        )
+    return rows
 
 
 def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
     df = series(db)
-    ev = evaluate(df)
-    summary = ev.groupby("model")["mase"].agg(["mean", "median"]).round(3).sort_values("mean")
+    bt = backtest(df, CALIBRATION_ORIGIN)
+    ev = scores(bt[bt["origin"] >= FIRST_ORIGIN])
+    means = ev.groupby("model")["mase"].agg(["mean", "median"]).sort_values("mean")
+    chosen = str(means.index[0])
+    summary = means.round(3)
     by_bu = ev.pivot_table(index="business_unit", columns="model", values="mase", aggfunc="mean").round(3)
-    future = []
-    for bu, g in df.groupby("business_unit"):
-        y = g["headcount"].to_numpy(dtype=float)
-        fc = _forecasts(y, HORIZON)["ets_damped"]
-        last = g["month"].max()
-        for i, v in enumerate(fc, start=1):
-            future.append({"business_unit": bu, "month": last + pd.DateOffset(months=i), "forecast_headcount": round(float(v))})
-    pd.DataFrame(future).to_parquet(out / "headcount_forecast.parquet", index=False)
+
+    units = bt[bt["model"] == chosen]
+    whole = company(units, df)
+    history = {str(bu): g["headcount"].to_numpy(dtype=float) for bu, g in df.groupby("business_unit")}
+    last = df["month"].max()
+    rows = [{"business_unit": bu, **r} for bu, y in history.items() for r in future({bu: y}, units, chosen, last)]
+    pd.DataFrame(rows).to_parquet(out / "headcount_forecast.parquet", index=False)
     df.to_parquet(out / "headcount_history.parquet", index=False)
-    best = summary.index[0]
+    held, held_company = coverage(units), coverage(whole)
     result = {
         "horizon_months": HORIZON,
         "origins": int(ev["origin"].nunique()),
         "mean_mase": summary["mean"].to_dict(),
         "median_mase": summary["median"].to_dict(),
-        "best_model": best,
-        "ets_beats_naive": bool(summary.loc["ets_damped", "mean"] < summary.loc["naive", "mean"]),
+        "best_model": chosen,
+        "published_model": chosen,
         "by_business_unit": by_bu.to_dict("index"),
+        "intervals": {
+            "level": LEVEL,
+            "coverage": round(float(held["inside"].mean()), 3),
+            "forecasts_checked": int(len(held)),
+            "coverage_by_step": {str(k): round(float(v), 3) for k, v in held.groupby("step")["inside"].mean().items()},
+            "coverage_by_unit": {str(k): round(float(v), 3) for k, v in held.groupby("business_unit")["inside"].mean().items()},
+            "company_coverage": round(float(held_company["inside"].mean()), 3),
+        },
+        "company": [{**r, "month": r["month"].strftime("%Y-%m-%d")} for r in future(history, whole, chosen, last)],
     }
     (out / "forecast.json").write_text(json.dumps(result, indent=2))
     return result

@@ -1,7 +1,7 @@
 """Six-month voluntary attrition model.
 
 Trained on quarterly snapshots with a time split and a six-month embargo, so no test label window
-overlaps a training window. Individual scores never leave this module: the only persisted output is
+overlaps a training window. The model is chosen on the last training snapshots, never on the test period. Individual scores never leave this module: the only persisted output is
 team-level expected exits and drivers, suppressed below the minimum cell size.
 """
 
@@ -25,18 +25,21 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from pa.config import MIN_CELL, OUTPUTS, REFERENCE_MONTHS
+from pa.config import MIN_CELL, OUTPUTS, REFERENCE_MONTHS, SETTINGS
 from pa.models import leakage
 from pa.models.common import CATEGORICAL, FEATURES, NUMERIC, PROTECTED_COLUMNS, cluster_bootstrap
 from pa.suppress import is_small, small_rates
 
-SNAPSHOT_STEP = 3
+_CFG: dict[str, Any] = SETTINGS["attrition"]
+SNAPSHOT_STEP: int = _CFG["snapshot_step"]
+EMBARGO: int = _CFG["embargo_months"]
 # last training and first test snapshot of the reference window; ``split_points`` moves them for longer ones
-TRAIN_LAST_IDX = 36
-TEST_FIRST_IDX = 42  # 6-month embargo after the last training snapshot
-EMBARGO = TEST_FIRST_IDX - TRAIN_LAST_IDX
-CAPACITY = 0.10  # share of employees HR could hold a stay conversation with each quarter
-HIGH, WATCH = 1.25, 1.10  # team risk bands: predicted exit rate over the company's
+TRAIN_LAST_IDX: int = _CFG["train_last_month"]
+TEST_FIRST_IDX = TRAIN_LAST_IDX + EMBARGO
+VALIDATION_SNAPSHOTS: int = _CFG["validation_snapshots"]
+CAPACITY: float = _CFG["capacity"]
+HIGH: float = _CFG["band_high"]
+WATCH: float = _CFG["band_watch"]
 # features an HR business partner can act on; team drivers are chosen only from these
 ACTIONABLE = [
     "compa_ratio",
@@ -48,17 +51,7 @@ ACTIONABLE = [
     "training_12m",
     "job_level",
 ]
-LGB_PARAMS: dict[str, Any] = dict(
-    n_estimators=400,
-    learning_rate=0.03,
-    num_leaves=15,
-    min_child_samples=200,
-    subsample=0.8,
-    subsample_freq=1,
-    colsample_bytree=0.8,
-    reg_lambda=1.0,
-    verbose=-1,
-)
+LGB_PARAMS: dict[str, Any] = _CFG["lightgbm"]
 
 
 @dataclass
@@ -68,6 +61,8 @@ class AttritionResult:
     team_risk: pd.DataFrame
     importance: pd.DataFrame
     leakage_gini: dict[str, float]
+    model: Any  # the fitted model behind ``team_risk``, saved with the run
+    trained_on: dict[str, Any]
 
 
 def split_points(months: int) -> tuple[int, int]:
@@ -84,6 +79,12 @@ def split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     test = labelled[labelled["month_idx"] >= test_first]
     latest = df[df["month_idx"] == df["month_idx"].max()]
     return train, test, latest
+
+
+def split_validation(train: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Part of the training period to fit on, and its last snapshots to compare models on, with the same embargo in between."""
+    snaps = sorted(train["month_idx"].unique())[-VALIDATION_SNAPSHOTS:]
+    return train[train["month_idx"] <= snaps[0] - EMBARGO], train[train["month_idx"].isin(snaps)]
 
 
 def _lgb(X: pd.DataFrame, y: pd.Series, seed: int, categorical: Sequence[str] = CATEGORICAL) -> lgb.LGBMClassifier:
@@ -118,11 +119,35 @@ def _metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float | None]:
     }
 
 
+def choose(train: pd.DataFrame, seed: int) -> tuple[str, dict[str, Any]]:
+    """Pick the model on validation snapshots: the simpler one, unless LightGBM's PR-AUC gain has an interval above zero."""
+    fit, val = split_validation(train)
+    y, groups = val["label"].to_numpy(), val["pid"].to_numpy()
+    p_lgb = np.asarray(_lgb(fit[FEATURES], fit["label"], seed).predict_proba(val[FEATURES]))[:, 1]
+    p_logit = _logistic(FEATURES).fit(fit[FEATURES], fit["label"]).predict_proba(val[FEATURES])[:, 1]
+    lo, hi = cluster_bootstrap(
+        groups, lambda i: average_precision_score(y[i], p_lgb[i]) - average_precision_score(y[i], p_logit[i])
+    )
+    evidence = {
+        "fit_snapshots": sorted(int(x) for x in fit["month_idx"].unique()),
+        "validation_snapshots": sorted(int(x) for x in val["month_idx"].unique()),
+        "validation_rows": int(len(val)),
+        "pr_auc": {
+            "all_features_logistic": float(average_precision_score(y, p_logit)),
+            "lightgbm": float(average_precision_score(y, p_lgb)),
+        },
+        "lightgbm_minus_logistic_pr_auc_ci": (lo, hi),
+    }
+    return "lightgbm" if lo > 0 else "all_features_logistic", evidence
+
+
 def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> AttritionResult:
     if PROTECTED_COLUMNS & set(FEATURES):
         raise AssertionError("protected attributes must never be model features")
     train, test, latest = split(df)
     gini = leakage.screen(train[FEATURES], train["label"])
+
+    chosen, evidence = choose(train, seed)  # settled before any test figure exists
 
     y_tr, y_te = train["label"].to_numpy(), test["label"].to_numpy()
     model = _lgb(train[FEATURES], train["label"], seed)
@@ -157,11 +182,14 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> AttritionResult:
         "lightgbm_minus_logistic_pr_auc_ci": ci(p_lgb, p_logit),
     }
 
-    # selection rule: ship the simpler model unless LightGBM's PR-AUC gain has a CI excluding zero
-    lo, _ = metrics["lightgbm_minus_logistic_pr_auc_ci"]
-    chosen = "lightgbm" if lo > 0 else "all_features_logistic"
+    # everyone has the same base-rate score, so its "top 10%" would only reflect the order of the rows
+    metrics["models"]["base_rate"] |= {"recall_at_capacity": None, "precision_at_capacity": None}
     metrics["chosen_model"] = chosen
-    metrics["selection_rule"] = "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero"
+    metrics["selection_rule"] = "logistic unless LightGBM's PR-AUC gain over it on validation snapshots has a 95% CI above zero"
+    metrics["selection"] = evidence
+    metrics["chosen_minus_tenure_pr_auc_ci"] = metrics[
+        "lightgbm_minus_tenure_pr_auc_ci" if chosen == "lightgbm" else "logistic_minus_tenure_pr_auc_ci"
+    ]
     metrics["calibration_by_decile"] = _calibration(y_te, models[chosen])  # of the shipped model
 
     metrics["team_validation"] = team_validation(train, test.assign(p=models[chosen]))
@@ -190,7 +218,14 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> AttritionResult:
 
     out = test[["pid", "month", "month_idx", "label"]].copy()
     out["p"] = p_lgb if chosen == "lightgbm" else p_logit
-    return AttritionResult(metrics, out, team_risk, importance, gini)
+    trained_on = {
+        "kind": chosen,
+        "seed": seed,
+        "features": FEATURES,
+        "rows": int(len(labelled)),
+        "snapshots": sorted(int(x) for x in labelled["month_idx"].unique()),
+    }
+    return AttritionResult(metrics, out, team_risk, importance, gini, final, trained_on)
 
 
 def _contributions(model: Any, X: pd.DataFrame, kind: str) -> pd.DataFrame:

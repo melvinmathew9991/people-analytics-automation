@@ -107,6 +107,8 @@ Branch `sprint-15-foundations`. **Goal:** Anyone can install it, and every chang
 
 ### Sprint 16: Data and modelling
 
+**Status:** in review. See the [review note](reviews/sprint-16.md).
+
 Branch `sprint-16-data-modelling`. **Goal:** Results are repeatable, traceable and fairly measured.
 
 - **User stories:** As a data scientist, I can tell which data, code and settings produced a figure. As a data protection officer, I know raw data is deleted on time.

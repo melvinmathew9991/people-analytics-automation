@@ -12,7 +12,11 @@ from typing import Any
 
 import duckdb
 
-from pa.config import CLEAN, OUTPUTS, WAREHOUSE
+from pa.config import CLEAN, OUTPUTS, SETTINGS, WAREHOUSE
+
+_CFG: dict[str, Any] = SETTINGS["quality"]
+COMPA_LOW, COMPA_HIGH = float(_CFG["compa_low"]), float(_CFG["compa_high"])
+PAYROLL: dict[str, Any] = {k.removeprefix("payroll_"): v for k, v in _CFG.items() if k.startswith("payroll_")}
 
 CHECKS: dict[str, tuple[str, str]] = {
     "unique_worker": (
@@ -37,18 +41,21 @@ CHECKS: dict[str, tuple[str, str]] = {
         "SELECT pid, month FROM fct_employee_month WHERE org_unit IS NULL OR compa_ratio IS NULL",
     ),
     "compa_plausible": (
-        "Compa-ratios sit inside a plausible 0.5-1.6 band",
-        "SELECT pid, month, compa_ratio FROM fct_employee_month WHERE compa_ratio NOT BETWEEN 0.5 AND 1.6",
+        f"Compa-ratios sit inside a plausible {COMPA_LOW}-{COMPA_HIGH} band",
+        f"SELECT pid, month, compa_ratio FROM fct_employee_month WHERE compa_ratio NOT BETWEEN {COMPA_LOW} AND {COMPA_HIGH}",  # nosec B608 # numbers from settings
     ),
     "payroll_reconciles": (
-        "HRIS month-end headcount equals payroll paid headcount per legal entity",
-        """WITH hris AS (
-                                SELECT last_day(month) AS period, legal_entity, count(*) FILTER (WHERE active_end) AS hc
-                                FROM fct_employee_month GROUP BY ALL)
-                              SELECT p.pay_period, p.legal_entity, p.paid_headcount, h.hc
-                              FROM stg_payroll p LEFT JOIN hris h
-                                ON h.period = p.pay_period AND h.legal_entity = p.legal_entity
-                              WHERE h.hc IS DISTINCT FROM p.paid_headcount""",
+        f"HRIS headcount at the payroll cut-off is within {PAYROLL['tolerance_share']:.1%} or {PAYROLL['tolerance_people']} people "
+        "of paid headcount, per legal entity",
+        # joiners after the cut-off are left out, because payroll first pays them the next month
+        f"""WITH hris AS (
+                SELECT last_day(f.month) AS period, f.legal_entity,
+                       count(*) FILTER (WHERE active_end AND NOT (hired_in_month AND day(w.hire_date) > {int(PAYROLL["cutoff_day"])})) AS hc
+                FROM fct_employee_month f JOIN (SELECT DISTINCT pid, hire_date FROM stg_workers) w USING (pid) GROUP BY ALL)
+            SELECT coalesce(p.pay_period, h.period) AS period, p.paid_headcount, h.hc
+            FROM stg_payroll p FULL JOIN hris h ON h.period = p.pay_period AND h.legal_entity = p.legal_entity
+            WHERE coalesce(abs(h.hc - p.paid_headcount)
+                           > greatest({int(PAYROLL["tolerance_people"])}, {float(PAYROLL["tolerance_share"])} * h.hc), TRUE)""",  # nosec B608 # numbers from settings
     ),
     "ats_hires_reconcile": (
         "External ATS hires per month equal HRIS new joiners per month",

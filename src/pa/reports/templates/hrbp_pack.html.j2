@@ -79,8 +79,9 @@
 
 <h2>Headcount forecast</h2>
 {% if forecast %}<div class="scroll"><table><tr>{% for f in forecast %}<th class="num">{{ f.month }}</th>{% endfor %}</tr>
-<tr>{% for f in forecast %}<td class="num">{{ f.value }}</td>{% endfor %}</tr></table></div>
-<p class="note">Damped-trend exponential smoothing. On rolling-origin backtests it beat a 'no change' forecast in {{ fc_wins }} of {{ fc_units }} business units, so treat it as a planning baseline, not a commitment.</p>
+<tr>{% for f in forecast %}<td class="num">{{ f.value }}</td>{% endfor %}</tr>
+<tr>{% for f in forecast %}<td class="num">{{ f.range }}</td>{% endfor %}</tr></table></div>
+<p class="note">The second row is an {{ '%.0f' % (100 * fc_eval.intervals.level) }}% range. Method: {{ fc_eval.published_model.replace('_', ' ') }}, which had the lowest error when tested on past months. In that test the range held {{ '%.0f' % (100 * fc_eval.intervals.coverage) }}% of the actual values. It is a planning baseline, not a commitment.</p>
 {% else %}<p class="note">Forecast not available.</p>{% endif %}
 
 <h2>Pay equity (company-wide categories)</h2>

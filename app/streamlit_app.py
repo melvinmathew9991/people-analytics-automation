@@ -490,7 +490,7 @@ with tabs[4]:
     if not hist.empty and not fc.empty:
         if unit == "All":
             hist = hist.groupby("month", as_index=False)["headcount"].sum()
-            fc = fc.groupby("month", as_index=False)["forecast_headcount"].sum()
+            fc = pd.DataFrame(js("forecast.json")["company"]).assign(month=lambda d: pd.to_datetime(d["month"]))
         else:
             hist, fc = hist[hist["business_unit"] == unit], fc[fc["business_unit"] == unit]
         both = pd.concat(
@@ -499,14 +499,30 @@ with tabs[4]:
                 fc.rename(columns={"forecast_headcount": "headcount"}).assign(kind="forecast")[["month", "headcount", "kind"]],
             ]
         )
-        st.altair_chart(
+        lines = (
             alt.Chart(both)
             .mark_line(point=True)
-            .encode(x=alt.X("month:T", title=None), y=alt.Y("headcount:Q", scale=alt.Scale(zero=False)), strokeDash="kind:N"),
-            use_container_width=True,
+            .encode(x=alt.X("month:T", title=None), y=alt.Y("headcount:Q", scale=alt.Scale(zero=False)), strokeDash="kind:N")
         )
+        band = (
+            alt.Chart(fc)
+            .mark_area(opacity=0.25)
+            .encode(
+                x="month:T",
+                y=alt.Y("forecast_low:Q", title="headcount"),
+                y2="forecast_high:Q",
+                tooltip=["month:T", "forecast_low:Q", "forecast_headcount:Q", "forecast_high:Q"],
+            )
+        )
+        st.altair_chart(band + lines, use_container_width=True)
     f = js("forecast.json")
     if f:
+        rng = f["intervals"]
+        st.caption(
+            f"Method: {f['published_model'].replace('_', ' ')}, the one with the lowest error in the backtest below. The band is an "
+            f"{rng['level']:.0%} range; in the backtest it held {rng['coverage']:.0%} of unit values and "
+            f"{rng['company_coverage']:.0%} of company values."
+        )
         st.caption("Rolling-origin backtest, mean MASE over all units and origins (lower is better; 1.0 = in-sample naive):")
         st.dataframe(pd.DataFrame({"mean MASE": f["mean_mase"], "median MASE": f["median_mase"]}), use_container_width=True)
 

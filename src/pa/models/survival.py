@@ -51,7 +51,7 @@ def person_months(db: Path = WAREHOUSE) -> pd.DataFrame:
                    CAST(exited_in_month AND exit_type = 'Voluntary' AS INTEGER) AS event,
                    CAST(exited_in_month AND exit_type = 'Involuntary' AS INTEGER) AS censored_exit
             FROM fct_employee_month WHERE NOT hired_in_month
-            ORDER BY pid, month  -- fixed order: the Cox subsample must be reproducible
+            ORDER BY person_no, month  -- fixed order, whatever the key: the Cox subsample must be reproducible
         """).df()
     finally:
         con.close()

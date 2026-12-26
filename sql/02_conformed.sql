@@ -8,6 +8,17 @@ FROM generate_series(
     (SELECT CAST(date_trunc('month', max(pay_period)) AS TIMESTAMP) FROM stg_payroll),
     INTERVAL 1 MONTH) AS t(m);
 
+-- a fixed order of employees that does not depend on the secret key: pseudonyms sort differently under another key, and
+-- samples and model fits depend on row order. It uses only columns already in the warehouse, so it identifies no one new
+CREATE OR REPLACE TABLE int_person_order AS
+WITH h AS (
+    SELECT pid, count(*) AS events, sum(base_pay_annual) AS pay, min(org_unit) AS first_unit, max(org_unit) AS last_unit
+    FROM stg_job_history GROUP BY pid
+)
+SELECT w.pid, row_number() OVER (ORDER BY w.hire_date, w.termination_date, w.legal_entity, w.hire_source, w.termination_type,
+                                          h.events, h.pay, h.first_unit, h.last_unit, w.pid) AS person_no
+FROM stg_workers w LEFT JOIN h USING (pid);
+
 -- one row per worker per month in which they were employed at any point
 CREATE OR REPLACE TABLE int_spine AS
 SELECT w.pid, d.month_start, d.month_end, w.hire_date, w.termination_date, w.termination_type,
@@ -56,6 +67,7 @@ WITH job AS (
 SELECT
     r.month_start AS month,
     r.pid,
+    o.person_no,
     r.org_unit,
     r.business_unit,
     r.job_family,
@@ -78,6 +90,7 @@ SELECT
     CASE WHEN r.termination_date BETWEEN r.month_start AND r.month_end THEN r.regretted = 'Y' END   AS regretted_exit,
     (r.termination_date IS NULL OR r.termination_date > r.month_end)            AS active_end
 FROM rat r
+JOIN int_person_order o ON o.pid = r.pid
 LEFT JOIN stg_fx fx ON fx.currency = r.currency
 LEFT JOIN stg_pay_ranges pr
   ON pr.job_family = r.job_family AND pr.job_level = r.job_level_code AND pr.country = r.country

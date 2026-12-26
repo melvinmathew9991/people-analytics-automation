@@ -28,8 +28,8 @@ real company. Three separate tracks run the same methods on real public records 
 
 | Data | Finding |
 |---|---|
-| Simulated company | The attrition model beats a tenure-only model: PR-AUC 0.103 against 0.090 (gain +0.013, CI +0.006 to +0.021). The base rate is 0.062 |
-| Simulated company | All three planted pay gaps are flagged on 4 of 7 seeds, with no false flags on any seed |
+| Simulated company | The attrition model beats a tenure-only model: PR-AUC 0.103 against 0.090 (gain +0.013, CI +0.006 to +0.022). The base rate is 0.062 |
+| Simulated company | All three planted pay gaps are flagged on 11 of 17 simulated companies. One company had a false flag |
 | US federal workforce, about 2 million people | Quit rate falls from 18.8% in the first year of service to 1.0% after 20 years. On average, no model forecast headcount better than assuming no change |
 | Montgomery County, MD, about 10,000 people a year | Women are paid 1.70% less in the same grade and department (2025, CI 0.89 to 2.51), but the gap disappears when division is used instead of department |
 | Marin County, CA, 2017–2019 | The attrition model has twice the base rate's PR-AUC (0.092 against 0.046), but no clear gain over tenure alone |
@@ -48,7 +48,7 @@ Full tables, intervals and checks are in [docs/results.md](docs/results.md).
 ```
 HR exports ─► ingest ─► warehouse ─► quality checks ─► KPIs and models ─► dashboard, report pack,
               │         (DuckDB)     (stop on failure)                    alerts, Power BI, API
-              └─ names and IDs removed here; gender, age and nationality kept in a separate restricted table
+              └─ names and IDs removed here; gender and age kept in a separate restricted table
 ```
 
 A GitHub Actions workflow is scheduled for the 2nd of each month. For a real employer, the simulated export step would
@@ -62,7 +62,7 @@ Built with Python, DuckDB (SQL), pandas, scikit-learn, LightGBM, statsmodels, li
 |---|---|
 | Data engineering | Column contracts, DuckDB star schema, quality checks: `src/pa/ingest.py`, `sql/`, `src/pa/quality.py` |
 | Machine learning | Time-based split, baselines, leakage screen, SHAP, survival models: `src/pa/models/` |
-| Statistics | Pay-gap regression, bootstrap intervals, forecast backtests, checks on seven seeds: [results](docs/results.md) |
+| Statistics | Pay-gap regression, bootstrap intervals, forecast backtests, checks on 17 seeds: [results](docs/results.md) |
 | Responsible AI and privacy | Fairness audit, pseudonyms, small-group rules: [responsible AI](docs/responsible-ai.md), [data governance](docs/data-governance.md) |
 | Software engineering | Strict types, 98% test coverage, security scans, CI on Windows and Linux, Docker, FastAPI: `tests/`, `scripts/`, `.github/workflows/` |
 | Reporting | Streamlit dashboard, HTML report pack, DAX measures: `app/`, `src/pa/reports/`, `powerbi/` |
@@ -83,7 +83,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
 python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 142 tests, about 2 minutes, no network needed
+pytest                                  # 161 tests, about 2 minutes, no network needed
 ```
 
 The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random
@@ -93,7 +93,9 @@ key, so its pseudonyms do not match those of other runs.
 |---|---|
 | `python -m pa run --employees 1500` | Small run, about 30 seconds |
 | `python -m pa run --through latest` | Covers every month up to the latest full one, as the monthly workflow does |
-| `python -m pa stability` | Repeats the pipeline on seven seeds, about 3 minutes |
+| `python -m pa verify` | Checks the published files against their manifest: which data, code, settings and model made them |
+| `python -m pa purge` | Deletes raw exports, refused rows and saved runs that are past their time limit |
+| `python -m pa stability` | Repeats the pipeline on seven seeds, about 5 minutes. With `--targets`: the ten seeds of the [success metrics](docs/success-metrics.md) |
 | `python -m pa opm` | US federal workforce (about 3 GB and 1 hour the first time) |
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
 | `python -m pa marin` | Marin County attrition (about 6 MB) |
@@ -106,7 +108,7 @@ The report pack opens from `data/outputs/reports/index.html`.
 ## Privacy
 
 - Names, emails and raw IDs are removed when data is loaded.
-- Gender, age and nationality are never model inputs. They are kept in a separate table; gender and age are read only for the fairness,
+- Gender and age are never model inputs. They are kept in a separate table, read only for the fairness,
   pay and promotion checks.
 - Groups under 10 people, and counts of 1 to 9 people, are hidden in every published table, including counts that could be worked out from a
   rate and its base. A test searches every published file for them. [Data governance](docs/data-governance.md#5-suppression-rule) lists the limits.

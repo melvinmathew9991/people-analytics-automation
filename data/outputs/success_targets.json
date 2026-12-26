@@ -1,0 +1,988 @@
+{
+  "targets": [
+    {
+      "target": "Attrition model beats tenure-only, interval above zero, on at least 8 of 10 seeds",
+      "found": "10 of 10",
+      "met": true
+    },
+    {
+      "target": "High teams leave more than normal teams on at least 9 of 10 seeds",
+      "found": "10 of 10",
+      "met": true
+    },
+    {
+      "target": "No unplanted pay category flagged on any seed",
+      "found": {
+        "15": [
+          "Corporate|6"
+        ]
+      },
+      "met": false
+    },
+    {
+      "target": "Pay interval covers the planted gap in at least 90% of reported categories",
+      "found": "290 of 300 (96.7%); planted gaps flagged: 27 of 30",
+      "met": true
+    },
+    {
+      "target": "No unreviewed feature above 0.35 Gini",
+      "found": 0.249,
+      "met": true
+    },
+    {
+      "target": "The published forecast has the lowest backtest error of its run",
+      "found": "10 of 10",
+      "met": true
+    },
+    {
+      "target": "80% forecast ranges hold 70% to 90% of actual values",
+      "found": "81.6% over all seeds; 10 of 10 seeds inside the band, from 72.1% to 85.8%",
+      "met": true
+    },
+    {
+      "target": "Gender recall gap reported on every run; reviewed in writing where its interval excludes zero",
+      "found": "excludes zero on seeds [10, 12, 16]",
+      "met": null
+    }
+  ],
+  "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "employees": 7700,
+  "team_bands_pooled": {
+    "high": {
+      "team_periods": 163,
+      "people": 29486,
+      "expected_exits": 2603.8,
+      "observed_exits": 2360,
+      "expected_rate": 0.0883,
+      "observed_rate": 0.08
+    },
+    "normal": {
+      "team_periods": 667,
+      "people": 106393,
+      "expected_exits": 5562.0,
+      "observed_exits": 5437,
+      "expected_rate": 0.0523,
+      "observed_rate": 0.0511
+    },
+    "watch": {
+      "team_periods": 130,
+      "people": 25329,
+      "expected_exits": 1834.9,
+      "observed_exits": 1655,
+      "expected_rate": 0.0724,
+      "observed_rate": 0.0653
+    }
+  },
+  "runs": [
+    {
+      "seed": 7,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.056,
+        "tenure_only_logistic": 0.0842,
+        "all_features_logistic": 0.0999,
+        "lightgbm": 0.0938
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 10,
+            "people": 1565,
+            "expected_exits": 124.4,
+            "observed_exits": 108,
+            "expected_rate": 0.0795,
+            "observed_rate": 0.069,
+            "share_with_high_observed_rate": 0.4
+          },
+          "normal": {
+            "team_periods": 69,
+            "people": 10620,
+            "expected_exits": 559.2,
+            "observed_exits": 526,
+            "expected_rate": 0.0527,
+            "observed_rate": 0.0495,
+            "share_with_high_observed_rate": 0.232
+          },
+          "watch": {
+            "team_periods": 17,
+            "people": 3973,
+            "expected_exits": 289.3,
+            "observed_exits": 256,
+            "expected_rate": 0.0728,
+            "observed_rate": 0.0644,
+            "share_with_high_observed_rate": 0.294
+          }
+        },
+        "high_over_normal": 1.393,
+        "high_over_normal_ci": null,
+        "rank_correlation": 0.307,
+        "rank_correlation_ci": [
+          0.116,
+          0.509
+        ],
+        "rank_correlation_past_rate_baseline": 0.113
+      },
+      "calibration_ratio_women": 1.1392,
+      "calibration_ratio_men": 1.0375,
+      "chosen_minus_tenure": [
+        0.0076,
+        0.025
+      ],
+      "highest_gini": 0.2319,
+      "gender_recall_gap": [
+        0.0447,
+        -0.0018,
+        0.0944
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.967,
+      "pay_reported": 30,
+      "pay_covered": 29,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 8,
+      "promotion_gap": -0.264,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.846,
+      "forecast_company_coverage": 0.702
+    },
+    {
+      "seed": 8,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0586,
+        "tenure_only_logistic": 0.0943,
+        "all_features_logistic": 0.1215,
+        "lightgbm": 0.1168
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 24,
+            "people": 4224,
+            "expected_exits": 358.1,
+            "observed_exits": 354,
+            "expected_rate": 0.0848,
+            "observed_rate": 0.0838,
+            "share_with_high_observed_rate": 0.583
+          },
+          "normal": {
+            "team_periods": 63,
+            "people": 9926,
+            "expected_exits": 445.6,
+            "observed_exits": 481,
+            "expected_rate": 0.0449,
+            "observed_rate": 0.0485,
+            "share_with_high_observed_rate": 0.143
+          },
+          "watch": {
+            "team_periods": 9,
+            "people": 1938,
+            "expected_exits": 127.3,
+            "observed_exits": 118,
+            "expected_rate": 0.0657,
+            "observed_rate": 0.0609,
+            "share_with_high_observed_rate": 0.222
+          }
+        },
+        "high_over_normal": 1.729,
+        "high_over_normal_ci": [
+          1.447,
+          1.988
+        ],
+        "rank_correlation": 0.479,
+        "rank_correlation_ci": [
+          0.255,
+          0.653
+        ],
+        "rank_correlation_past_rate_baseline": 0.388
+      },
+      "calibration_ratio_women": 1.0338,
+      "calibration_ratio_men": 0.9422,
+      "chosen_minus_tenure": [
+        0.0189,
+        0.0392
+      ],
+      "highest_gini": 0.2494,
+      "gender_recall_gap": [
+        0.0454,
+        -0.0051,
+        0.0967
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.967,
+      "pay_reported": 30,
+      "pay_covered": 29,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 6,
+      "promotion_gap": -0.298,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.785,
+      "forecast_company_coverage": 0.807
+    },
+    {
+      "seed": 9,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0579,
+        "tenure_only_logistic": 0.0904,
+        "all_features_logistic": 0.1028,
+        "lightgbm": 0.0984
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 17,
+            "people": 2114,
+            "expected_exits": 197.1,
+            "observed_exits": 157,
+            "expected_rate": 0.0932,
+            "observed_rate": 0.0743,
+            "share_with_high_observed_rate": 0.471
+          },
+          "normal": {
+            "team_periods": 68,
+            "people": 12222,
+            "expected_exits": 671.1,
+            "observed_exits": 668,
+            "expected_rate": 0.0549,
+            "observed_rate": 0.0547,
+            "share_with_high_observed_rate": 0.206
+          },
+          "watch": {
+            "team_periods": 11,
+            "people": 1809,
+            "expected_exits": 133.4,
+            "observed_exits": 112,
+            "expected_rate": 0.0737,
+            "observed_rate": 0.0619,
+            "share_with_high_observed_rate": 0.364
+          }
+        },
+        "high_over_normal": 1.359,
+        "high_over_normal_ci": [
+          1.105,
+          1.667
+        ],
+        "rank_correlation": 0.373,
+        "rank_correlation_ci": [
+          0.184,
+          0.549
+        ],
+        "rank_correlation_past_rate_baseline": 0.265
+      },
+      "calibration_ratio_women": 1.0881,
+      "calibration_ratio_men": 1.055,
+      "chosen_minus_tenure": [
+        0.0053,
+        0.0225
+      ],
+      "highest_gini": 0.2304,
+      "gender_recall_gap": [
+        -0.0073,
+        -0.0508,
+        0.0361
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.933,
+      "pay_reported": 30,
+      "pay_covered": 28,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 8,
+      "promotion_gap": -0.249,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.849,
+      "forecast_company_coverage": 0.868
+    },
+    {
+      "seed": 10,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0558,
+        "tenure_only_logistic": 0.0796,
+        "all_features_logistic": 0.1036,
+        "lightgbm": 0.0966
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 14,
+            "people": 3024,
+            "expected_exits": 253.8,
+            "observed_exits": 231,
+            "expected_rate": 0.0839,
+            "observed_rate": 0.0764,
+            "share_with_high_observed_rate": 0.643
+          },
+          "normal": {
+            "team_periods": 66,
+            "people": 10334,
+            "expected_exits": 537.3,
+            "observed_exits": 497,
+            "expected_rate": 0.052,
+            "observed_rate": 0.0481,
+            "share_with_high_observed_rate": 0.182
+          },
+          "watch": {
+            "team_periods": 16,
+            "people": 2729,
+            "expected_exits": 200.5,
+            "observed_exits": 181,
+            "expected_rate": 0.0735,
+            "observed_rate": 0.0663,
+            "share_with_high_observed_rate": 0.312
+          }
+        },
+        "high_over_normal": 1.588,
+        "high_over_normal_ci": [
+          1.375,
+          1.859
+        ],
+        "rank_correlation": 0.53,
+        "rank_correlation_ci": [
+          0.363,
+          0.653
+        ],
+        "rank_correlation_past_rate_baseline": 0.538
+      },
+      "calibration_ratio_women": 1.0203,
+      "calibration_ratio_men": 1.1646,
+      "chosen_minus_tenure": [
+        0.0154,
+        0.0343
+      ],
+      "highest_gini": 0.2315,
+      "gender_recall_gap": [
+        0.0631,
+        0.0181,
+        0.1061
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 1.0,
+      "pay_reported": 30,
+      "pay_covered": 30,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 8,
+      "promotion_gap": -0.235,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.836,
+      "forecast_company_coverage": 0.842
+    },
+    {
+      "seed": 11,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0571,
+        "tenure_only_logistic": 0.0865,
+        "all_features_logistic": 0.1097,
+        "lightgbm": 0.1041
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 16,
+            "people": 4404,
+            "expected_exits": 366.4,
+            "observed_exits": 327,
+            "expected_rate": 0.0832,
+            "observed_rate": 0.0743,
+            "share_with_high_observed_rate": 0.375
+          },
+          "normal": {
+            "team_periods": 74,
+            "people": 10348,
+            "expected_exits": 514.0,
+            "observed_exits": 518,
+            "expected_rate": 0.0497,
+            "observed_rate": 0.0501,
+            "share_with_high_observed_rate": 0.135
+          },
+          "watch": {
+            "team_periods": 6,
+            "people": 1406,
+            "expected_exits": 99.5,
+            "observed_exits": 83,
+            "expected_rate": 0.0708,
+            "observed_rate": 0.059,
+            "share_with_high_observed_rate": 0.167
+          }
+        },
+        "high_over_normal": 1.483,
+        "high_over_normal_ci": [
+          1.244,
+          1.678
+        ],
+        "rank_correlation": 0.46,
+        "rank_correlation_ci": [
+          0.274,
+          0.62
+        ],
+        "rank_correlation_past_rate_baseline": 0.318
+      },
+      "calibration_ratio_women": 1.0964,
+      "calibration_ratio_men": 1.0177,
+      "chosen_minus_tenure": [
+        0.0144,
+        0.0345
+      ],
+      "highest_gini": 0.2463,
+      "gender_recall_gap": [
+        0.0025,
+        -0.0431,
+        0.0558
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.967,
+      "pay_reported": 30,
+      "pay_covered": 29,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 7,
+      "promotion_gap": -0.267,
+      "promotion_ci_covers": true,
+      "forecast_best": "ets_damped",
+      "forecast_published": "ets_damped",
+      "forecast_coverage": 0.855,
+      "forecast_company_coverage": 0.921
+    },
+    {
+      "seed": 12,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0632,
+        "tenure_only_logistic": 0.091,
+        "all_features_logistic": 0.1161,
+        "lightgbm": 0.1092
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 15,
+            "people": 2422,
+            "expected_exits": 205.2,
+            "observed_exits": 197,
+            "expected_rate": 0.0847,
+            "observed_rate": 0.0813,
+            "share_with_high_observed_rate": 0.533
+          },
+          "normal": {
+            "team_periods": 71,
+            "people": 11759,
+            "expected_exits": 676.3,
+            "observed_exits": 672,
+            "expected_rate": 0.0575,
+            "observed_rate": 0.0571,
+            "share_with_high_observed_rate": 0.113
+          },
+          "watch": {
+            "team_periods": 10,
+            "people": 1927,
+            "expected_exits": 139.9,
+            "observed_exits": 140,
+            "expected_rate": 0.0726,
+            "observed_rate": 0.0727,
+            "share_with_high_observed_rate": 0.3
+          }
+        },
+        "high_over_normal": 1.423,
+        "high_over_normal_ci": [
+          1.165,
+          1.702
+        ],
+        "rank_correlation": 0.416,
+        "rank_correlation_ci": [
+          0.231,
+          0.596
+        ],
+        "rank_correlation_past_rate_baseline": 0.392
+      },
+      "calibration_ratio_women": 1.0168,
+      "calibration_ratio_men": 0.9957,
+      "chosen_minus_tenure": [
+        0.0159,
+        0.0346
+      ],
+      "highest_gini": 0.2374,
+      "gender_recall_gap": [
+        0.0581,
+        0.0101,
+        0.1053
+      ],
+      "age_recall_gap": [
+        0.2423,
+        0.1659,
+        0.2998
+      ],
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 1.0,
+      "pay_reported": 30,
+      "pay_covered": 30,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 6,
+      "promotion_gap": -0.249,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.721,
+      "forecast_company_coverage": 0.816
+    },
+    {
+      "seed": 13,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0606,
+        "tenure_only_logistic": 0.095,
+        "all_features_logistic": 0.1176,
+        "lightgbm": 0.1136
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 12,
+            "people": 1839,
+            "expected_exits": 196.1,
+            "observed_exits": 183,
+            "expected_rate": 0.1066,
+            "observed_rate": 0.0995,
+            "share_with_high_observed_rate": 0.833
+          },
+          "normal": {
+            "team_periods": 67,
+            "people": 10571,
+            "expected_exits": 572.5,
+            "observed_exits": 545,
+            "expected_rate": 0.0542,
+            "observed_rate": 0.0516,
+            "share_with_high_observed_rate": 0.134
+          },
+          "watch": {
+            "team_periods": 17,
+            "people": 3698,
+            "expected_exits": 279.0,
+            "observed_exits": 247,
+            "expected_rate": 0.0755,
+            "observed_rate": 0.0668,
+            "share_with_high_observed_rate": 0.294
+          }
+        },
+        "high_over_normal": 1.93,
+        "high_over_normal_ci": [
+          1.617,
+          2.41
+        ],
+        "rank_correlation": 0.505,
+        "rank_correlation_ci": [
+          0.287,
+          0.661
+        ],
+        "rank_correlation_past_rate_baseline": 0.399
+      },
+      "calibration_ratio_women": 1.0984,
+      "calibration_ratio_men": 1.0385,
+      "chosen_minus_tenure": [
+        0.0133,
+        0.0323
+      ],
+      "highest_gini": 0.2434,
+      "gender_recall_gap": [
+        0.0269,
+        -0.0187,
+        0.0708
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.967,
+      "pay_reported": 30,
+      "pay_covered": 29,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 7,
+      "promotion_gap": -0.335,
+      "promotion_ci_covers": true,
+      "forecast_best": "ets_damped",
+      "forecast_published": "ets_damped",
+      "forecast_coverage": 0.858,
+      "forecast_company_coverage": 0.982
+    },
+    {
+      "seed": 14,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0602,
+        "tenure_only_logistic": 0.0873,
+        "all_features_logistic": 0.1143,
+        "lightgbm": 0.1127
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 25,
+            "people": 4872,
+            "expected_exits": 455.6,
+            "observed_exits": 411,
+            "expected_rate": 0.0935,
+            "observed_rate": 0.0844,
+            "share_with_high_observed_rate": 0.52
+          },
+          "normal": {
+            "team_periods": 65,
+            "people": 10497,
+            "expected_exits": 552.4,
+            "observed_exits": 514,
+            "expected_rate": 0.0526,
+            "observed_rate": 0.049,
+            "share_with_high_observed_rate": 0.123
+          },
+          "watch": {
+            "team_periods": 6,
+            "people": 803,
+            "expected_exits": 60.9,
+            "observed_exits": 58,
+            "expected_rate": 0.0758,
+            "observed_rate": 0.0722,
+            "share_with_high_observed_rate": 0.667
+          }
+        },
+        "high_over_normal": 1.723,
+        "high_over_normal_ci": [
+          1.495,
+          2.058
+        ],
+        "rank_correlation": 0.499,
+        "rank_correlation_ci": [
+          0.315,
+          0.667
+        ],
+        "rank_correlation_past_rate_baseline": 0.482
+      },
+      "calibration_ratio_women": 1.0909,
+      "calibration_ratio_men": 1.0793,
+      "chosen_minus_tenure": [
+        0.0186,
+        0.0391
+      ],
+      "highest_gini": 0.2249,
+      "gender_recall_gap": [
+        0.0241,
+        -0.0169,
+        0.0665
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.9,
+      "pay_reported": 30,
+      "pay_covered": 27,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 5,
+      "promotion_gap": -0.351,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.787,
+      "forecast_company_coverage": 0.842
+    },
+    {
+      "seed": 15,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0586,
+        "tenure_only_logistic": 0.0877,
+        "all_features_logistic": 0.1095,
+        "lightgbm": 0.1073
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 17,
+            "people": 3178,
+            "expected_exits": 286.6,
+            "observed_exits": 256,
+            "expected_rate": 0.0902,
+            "observed_rate": 0.0806,
+            "share_with_high_observed_rate": 0.412
+          },
+          "normal": {
+            "team_periods": 66,
+            "people": 10443,
+            "expected_exits": 516.8,
+            "observed_exits": 552,
+            "expected_rate": 0.0495,
+            "observed_rate": 0.0529,
+            "share_with_high_observed_rate": 0.242
+          },
+          "watch": {
+            "team_periods": 13,
+            "people": 2493,
+            "expected_exits": 174.3,
+            "observed_exits": 153,
+            "expected_rate": 0.0699,
+            "observed_rate": 0.0614,
+            "share_with_high_observed_rate": 0.077
+          }
+        },
+        "high_over_normal": 1.524,
+        "high_over_normal_ci": [
+          1.201,
+          1.873
+        ],
+        "rank_correlation": 0.258,
+        "rank_correlation_ci": [
+          0.032,
+          0.468
+        ],
+        "rank_correlation_past_rate_baseline": 0.178
+      },
+      "calibration_ratio_women": 0.9863,
+      "calibration_ratio_men": 1.0606,
+      "chosen_minus_tenure": [
+        0.0145,
+        0.0323
+      ],
+      "highest_gini": 0.2381,
+      "gender_recall_gap": [
+        0.0352,
+        -0.0102,
+        0.0824
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Corporate|6",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 0.967,
+      "pay_reported": 30,
+      "pay_covered": 29,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 7,
+      "promotion_gap": -0.251,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.82,
+      "forecast_company_coverage": 0.816
+    },
+    {
+      "seed": 16,
+      "chosen_model": "all_features_logistic",
+      "pr_auc": {
+        "base_rate": 0.0569,
+        "tenure_only_logistic": 0.0843,
+        "all_features_logistic": 0.1016,
+        "lightgbm": 0.0996
+      },
+      "team_validation": {
+        "snapshots": [
+          42,
+          48
+        ],
+        "bands": {
+          "high": {
+            "team_periods": 13,
+            "people": 1844,
+            "expected_exits": 160.5,
+            "observed_exits": 136,
+            "expected_rate": 0.0871,
+            "observed_rate": 0.0738,
+            "share_with_high_observed_rate": 0.538
+          },
+          "normal": {
+            "team_periods": 58,
+            "people": 9673,
+            "expected_exits": 516.8,
+            "observed_exits": 464,
+            "expected_rate": 0.0534,
+            "observed_rate": 0.048,
+            "share_with_high_observed_rate": 0.207
+          },
+          "watch": {
+            "team_periods": 25,
+            "people": 4553,
+            "expected_exits": 330.8,
+            "observed_exits": 307,
+            "expected_rate": 0.0727,
+            "observed_rate": 0.0674,
+            "share_with_high_observed_rate": 0.44
+          }
+        },
+        "high_over_normal": 1.538,
+        "high_over_normal_ci": [
+          1.25,
+          1.768
+        ],
+        "rank_correlation": 0.37,
+        "rank_correlation_ci": [
+          0.109,
+          0.565
+        ],
+        "rank_correlation_past_rate_baseline": 0.306
+      },
+      "calibration_ratio_women": 1.0601,
+      "calibration_ratio_men": 1.1245,
+      "chosen_minus_tenure": [
+        0.0091,
+        0.0264
+      ],
+      "highest_gini": 0.2475,
+      "gender_recall_gap": [
+        0.0491,
+        0.001,
+        0.0939
+      ],
+      "age_recall_gap": null,
+      "pay_flagged": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_planted": [
+        "Engineering|4",
+        "Sales|3",
+        "Sales|4"
+      ],
+      "pay_ci_coverage": 1.0,
+      "pay_reported": 30,
+      "pay_covered": 30,
+      "driver_signs_right": 10,
+      "driver_cis_covering": 6,
+      "promotion_gap": -0.271,
+      "promotion_ci_covers": true,
+      "forecast_best": "drift",
+      "forecast_published": "drift",
+      "forecast_coverage": 0.8,
+      "forecast_company_coverage": 0.939
+    }
+  ]
+}

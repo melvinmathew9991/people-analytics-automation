@@ -25,8 +25,8 @@ SELECT month, org_unit, business_unit, country,
        count(*) FILTER (WHERE exited_in_month AND exit_type = 'Voluntary')       AS voluntary_exits,
        count(*) FILTER (WHERE exited_in_month AND exit_type = 'Involuntary')     AS involuntary_exits,
        count(*) FILTER (WHERE exited_in_month AND regretted_exit)                AS regretted_exits,
-       avg(engagement_score)                                                     AS avg_engagement,
-       avg(compa_ratio)                                                          AS avg_compa_ratio
+       avg(engagement_score::DECIMAL(4, 1))        AS avg_engagement,
+       avg(compa_ratio::DECIMAL(6, 4))        AS avg_compa_ratio
 FROM fct_employee_month
 GROUP BY ALL;
 

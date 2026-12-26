@@ -22,9 +22,9 @@ DEFECTS = {
                               WHERE application_id = (SELECT min(application_id) FROM stg_applications WHERE final_stage = 'Applied')""",
     "snapshot_has_job": """UPDATE fct_employee_month SET org_unit = NULL
                            WHERE pid = (SELECT min(pid) FROM fct_employee_month)""",
-    "compa_plausible": """UPDATE fct_employee_month SET compa_ratio = 1.7
+    "compa_plausible": """UPDATE fct_employee_month SET compa_ratio = 2.1
                           WHERE pid = (SELECT min(pid) FROM fct_employee_month)""",
-    "payroll_reconciles": """UPDATE stg_payroll SET paid_headcount = paid_headcount + 1
+    "payroll_reconciles": """UPDATE stg_payroll SET paid_headcount = paid_headcount + 10
                              WHERE pay_period = (SELECT max(pay_period) FROM stg_payroll) AND legal_entity = 'PA UK Ltd'""",
     "ats_hires_reconcile": f"UPDATE stg_applications SET final_stage = 'Offer Declined' WHERE application_id = ({EXTERNAL_HIRE})",
 }

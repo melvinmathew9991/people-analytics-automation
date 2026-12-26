@@ -5,6 +5,11 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
+- The attrition model is chosen on validation snapshots; the test period only reports. The choice on the reference run is the same.
+- The headcount forecast publishes the method with the lowest backtest error (drift on the reference run, damped ETS before), with 80% ranges.
+- A successful run deletes the raw exports; `--keep-raw` keeps them. Nationality is no longer collected, and unexpected columns stop at ingestion.
+- Payroll is simulated as a separate system with its own calendar and errors. The check now allows 0.5% or 3 people per legal entity.
+- Run and model settings moved to `config/settings.toml`.
 - README shortened; detailed results moved to `docs/results.md`.
 - Documents renamed to one style; engineering rules moved to `CONTRIBUTING.md`.
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
@@ -19,11 +24,16 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - Tests that recalculate every KPI from the raw exports, plant an error for every data-quality check, check that driver explanations add up, and open
   every business unit on the dashboard.
 
+- A manifest and a saved model for every run, and `python -m pa verify` to check the published files against them.
+- `python -m pa purge`: deletes raw exports, refused rows and saved runs past their time limit.
+- `python -m pa stability --targets`: reports every success target on ten seeds that were never used in development.
 - `python scripts/setup.py`: one command from a fresh checkout to passing tests, on Windows and Linux.
 - `python scripts/check.py`: every check in one place, used by a new commit hook and by CI. CI also scans for secrets, risky packages and unsafe code.
 - `python scripts/check_image.py`: builds the API image and tests every endpoint, in CI too.
 
 ### Fixed
+- Changing the secret key no longer changes any published figure.
+- `pa run --skip-models` in a new folder no longer fails while writing the report pack.
 - A folder name with an apostrophe no longer breaks the pipeline. `pa opm` accepts only a real month for `--start` and `--end`.
 - A run publishes all of its results or none. Before, a failure after the quality checks left new KPIs beside old model results.
 - Counts of 1 to 9 people, and rates that reveal them, are hidden in the federal, county, hiring, promotion, retention and fairness outputs.

@@ -20,7 +20,7 @@ CODE = ["src", "app", "tests", "scripts"]
 ASSESSED = ["CVE-2026-92786", "CVE-2026-137940"]
 LOCKS = ["requirements-dev.lock", "requirements-api.lock"]  # the first includes everything in requirements.lock
 # generated files: hashes and figures look like keys to the scanner
-NOT_SCANNED = r"\.lock$|^data/"
+NOT_SCANNED = r"\.lock$|^data[\\/]"
 
 
 def _run(*args: str) -> int:

@@ -14,7 +14,7 @@ Melvin Mathew owns and maintains this project. These standards apply to every ch
 
 1. No direct identifier passes the ingestion step. A test enforces this.
 2. Worker, manager and candidate IDs are keyed HMAC-SHA256 pseudonyms. The key comes from the environment and is never committed.
-3. In the main pipeline, gender, birth year and nationality live in one restricted table, read only by the pay-equity,
+3. In the main pipeline, gender and birth year live in one restricted table, read only by the pay-equity,
    fairness and promotion analyses. They are never model features, and a test enforces this.
 4. Attrition outputs are team-level. No individual score is stored, shown or served.
 5. Groups under 10 people and counts of 1 to 9 people are hidden, using `src/pa/suppress.py`.

@@ -33,13 +33,13 @@
     },
     {
       "check": "compa_plausible",
-      "description": "Compa-ratios sit inside a plausible 0.5-1.6 band",
+      "description": "Compa-ratios sit inside a plausible 0.4-2.0 band",
       "failing_rows": 0,
       "passed": true
     },
     {
       "check": "payroll_reconciles",
-      "description": "HRIS month-end headcount equals payroll paid headcount per legal entity",
+      "description": "HRIS headcount at the payroll cut-off is within 0.5% or 3 people of paid headcount, per legal entity",
       "failing_rows": 0,
       "passed": true
     },
