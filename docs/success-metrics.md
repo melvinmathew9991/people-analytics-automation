@@ -48,5 +48,5 @@ No accuracy target: these results are already published. They must reproduce exa
 | API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | About 0.2 s for single requests |
 | API availability | No target until it is hosted | Not deployed |
 | Test coverage of `src/` | At least 90% | 98% |
-| Dependency advisories with a fix available | 0 | Open: `pillow` |
+| Dependency advisories with a fix available | 0 | 0 |
 | Cost | $0 | $0 |

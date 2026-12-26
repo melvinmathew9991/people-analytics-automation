@@ -1,7 +1,6 @@
 """OPM real-data track: warehouse, data-quality checks, KPIs, segment attrition and the forecast test.
 
-Everything here works on counts. Published tables suppress any cell whose population base is below
-``MIN_CELL``, as the synthetic track does.
+Everything here works on counts. Published tables follow the rule in ``pa.suppress``, as the synthetic track does.
 """
 
 from __future__ import annotations
@@ -15,10 +14,11 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from pa.config import OUTPUTS, SQL_DIR, WAREHOUSE
+from pa.config import MIN_CELL, OUTPUTS, SQL_DIR, WAREHOUSE
 from pa.models import forecast
 from pa.opm import source
-from pa.suppress import suppress
+from pa.publish import staged
+from pa.suppress import round_base, small_parts
 
 log = logging.getLogger(__name__)
 
@@ -123,15 +123,17 @@ WITH u AS (
            lag(hc, 12) OVER (PARTITION BY unit ORDER BY month) AS hc_ly
     FROM u WINDOW w12 AS (PARTITION BY unit ORDER BY month ROWS 11 PRECEDING)
 )
-SELECT month, unit, 'headcount' AS kpi, hc AS value, hc AS base FROM w
-UNION ALL SELECT month, unit, 'new_hires_12m', CASE WHEN n12 = 12 THEN hires12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'quit_rate_12m', CASE WHEN n12 = 12 THEN quits12 / hc12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'retirement_rate_12m', CASE WHEN n12 = 12 THEN ret12 / hc12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'rif_or_termination_rate_12m', CASE WHEN n12 = 12 THEN rif12 / hc12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'separation_rate_12m', CASE WHEN n12 = 12 THEN sep12 / hc12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'drp_separations_12m', CASE WHEN n12 = 12 THEN drp12 END, hc12 FROM w
-UNION ALL SELECT month, unit, 'net_change_12m', hc - hc_ly, hc FROM w
+SELECT month, unit, hc, hc12, hc_ly, n12 = 12 AS full_year, hires12, quits12, ret12, rif12, sep12, drp12 FROM w ORDER BY unit, month
 """
+# KPI: (count of people behind it, divide by average headcount?)
+KPI_COUNTS = {
+    "new_hires_12m": ("hires12", False),
+    "quit_rate_12m": ("quits12", True),
+    "retirement_rate_12m": ("ret12", True),
+    "rif_or_termination_rate_12m": ("rif12", True),
+    "separation_rate_12m": ("sep12", True),
+    "drp_separations_12m": ("drp12", False),
+}
 KPI_DEFINITIONS = {
     "headcount": "On-board employees in the monthly snapshot.",
     "new_hires_12m": "New-hire accessions (competitive, excepted and SES appointments) in the trailing 12 months.",
@@ -147,12 +149,30 @@ KPI_DEFINITIONS = {
 def kpis(db: Path) -> pd.DataFrame:
     con = duckdb.connect(str(db), read_only=True)
     try:
-        df = con.execute(KPI_SQL).df()
+        w = con.execute(KPI_SQL).df()
     finally:
         con.close()
-    df["month"] = pd.to_datetime(df["month"])
-    df = suppress(df, "base", ["value"])
-    return df.sort_values(["kpi", "unit", "month"]).reset_index(drop=True)
+    w["month"] = pd.to_datetime(w["month"])
+    # the federal total is the sum of the departments, so hide a second department wherever only one is hidden
+    level = w.assign(level=w["unit"] == "All")
+    hidden = small_parts(level, "sep12", ["quits12", "ret12", "rif12"], ["month", "level"])
+    for c in ("hc", "hires12", "drp12"):
+        hidden[c] = small_parts(level, c, [], ["month", "level"])[c]
+    few = w["hc12"] < MIN_CELL
+    parts = [("headcount", w["hc"], hidden["hc"] | (w["hc"] < MIN_CELL), w["hc"])]
+    for kpi, (count, is_rate) in KPI_COUNTS.items():
+        value = (w[count] / w["hc12"] if is_rate else w[count]).where(w["full_year"])
+        parts.append((kpi, value, hidden[count] | few, w["hc12"]))
+    # headcount now less the change is headcount a year ago, so both must be publishable
+    a_year_ago = hidden["hc"].groupby(w["unit"]).shift(12, fill_value=False)
+    parts.append(("net_change_12m", w["hc"] - w["hc_ly"], hidden["hc"] | a_year_ago | (w["hc"] < MIN_CELL), w["hc"]))
+    frames = [
+        w[["month", "unit"]].assign(
+            kpi=kpi, value=value.astype("float64").mask(hide), base=round_base(base.mask(hide)), suppressed=hide
+        )
+        for kpi, value, hide, base in parts
+    ]
+    return pd.concat(frames).sort_values(["kpi", "unit", "month"]).reset_index(drop=True)
 
 
 def wilson(k: np.ndarray, n: np.ndarray, z: float = 1.96) -> tuple[np.ndarray, np.ndarray]:
@@ -190,8 +210,15 @@ def segments(db: Path) -> pd.DataFrame:
         out[rate] = out[col] / out["avg_headcount"]
         lo, hi = wilson(out[col].to_numpy(float), out["avg_headcount"].to_numpy(float))
         out[f"{rate}_ci_low"], out[f"{rate}_ci_high"] = lo, hi
-    value_cols = [c for c in out.columns if c.endswith(("_rate", "_ci_low", "_ci_high")) or c in ("quits", "separations")]
-    return suppress(out, "avg_headcount", value_cols)
+    hidden = small_parts(out, "separations", ["quits"], ["dimension", "period"])
+    few = out["avg_headcount"] < MIN_CELL
+    for col in ("quits", "separations"):
+        rate = col.removesuffix("s") + "_rate"
+        out[col] = out[col].astype("float64")
+        out.loc[hidden[col] | few, [col, rate, f"{rate}_ci_low", f"{rate}_ci_high"]] = np.nan
+    out.loc[few, "avg_headcount"] = np.nan
+    out["suppressed"] = few | hidden.any(axis=1)
+    return out
 
 
 def forecast_test(db: Path) -> tuple[dict[str, Any], pd.DataFrame]:
@@ -251,29 +278,28 @@ def run(
     start_d, end_d = f"{start}-01", f"{end}-01"
     counts = build(agg, db, start_d, end_d)
     dq = quality(db, agg, start, end)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "opm_dq_report.json").write_text(json.dumps(dq, indent=2, default=str))
     if not dq["passed"]:
+        report = base / "opm_dq_failed.json"
+        report.write_text(json.dumps(dq, indent=2, default=str))
         failed = [c["check"] for c in dq["checks"] if c["blocking"] and not c["passed"]]
-        raise OPMQualityError(f"OPM data-quality checks failed: {failed}; nothing published")
+        raise OPMQualityError(f"OPM data-quality checks failed: {failed}; nothing published, see {report}")
+    with staged(out) as (new,):
+        return write_results(db, new, {"start": start, "end": end}, counts, dq)
+
+
+def write_results(db: Path, out: Path, window: dict[str, str], counts: dict[str, int], dq: dict[str, Any]) -> dict[str, Any]:
+    (out / "opm_dq_report.json").write_text(json.dumps(dq, indent=2, default=str))
     k = kpis(db)
     k.to_parquet(out / "opm_kpis.parquet", index=False)
     seg = segments(db)
     seg.to_parquet(out / "opm_segments.parquet", index=False)
-    fc, ev = forecast_test(db)
+    fc, _ = forecast_test(db)
     (out / "opm_forecast.json").write_text(json.dumps(fc, indent=2, default=str))
-    con = duckdb.connect(str(db), read_only=True)
-    try:
-        dept = con.execute("SELECT * FROM mart_opm_dept_month").df()
-    finally:
-        con.close()
-    flow_cols = [c for c in dept.columns if c not in ("month", "department", "headcount")]
-    suppress(dept, "headcount", flow_cols).to_parquet(out / "opm_dept_month.parquet", index=False)
     latest = k[k["month"] == k["month"].max()]
     company = latest[latest["unit"] == "All"].set_index("kpi")["value"]
     summary = {
         "source": ATTRIBUTION,
-        "window": {"start": start, "end": end},
+        "window": window,
         "tables": counts,
         "data_quality_passed": dq["passed"],
         "kpi_definitions": KPI_DEFINITIONS,

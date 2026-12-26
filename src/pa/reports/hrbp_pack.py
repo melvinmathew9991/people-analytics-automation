@@ -129,8 +129,10 @@ def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
         m = attr["models"][chosen]
         model_line = (
             f"Model: {chosen.replace('_', ' ')} · PR-AUC {m['pr_auc']:.3f} vs base rate "
-            f"{attr['models']['base_rate']['pr_auc']:.3f} · top-10% recall {m['recall_at_capacity']:.0%}"
+            f"{attr['models']['base_rate']['pr_auc']:.3f}"
         )
+        if m["recall_at_capacity"] is not None:
+            model_line += f" · top-10% recall {m['recall_at_capacity']:.0%}"
         tv = attr.get("team_validation")
         if tv and tv["high_over_normal"]:
             b = tv["bands"]

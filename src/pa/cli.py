@@ -1,7 +1,7 @@
 """Command line entry point: ``python -m pa run`` executes the monthly pipeline end to end.
 
 Steps: generate -> ingest -> warehouse -> quality -> kpis -> hiring -> models -> powerbi -> alerts -> report.
-A failed data-quality check stops the run before anything is published.
+A run publishes all of its results together at the end. If any step fails, the previous results stay as they were.
 """
 
 from __future__ import annotations
@@ -9,18 +9,24 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import shutil
 import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
 from pa import config
+
+if TYPE_CHECKING:
+    from pa.alerts import Alert
 
 log = logging.getLogger("pa")
 P = ParamSpec("P")
 R = TypeVar("R")
+# in the published folders but made by other commands or by hand: carried over when a run replaces the rest
+NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "stability.json", "*.pbix", "*.pbit", "*.md")
 
 
 @dataclass(frozen=True)
@@ -31,14 +37,23 @@ class Paths:
     warehouse: Path = config.WAREHOUSE
     outputs: Path = config.OUTPUTS
     powerbi: Path = config.POWERBI
+    failed: Path = config.FAILED_RUN
 
     @classmethod
     def under(cls, base: Path) -> Paths:
         d = base / "data"
-        return cls(d / "raw", d / "clean", d / "restricted", d / "warehouse" / "people.duckdb", d / "outputs", d / "powerbi")
+        return cls(
+            d / "raw",
+            d / "clean",
+            d / "restricted",
+            d / "warehouse" / "people.duckdb",
+            d / "outputs",
+            d / "powerbi",
+            d / "failed_run",
+        )
 
     def make(self) -> None:
-        for p in (self.raw, self.clean, self.restricted, self.warehouse.parent, self.outputs, self.powerbi):
+        for p in (self.raw, self.clean, self.restricted, self.warehouse.parent):
             p.mkdir(parents=True, exist_ok=True)
 
 
@@ -68,10 +83,10 @@ def run(
     create_issues: bool = False,
     key: bytes | None = None,
 ) -> dict[str, Any]:
-    from pa import alerts, generator, hiring, ingest, kpis, powerbi, quality, warehouse
-    from pa.reports import hrbp_pack
+    from pa import alerts, generator, ingest, publish, warehouse
 
     paths.make()
+    publish.recover(paths.outputs, paths.powerbi)  # first, in case the last run was cut off while publishing
     summary: dict[str, Any] = {}
     if generate:
         truth = _step("generate")(generator.generate)(sim or config.SimConfig(), config.Planted(), paths.raw)
@@ -80,20 +95,42 @@ def run(
         k: v for k, v in _step("ingest")(ingest.run)(paths.raw, paths.clean, paths.restricted, key).items() if k != "issues"
     }
     summary["warehouse"] = _step("warehouse")(warehouse.build)(paths.clean, paths.warehouse)
-    dq = _step("quality")(quality.run)(paths.warehouse, paths.clean, paths.outputs)
-    summary["quality_passed"] = dq["passed"]
+    check_quality(paths, create_issues)
+    summary["quality_passed"] = True
+    with publish.staged(paths.outputs, paths.powerbi, keep=NOT_FROM_THIS_RUN) as (outputs, extracts):
+        found = build_results(replace(paths, outputs=outputs, powerbi=extracts), models, summary)
+    if paths.failed.exists():
+        shutil.rmtree(paths.failed)  # the failure it describes is over
+    if create_issues:
+        alerts.open_issues(found)  # only once the results they point to are published
+    return summary
+
+
+def check_quality(paths: Paths, create_issues: bool) -> None:
+    """Stop the run if a data-quality check fails. The report goes to its own folder: published results stay as they are."""
+    from pa import alerts, quality
+
+    dq = _step("quality")(quality.run)(paths.warehouse, paths.clean, paths.failed)
     if not dq["passed"]:
-        alerts.run(paths.outputs, create_issues=create_issues)
+        alerts.run(paths.failed, create_issues=create_issues)
         failed = [c["check"] for c in dq["checks"] if not c["passed"]]
-        raise PipelineError(f"data-quality checks failed: {failed}; nothing published")
+        raise PipelineError(f"data-quality checks failed: {failed}; nothing published, see {paths.failed}")
+
+
+def build_results(paths: Paths, models: bool, summary: dict[str, Any]) -> list[Alert]:
+    from pa import alerts, hiring, kpis, powerbi
+    from pa.reports import hrbp_pack
+
+    shutil.copy2(paths.failed / "dq_report.json", paths.outputs / "dq_report.json")
     _step("kpis")(kpis.run)(paths.warehouse, paths.outputs)
     _step("hiring")(hiring.run)(paths.warehouse, paths.outputs)
     if models:
         summary["models"] = run_models(paths)
     summary["powerbi"] = _step("powerbi export")(powerbi.export)(paths.warehouse, paths.outputs, paths.powerbi)
-    summary["alerts"] = len(_step("alerts")(alerts.run)(paths.outputs, create_issues=create_issues))
+    found = _step("alerts")(alerts.run)(paths.outputs)
+    summary["alerts"] = len(found)
     summary["reports"] = [p.name for p in _step("report")(hrbp_pack.render)(paths.outputs)]
-    return summary
+    return found
 
 
 def run_models(paths: Paths) -> dict[str, Any]:
@@ -184,6 +221,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--base", type=Path, help="write all data under this folder instead of ./data")
     r.add_argument("--seed", type=int, default=42)
     r.add_argument("--employees", type=int, default=config.SimConfig.n_initial, help="initial headcount to simulate")
+    r.add_argument(
+        "--through",
+        metavar="YYYY-MM",
+        help="last month to cover, or 'latest' for the latest full month (default: the frozen reference window, to 2026-09)",
+    )
     r.add_argument("--defects", action="store_true", help="inject known data defects (negative control)")
     r.add_argument("--skip-generate", action="store_true", help="use the raw exports already in place")
     r.add_argument("--skip-models", action="store_true")
@@ -214,7 +256,11 @@ def main(argv: list[str] | None = None) -> int:
         return run_stability(args)
 
     paths = Paths.under(args.base) if args.base else Paths()
-    sim = replace(config.SimConfig(), seed=args.seed, n_initial=args.employees, inject_defects=args.defects)
+    try:
+        months = config.months_through(args.through) if args.through else config.REFERENCE_MONTHS
+    except ValueError as exc:
+        parser.error(f"--through: {exc}")
+    sim = replace(config.SimConfig(), seed=args.seed, n_initial=args.employees, months=months, inject_defects=args.defects)
     try:
         summary = run(paths, sim, generate=not args.skip_generate, models=not args.skip_models, create_issues=args.create_issues)
     except PipelineError as exc:

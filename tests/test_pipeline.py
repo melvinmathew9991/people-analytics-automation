@@ -132,14 +132,14 @@ def test_defects_are_caught_and_stop_publication(tmp_path) -> None:
     sim = replace(config.SimConfig(), n_initial=600, seed=3, inject_defects=True)
     with pytest.raises(cli.PipelineError):
         cli.run(paths, sim, models=False, key=b"test-only-key")
-    dq = json.loads((paths.outputs / "dq_report.json").read_text())
+    dq = json.loads((paths.failed / "dq_report.json").read_text())
     failed = {c["check"] for c in dq["checks"] if not c["passed"]}
     assert {"application_has_req", "payroll_reconciles", "ingest_contract"} <= failed
     issues = json.loads((paths.clean / "ingest_report.json").read_text())["issues"]
     problems = " ".join(i["problem"] for i in issues)
     for needle in ("duplicate", "termination before hire", "Rating", "Base_Pay_Annual"):
         assert needle.lower() in (problems + " " + " ".join(i["column"] for i in issues)).lower(), needle
-    assert not (paths.outputs / "kpi_unit_month.parquet").exists()
+    assert not paths.outputs.exists() and not paths.powerbi.exists()
 
 
 def test_failed_run_does_not_reuse_old_results(pipeline, monkeypatch, tmp_path) -> None:

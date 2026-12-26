@@ -10,7 +10,8 @@ import duckdb
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from pa.config import OUTPUTS, WAREHOUSE, Planted
+from pa.config import MIN_CELL, OUTPUTS, WAREHOUSE, Planted
+from pa.suppress import small_rates, suppress
 
 
 def promotion_cycles(db: Path = WAREHOUSE) -> pd.DataFrame:
@@ -27,6 +28,12 @@ def promotion_cycles(db: Path = WAREHOUSE) -> pd.DataFrame:
         """).df()
     finally:
         con.close()
+
+
+def _records(table: pd.DataFrame) -> list[dict[str, Any]]:
+    t = table.round(4)
+    rows: list[dict[str, Any]] = t.astype(object).where(t.notna(), None).to_dict("records")
+    return rows
 
 
 def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
@@ -51,6 +58,11 @@ def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> d
                                    WHERE event = 'Transfer' GROUP BY 1 ORDER BY 1""").df()
     finally:
         con.close()
+    for table, rate, base in ((rates, "promotion_rate", "eligible"), (fill, "internal_fill_rate", "filled")):
+        table[rate] = table[rate].mask(small_rates(table[rate], table[base]))
+    rates = suppress(rates, "eligible", ["promotion_rate", "eligible"]).drop(columns="suppressed")
+    fill = suppress(fill, "filled", ["internal_fill_rate", "filled"]).drop(columns="suppressed")
+    transfers["transfers"] = transfers["transfers"].mask(transfers["transfers"].between(1, MIN_CELL - 1))
     rates.to_parquet(out / "promotion_rates.parquet", index=False)
     result = {
         "eligible_person_cycles": int(len(cyc)),
@@ -58,9 +70,9 @@ def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> d
         "ci": [round(float(lo), 3), round(float(hi), 3)],
         "planted_female_log_odds": Planted().promo_female,
         "ci_covers_planted": bool(lo <= Planted().promo_female <= hi),
-        "promotion_rates": rates.round(4).to_dict("records"),
-        "internal_fill": fill.round(4).to_dict("records"),
-        "transfers": transfers.to_dict("records"),
+        "promotion_rates": _records(rates),
+        "internal_fill": _records(fill),
+        "transfers": _records(transfers),
     }
     (out / "mobility.json").write_text(json.dumps(result, indent=2, default=str))
     return result

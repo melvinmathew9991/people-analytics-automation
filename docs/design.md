@@ -81,7 +81,7 @@ Requests, responses and status codes are in the [low-level design](low-level-des
   evidence, Data quality, Real data (OPM, Montgomery County and Marin County aggregates; the
   business-unit filter does not apply there). Business-unit filter only; no person-level filter exists. Suppression is
   applied before outputs are written (`src/pa/suppress.py`), so the app
-  shows only what those files hold (see [data governance](data-governance.md#5-suppression-rule) for the open exceptions).
+  shows only what those files hold (rule: [data governance](data-governance.md#5-suppression-rule)).
 - The HRBP pack is one HTML page per business unit plus a company page: KPI tiles with year-on-year
   change and 24-month sparklines, alerts, team attrition outlook, headcount forecast, pay-equity
   flags. Print to PDF from the browser.

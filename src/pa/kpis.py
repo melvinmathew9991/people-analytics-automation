@@ -9,7 +9,7 @@ import pandas as pd
 import yaml
 
 from pa.config import OUTPUTS, WAREHOUSE
-from pa.suppress import suppress, suppress_counts
+from pa.suppress import round_base, small_rates, suppress, suppress_counts
 
 CATALOGUE = Path(__file__).with_name("kpis.yaml")
 
@@ -69,7 +69,7 @@ def catalogue(path: Path = CATALOGUE) -> dict[str, dict[str, str]]:
 
 
 def compute(db: Path = WAREHOUSE, path: Path = CATALOGUE) -> pd.DataFrame:
-    """Long table: kpi, month, business_unit, value, base, suppressed."""
+    """Long table: kpi, month, business_unit, value, base (to the nearest 10), suppressed."""
     cat = catalogue(path)
     con = duckdb.connect(str(db), read_only=True)
     frames = []
@@ -95,6 +95,14 @@ def compute(db: Path = WAREHOUSE, path: Path = CATALOGUE) -> pd.DataFrame:
         hidden = suppress_counts(out[part], ["value"], ["kpi", "month"])["value"]
         out.loc[part, "suppressed"] |= hidden.isna()
         out.loc[part, "value"] = hidden
+    # a rate times its base is a count of people as well
+    rates = out["kpi"].isin([name for name, spec in cat.items() if spec["unit"] == "rate"])
+    for part in (rates & (out["business_unit"] != "All"), rates & (out["business_unit"] == "All")):
+        d = out[part]
+        small = small_rates(d["value"], d["base"], [d["kpi"], d["month"]])
+        out.loc[small.index[small], "suppressed"] = True
+        out.loc[small.index[small], "value"] = None
+    out["base"] = round_base(out["base"])
     return (
         out[["kpi", "month", "business_unit", "value", "base", "suppressed"]]
         .sort_values(["kpi", "business_unit", "month"])

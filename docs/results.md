@@ -166,7 +166,7 @@ next 12 months. The county's two files are modelled separately. Details, data pr
 | Year-end 2024 | 43 / 2,206 (1.9%) | Base rate | 0.019 | 0.50 | – |
 | | | Tenure only | 0.043 (0.029–0.065) | 0.73 | 27.9% |
 | | | **Logistic, all features (chosen)** | 0.047 (0.029–0.077) | 0.73 | 27.9% |
-| | | LightGBM | 0.034 (0.022–0.059) | 0.66 | 18.6% |
+| | | LightGBM | 0.034 (0.022–0.059) | 0.66 | hidden (under 10 people) |
 
 - **There is real signal, but it is modest.** The chosen model has about twice the base rate's PR-AUC in both
   periods. At a 10% cut, 12% of those flagged in 2017–2019 left (5% in 2024), so most flags are wrong.
@@ -176,7 +176,7 @@ next 12 months. The county's two files are modelled separately. Details, data pr
   2024, when voluntary exits fell to 1.95% from 3.53% two years earlier.
 - **Fairness, 2017–2019.** Women who left were flagged far more often than men who left (recall 32% vs 13%,
   gap +19 points, CI +10 to +28). Risk is over-predicted 2.0× for people aged 55+ and under-predicted (0.79×)
-  for those under 35. The 2024 recall gaps are too uncertain to read.
+  for those under 35. The 2024 recall gaps rest on too few people to publish.
 - **Departments:** expected and observed exit rates have a rank correlation of 0.57 in 2017–2019 and 0.27 in 2024.
 
 ## Limitations of the results

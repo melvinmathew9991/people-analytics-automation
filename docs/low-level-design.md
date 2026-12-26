@@ -12,7 +12,7 @@ How the system works in detail, as built on 26 December 2026. Planned changes ar
 | generate | `generator.generate` | `SimConfig`, `Planted` | `raw/*.csv`, `ground_truth.json` | – |
 | ingest | `ingest.run` | `raw/` | `clean/*.parquet`, `restricted/`, `ingest_report.json` | A file or column is missing, or an identifier gets through |
 | warehouse | `warehouse.build` | `clean/`, `sql/*.sql` | `people.duckdb` | Any SQL file fails; the old warehouse is kept |
-| quality | `quality.run` | warehouse, ingest report | `dq_report.json` | Any of 9 checks fails |
+| quality | `quality.run` | warehouse, ingest report | `failed_run/dq_report.json`, copied to the outputs when it passes | Any of 9 checks fails |
 | kpis | `kpis.run` | warehouse, `kpis.yaml` | `kpi_unit_month.parquet` | A KPI definition or query is wrong |
 | hiring | `hiring.run` | warehouse | funnel and source-quality tables | – |
 | models | `cli.run_models` | warehouse, protected table | attrition, fairness, survival, pay, mobility, forecast files | A feature passes the leakage limit |
@@ -62,9 +62,15 @@ Federal track, separate file `opm.duckdb`: `stg_opm_stock`, `stg_opm_flows`, `re
 
 ## 4. Published files
 
+**Publication** (`publish.py`). After the quality step, everything is written to `data/.outputs.staging` and `data/.powerbi.staging`. When all steps have
+succeeded, the live folders are renamed to `.previous` and the staging folders take their place. Any failure puts the previous folders back. A marker file
+lets the next run repair a swap cut off by a crash. For a fraction of a second during the swap a reader may find no file, and the API answers 503. Files
+from other commands (`opm/`, `mcg/`, `marin/`, `stability.json`) and `.pbix`, `.pbit` and `.md` files are carried over; anything else placed by hand in
+`data/outputs` or `data/powerbi` is removed. The real-data commands publish the same way into their own folders. GitHub issues are opened only after the swap.
+
 | File in `data/outputs/` | One row per |
 |---|---|
-| `kpi_unit_month.parquet` | KPI, month, business unit: value, base, suppressed |
+| `kpi_unit_month.parquet` | KPI, month, business unit: value, base to the nearest 10, suppressed |
 | `attrition_team_risk.parquet` | Team: headcount, expected exits and rate, band, drivers |
 | `pay_equity.parquet` | Job category: raw and adjusted gap, interval, status |
 | `headcount_forecast.parquet`, `headcount_history.parquet` | Business unit and month |
@@ -89,7 +95,7 @@ Read-only. Data endpoints need the header `X-API-Key`.
 |---|---|
 | 401 | Key missing or wrong |
 | 404 | Unknown business unit |
-| 503 | No API key set on the server, last run failed its quality checks, or a file has not been produced |
+| 503 | No API key set on the server, the published results carry no passed quality report, or a file has not been produced |
 
 **Sprint 17:** typed response models, 429 for too many requests, `GET /ready`, and one audit log line per data request.
 
@@ -98,10 +104,10 @@ Read-only. Data endpoints need the header `X-API-Key`.
 | Setting | Where |
 |---|---|
 | Secrets and output folder | Environment: `PA_HMAC_KEY`, `PA_API_KEY`, `PA_OUTPUTS` |
-| Run options | Command line: `--base`, `--seed`, `--employees`, `--skip-models` and others |
+| Run options | Command line: `--base`, `--seed`, `--employees`, `--through`, `--skip-models` and others |
 | Company structure, planted effects, minimum group size | `config.py` |
 | KPI definitions | `kpis.yaml` |
-| Model settings, split points, band limits | Constants in `models/attrition.py` |
+| Model settings, split points, band limits | Constants in `models/attrition.py`. Split points move on by three months for every three months added after September 2026 |
 | Alert thresholds | Constants in `alerts.py` |
 
 **Sprint 16:** model settings, split rules and thresholds move to `config/`, and each run records the values it used.

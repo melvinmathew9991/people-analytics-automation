@@ -22,8 +22,8 @@ Attribution used in outputs: *Source: U.S. Office of Personnel Management, Feder
   paced (1 s) and retried with back-off on 429/5xx.
 - No attempt is made to link records to each other or to any outside source. The records carry no
   person ID, so individual histories cannot be built; all analysis is department- and segment-level.
-- Published tables (`data/outputs/opm/`) suppress rates and flows whose population base is under 10.
-  Headcounts of 1 to 9 and flows of 1 to 9 on a larger base are still shown; sprint 14 hides them.
+- Published tables (`data/outputs/opm/`) hide groups under 10 people, counts of 1 to 9, and rates that
+  would give such a count away. This blanks many figures for the smallest agencies.
 
 ## Definitions
 

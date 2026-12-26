@@ -48,18 +48,26 @@ Data collected for one purpose is not reused for another without a new assessmen
 
 ## 5. Suppression rule
 
-**Rule:** no published output shows a group of under 10 people or a count of 1 to 9 people, or lets one be worked out.
+**Rule:** no published output shows a group of under 10 people or a count of 1 to 9 people, or lets one be worked out from a published rate and its base, or
+from a total and the other groups. Zero is shown. The code is in `src/pa/suppress.py`.
 
-| Output | Today | Sprint 14 |
-|---|---|---|
-| Team, business-unit and Power BI tables | Counts and groups hidden | Keep |
-| Rates in the KPI table | Hidden when the base is under 10. A small count can still be worked out as rate × base (8 cases in internal fill rate) | Hide or round |
-| Federal tables (`data/outputs/opm/`) | Hidden only when the headcount is under 10; counts of 1 to 9 leavers or joiners are shown, and so are headcounts of 1 to 9 | Hide |
-| Promotion, retention and fairness tables | No suppression step; current groups are all large | Apply the rule |
-| Marin County quality record | A few record counts under 10 (for example, 3 people with an unknown outcome) | Hide |
+| Output | What is done |
+|---|---|
+| Team, business-unit and Power BI tables | Small counts and groups hidden. If one alone is hidden in a group, a second is hidden too |
+| KPI table | As above, and rates that give away a small count are hidden. The base is rounded to the nearest 10 |
+| Hiring, promotion and retention tables | Rates resting on 1 to 9 people, on either side of the rate, are hidden |
+| Fairness tables and model metrics | Figures resting on 1 to 9 exits or flags are hidden, and so is a gap that uses one |
+| Federal tables | Same rule for headcount, joiners, leavers and their rates. The department-by-month table is no longer published: nothing used it, and most of the small counts were there |
+| County tables and quality records | Same rule |
 
-The federal and county figures come from data those employers already publish, and the KPI figures are simulated, so no private person is exposed today. The
-rule still applies, because the same code would run on real staff.
+`tests/test_suppression.py` searches every published file for small counts, on the committed results and on a 1,500-person company.
+
+**Limits**
+
+- Comparing two monthly releases can show the change between them, for example one month's leavers in a 12-month rate. Do not publish successive
+  releases about real staff outside the authorised group without a review.
+- Expected exits per team can be under 10. They are model estimates, not counts of people who left.
+- Copies of the earlier federal and county tables remain in the git history. They come from data those employers already publish.
 
 ## 6. Retention and deletion
 

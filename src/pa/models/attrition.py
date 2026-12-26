@@ -25,13 +25,16 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from pa.config import MIN_CELL, OUTPUTS
+from pa.config import MIN_CELL, OUTPUTS, REFERENCE_MONTHS
 from pa.models import leakage
 from pa.models.common import CATEGORICAL, FEATURES, NUMERIC, PROTECTED_COLUMNS, cluster_bootstrap
+from pa.suppress import is_small, small_rates
 
+SNAPSHOT_STEP = 3
+# last training and first test snapshot of the reference window; ``split_points`` moves them for longer ones
 TRAIN_LAST_IDX = 36
 TEST_FIRST_IDX = 42  # 6-month embargo after the last training snapshot
-SNAPSHOT_STEP = 3
+EMBARGO = TEST_FIRST_IDX - TRAIN_LAST_IDX
 CAPACITY = 0.10  # share of employees HR could hold a stay conversation with each quarter
 HIGH, WATCH = 1.25, 1.10  # team risk bands: predicted exit rate over the company's
 # features an HR business partner can act on; team drivers are chosen only from these
@@ -67,11 +70,18 @@ class AttritionResult:
     leakage_gini: dict[str, float]
 
 
+def split_points(months: int) -> tuple[int, int]:
+    """Last training and first test month index for a window of ``months``: both move on by a quarter every quarter."""
+    shift = (months - REFERENCE_MONTHS) // SNAPSHOT_STEP * SNAPSHOT_STEP
+    return TRAIN_LAST_IDX + shift, TEST_FIRST_IDX + shift
+
+
 def split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    train_last, test_first = split_points(int(df["month_idx"].max()) + 1)
     snap = df[(df["month_idx"] % SNAPSHOT_STEP == 0) & (df["month_idx"] >= SNAPSHOT_STEP)]
     labelled = snap[snap["label_observed"]]
-    train = labelled[labelled["month_idx"] <= TRAIN_LAST_IDX]
-    test = labelled[labelled["month_idx"] >= TEST_FIRST_IDX]
+    train = labelled[labelled["month_idx"] <= train_last]
+    test = labelled[labelled["month_idx"] >= test_first]
     latest = df[df["month_idx"] == df["month_idx"].max()]
     return train, test, latest
 
@@ -94,15 +104,17 @@ def _logistic(features: list[str], numeric: Sequence[str] = NUMERIC, categorical
     return make_pipeline(pre, LogisticRegression(max_iter=2000, C=1.0))
 
 
-def _metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float]:
+def _metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float | None]:
     k = max(1, int(round(CAPACITY * len(p))))
     top = np.argsort(-p)[:k]
+    exits, caught = int(y.sum()), int(y[top].sum())
+    hidden = is_small(caught) or is_small(exits - caught) or is_small(k - caught)  # too few people to publish
     return {
         "pr_auc": float(average_precision_score(y, p)),
         "roc_auc": float(roc_auc_score(y, p)),
         "brier": float(brier_score_loss(y, p)),
-        "recall_at_capacity": float(y[top].sum() / max(1, y.sum())),
-        "precision_at_capacity": float(y[top].mean()),
+        "recall_at_capacity": None if hidden else caught / max(1, exits),
+        "precision_at_capacity": None if hidden else caught / k,
     }
 
 
@@ -205,12 +217,19 @@ def _contributions(model: Any, X: pd.DataFrame, kind: str) -> pd.DataFrame:
     return pd.DataFrame(linear, columns=origin, index=X.index).T.groupby(level=0).sum().T[FEATURES]
 
 
-def _calibration(y: np.ndarray, p: np.ndarray) -> list[dict[str, float]]:
+def _calibration(y: np.ndarray, p: np.ndarray) -> list[dict[str, float | None]]:
     bins = pd.qcut(p, 10, labels=False, duplicates="drop")
     frame = pd.DataFrame({"bin": bins, "y": y, "p": p})
+    t = frame.groupby("bin").agg(predicted=("p", "mean"), observed=("y", "mean"), n=("y", "size"))
+    hidden = small_rates(t["observed"], t["n"], [pd.Series(0, index=t.index)])  # all deciles add up to a published total
     return [
-        {"decile": int(b), "mean_predicted": float(g.p.mean()), "observed": float(g.y.mean()), "n": int(len(g))}
-        for b, g in frame.groupby("bin")
+        {
+            "decile": int(b),
+            "mean_predicted": float(t["predicted"][b]),
+            "observed": None if hidden[b] else float(t["observed"][b]),
+            "n": int(t["n"][b]),
+        }
+        for b in t.index
     ]
 
 
@@ -227,13 +246,13 @@ def team_validation(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, Any]:
     """
     snaps: list[int] = []
     for s in sorted(test["month_idx"].unique()):
-        if not snaps or s - snaps[-1] >= TEST_FIRST_IDX - TRAIN_LAST_IDX:
+        if not snaps or s - snaps[-1] >= EMBARGO:
             snaps.append(int(s))
     d = test[test["month_idx"].isin(snaps)]
     company = d.groupby("month_idx").agg(expected=("p", "mean"), observed=("label", "mean"))
     t = d.groupby(["month_idx", "org_unit"], observed=True).agg(n=("p", "size"), expected=("p", "sum"), observed=("label", "sum"))
     t = t[t["n"] >= MIN_CELL].reset_index()
-    past = train[train["month_idx"] >= TRAIN_LAST_IDX - 12].groupby("org_unit", observed=True)["label"].mean()
+    past = train[train["month_idx"] >= train["month_idx"].max() - 12].groupby("org_unit", observed=True)["label"].mean()
     t["past_rate"] = t["org_unit"].map(past.to_dict()).astype(float)
     t["expected_rate"], t["observed_rate"] = t["expected"] / t["n"], t["observed"] / t["n"]
     t["band"] = [band_for(r) for r in t["expected_rate"] / t["month_idx"].map(company["expected"])]

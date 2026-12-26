@@ -623,7 +623,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2022-10-01,Technology - PL,175.0,3.6,0.98
 2022-10-01,Technology - SG,89.0,3.5,0.99
 2022-10-01,Technology - US,201.0,3.5,1.0
-2022-11-01,Finance - DE,65.0,3.6,1.01
+2022-11-01,Finance - DE,65.0,3.5,1.01
 2022-11-01,Finance - ES,33.0,3.5,0.97
 2022-11-01,Finance - GB,111.0,3.4,0.99
 2022-11-01,Finance - IN,242.0,3.5,1.0
@@ -671,7 +671,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2022-11-01,Technology - PL,174.0,3.6,0.98
 2022-11-01,Technology - SG,89.0,3.4,0.99
 2022-11-01,Technology - US,201.0,3.5,1.0
-2022-12-01,Finance - DE,66.0,3.6,1.01
+2022-12-01,Finance - DE,66.0,3.5,1.01
 2022-12-01,Finance - ES,34.0,3.5,0.97
 2022-12-01,Finance - GB,109.0,3.4,0.99
 2022-12-01,Finance - IN,235.0,3.5,1.0
@@ -805,7 +805,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2023-02-01,Sales - IN,392.0,3.5,0.98
 2023-02-01,Sales - NL,49.0,3.6,0.98
 2023-02-01,Sales - PL,130.0,3.5,0.99
-2023-02-01,Sales - SG,51.0,3.7,0.96
+2023-02-01,Sales - SG,51.0,3.6,0.96
 2023-02-01,Sales - US,122.0,3.5,0.99
 2023-02-01,Technology - DE,169.0,3.4,1.0
 2023-02-01,Technology - ES,89.0,3.4,0.97
@@ -853,7 +853,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2023-03-01,Sales - IN,388.0,3.5,0.98
 2023-03-01,Sales - NL,50.0,3.6,0.98
 2023-03-01,Sales - PL,132.0,3.5,0.98
-2023-03-01,Sales - SG,51.0,3.7,0.96
+2023-03-01,Sales - SG,51.0,3.6,0.96
 2023-03-01,Sales - US,122.0,3.5,0.99
 2023-03-01,Technology - DE,172.0,3.4,1.0
 2023-03-01,Technology - ES,88.0,3.4,0.97
@@ -1751,7 +1751,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2024-10-01,Operations - PL,158.0,3.5,1.0
 2024-10-01,Operations - SG,81.0,3.6,1.03
 2024-10-01,Operations - US,188.0,3.6,1.02
-2024-10-01,People - DE,56.0,3.4,1.01
+2024-10-01,People - DE,56.0,3.5,1.01
 2024-10-01,People - ES,39.0,3.5,1.0
 2024-10-01,People - GB,80.0,3.2,1.01
 2024-10-01,People - IN,229.0,3.5,1.02
@@ -2021,7 +2021,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2025-04-01,Finance - IN,233.0,3.6,1.03
 2025-04-01,Finance - NL,35.0,3.6,0.99
 2025-04-01,Finance - PL,57.0,3.7,1.05
-2025-04-01,Finance - SG,29.0,3.4,1.02
+2025-04-01,Finance - SG,29.0,3.5,1.02
 2025-04-01,Finance - US,63.0,3.6,1.01
 2025-04-01,Language Services - DE,267.0,3.4,1.02
 2025-04-01,Language Services - ES,148.0,3.5,1.01
@@ -2069,7 +2069,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2025-05-01,Finance - IN,234.0,3.6,1.03
 2025-05-01,Finance - NL,36.0,3.6,0.99
 2025-05-01,Finance - PL,57.0,3.7,1.05
-2025-05-01,Finance - SG,29.0,3.4,1.02
+2025-05-01,Finance - SG,29.0,3.5,1.02
 2025-05-01,Finance - US,65.0,3.6,1.0
 2025-05-01,Language Services - DE,262.0,3.4,1.02
 2025-05-01,Language Services - ES,149.0,3.5,1.01
@@ -2117,7 +2117,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2025-06-01,Finance - IN,238.0,3.6,1.03
 2025-06-01,Finance - NL,36.0,3.6,0.99
 2025-06-01,Finance - PL,59.0,3.7,1.04
-2025-06-01,Finance - SG,28.0,3.4,1.02
+2025-06-01,Finance - SG,28.0,3.5,1.02
 2025-06-01,Finance - US,65.0,3.6,1.0
 2025-06-01,Language Services - DE,266.0,3.4,1.02
 2025-06-01,Language Services - ES,147.0,3.5,1.02
@@ -2397,7 +2397,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2025-11-01,Technology - IN,687.0,3.5,1.02
 2025-11-01,Technology - NL,90.0,3.6,1.01
 2025-11-01,Technology - PL,171.0,3.6,1.01
-2025-11-01,Technology - SG,105.0,3.6,1.01
+2025-11-01,Technology - SG,105.0,3.5,1.01
 2025-11-01,Technology - US,178.0,3.5,1.03
 2025-12-01,Finance - DE,69.0,3.6,1.02
 2025-12-01,Finance - ES,41.0,3.4,1.0
@@ -2856,7 +2856,7 @@ month,org_unit,headcount_end,avg_engagement,avg_compa_ratio
 2026-09-01,Operations - SG,90.0,3.7,1.05
 2026-09-01,Operations - US,179.0,3.6,1.04
 2026-09-01,People - DE,61.0,3.5,1.01
-2026-09-01,People - ES,37.0,3.4,1.03
+2026-09-01,People - ES,37.0,3.5,1.03
 2026-09-01,People - GB,85.0,3.5,1.03
 2026-09-01,People - IN,242.0,3.5,1.04
 2026-09-01,People - NL,35.0,3.5,1.01

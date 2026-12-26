@@ -11,8 +11,9 @@ data is used anywhere.
 
 from __future__ import annotations
 
+import copy
 import json
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ from pa.config import (
     LEVEL_STEP,
     LEVELS,
     RAW,
+    REFERENCE_MONTHS,
     SOURCE_MIX,
     SOURCES,
     Planted,
@@ -124,6 +126,19 @@ COUNTRY_SHIFT = np.array([c.attrition_shift for c in COUNTRIES])
 COUNTRY_SHARE = np.array([c.share for c in COUNTRIES]) / sum(c.share for c in COUNTRIES)
 
 
+@dataclass(frozen=True)
+class Batch:
+    """People and hires first exported together, and the random stream their export details come from.
+
+    The reference window is one batch; every later month is its own, so adding a month never changes earlier rows.
+    """
+
+    rng: np.random.Generator
+    workers: int
+    hires: slice
+    transfers: slice
+
+
 class Simulator:
     """Month-by-month simulation. State lives in numpy arrays indexed by internal row."""
 
@@ -143,6 +158,7 @@ class Simulator:
         self.transfers: list[dict[str, Any]] = []  # internal fills, for the ATS
         self.headcount: list[dict[str, Any]] = []
         self.next_wid = 100_001
+        self.batches: list[Batch] = []
 
     # ---------------------------------------------------------------- org structure
     def _build_org(self) -> None:
@@ -443,6 +459,21 @@ class Simulator:
             self.headcount[-1]["voluntary_exits"] = int(len(vol))
             self.headcount[-1]["involuntary_exits"] = int(len(inv))
             self.headcount[-1]["hires"] = int(max(needed, 0))
+            if m + 1 >= min(len(self.months), REFERENCE_MONTHS):
+                self._close_batch(m)
+
+    def _close_batch(self, m: int) -> None:
+        first = not self.batches
+        done = self.batches[-1] if self.batches else Batch(self.rng, 0, slice(0, 0), slice(0, 0))
+        self.batches.append(
+            Batch(
+                # the reference batch carries on from the simulation's own stream, as it always has
+                rng=copy.deepcopy(self.rng) if first else np.random.default_rng([self.cfg.seed, m]),
+                workers=len(self.state["wid"]) - sum(b.workers for b in self.batches),
+                hires=slice(done.hires.stop, len(self.hires)),
+                transfers=slice(done.transfers.stop, len(self.transfers)),
+            )
+        )
 
 
 # -------------------------------------------------------------------- exports
@@ -462,9 +493,9 @@ def _fake_identity(rng: np.random.Generator, n: int, prefix: str) -> pd.DataFram
 
 def export(sim: Simulator, out: Path) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
-    s, r = sim.state, sim.rng
-    n = len(s["wid"])
-    ident = _fake_identity(r, n, "corp")
+    s = sim.state
+    ident = pd.concat([_fake_identity(b.rng, b.workers, "corp") for b in sim.batches], ignore_index=True)
+    streams = [b.rng for b in sim.batches for _ in range(b.workers)]  # one per worker
     end = sim.months[-1] + pd.offsets.MonthEnd(0)
 
     def month_to_date(mi: np.ndarray) -> pd.Series:
@@ -483,7 +514,10 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
     # exact hire dates for in-simulation hires
     hire_map = {h["wid"]: h["date"] for h in sim.hires}
     hire_dates = pd.Series(
-        [hire_map.get(int(w), d + pd.Timedelta(days=int(r.integers(0, 27)))) for w, d in zip(s["wid"], hire_dates, strict=True)]
+        [
+            hire_map.get(int(w), d + pd.Timedelta(days=int(r.integers(0, 27))))
+            for w, d, r in zip(s["wid"], hire_dates, streams, strict=True)
+        ]
     )
     term_ev = ev[ev["event"] == "Termination"].set_index("wid")["date"]
     workers = pd.DataFrame(
@@ -494,7 +528,9 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
             "Phone": ident["phone"],
             "National_ID": ident["national_id"],
             "Gender": np.where(s["female"], "Female", "Male"),
-            "Date_of_Birth": [f"{y}-{r.integers(1, 13):02d}-{r.integers(1, 29):02d}" for y in s["birth_year"]],
+            "Date_of_Birth": [
+                f"{y}-{r.integers(1, 13):02d}-{r.integers(1, 29):02d}" for y, r in zip(s["birth_year"], streams, strict=True)
+            ],
             "Nationality": [COUNTRIES[c].code for c in s["country"]],
             "Hire_Date": hire_dates.dt.strftime("%Y-%m-%d"),
             "Termination_Date": [term_ev.get(int(w), pd.NaT) for w in s["wid"]],
@@ -551,7 +587,7 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
     lms.insert(0, "Worker_ID", "W" + lms.pop("wid").astype(str))
     lms["Assigned_Date"] = lms["Assigned_Date"].dt.strftime("%Y-%m-%d")
 
-    reqs, apps = _ats(sim, r)
+    reqs, apps = _ats(sim)
     fx = pd.DataFrame(
         {"Currency": [c.currency for c in COUNTRIES], "EUR_Rate": [c.fx_to_eur for c in COUNTRIES]}
     ).drop_duplicates()
@@ -585,7 +621,7 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
         "defects": [],
     }
     if sim.cfg.inject_defects:
-        workers, jh, reviews, apps, payroll, truth["defects"] = _inject_defects(workers, jh, reviews, apps, payroll, r)
+        workers, jh, reviews, apps, payroll, truth["defects"] = _inject_defects(workers, jh, reviews, apps, payroll)
 
     files = {
         "hris_workers.csv": workers,
@@ -605,14 +641,21 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
     return truth
 
 
-def _ats(sim: Simulator, r: np.random.Generator) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _ats(sim: Simulator) -> tuple[pd.DataFrame, pd.DataFrame]:
     cost_fixed = {"Job board": 600, "LinkedIn": 900, "Referral": 1_000, "Careers site": 150, "Campus": 400}
     ttf_shift = {"Agency": -8, "Referral": -5, "Campus": 15, "Job board": 4, "LinkedIn": 0, "Careers site": 6}
     req_rows: list[dict[str, Any]] = []
     app_rows: list[dict[str, Any]] = []
     rid = 1
-    filled = [dict(h, internal=False) for h in sim.hires] + [dict(t, internal=True, source="Internal") for t in sim.transfers]
-    for h in filled:
+    filled = [
+        (h, b.rng)
+        for b in sim.batches
+        for h in [dict(h, internal=False) for h in sim.hires[b.hires]]
+        + [dict(t, internal=True, source="Internal") for t in sim.transfers[b.transfers]]
+    ]
+    apps_from = {id(b.rng): 0 for b in sim.batches}  # applications per stream, for the candidates' made-up identities
+    for h, r in filled:
+        before = len(app_rows)
         ttf = max(10, int(25 + 6 * h["level"] + ttf_shift.get(h["source"], 0) + r.gamma(2.0, 6.0)))
         opened = h["date"] - pd.Timedelta(days=ttf + int(r.integers(7, 21)))  # offer then notice period
         accepted = h["date"] - pd.Timedelta(days=int(r.integers(7, 21)))
@@ -651,7 +694,10 @@ def _ats(sim: Simulator, r: np.random.Generator) -> tuple[pd.DataFrame, pd.DataF
                     "Hired_Worker_ID": f"W{h['wid']}" if hired else None,
                 }
             )
+        apps_from[id(r)] += len(app_rows) - before
     # open and cancelled requisitions near the end of the period
+    # they change from month to month, so beyond the reference window they must not share a hire's stream
+    r = sim.batches[0].rng if len(sim.batches) == 1 else np.random.default_rng([sim.cfg.seed, len(sim.months), 1])
     for _ in range(int(len(req_rows) * 0.04)):
         opened = sim.months[-1] - pd.Timedelta(days=int(r.integers(0, 75)))
         status = "Open" if r.random() < 0.7 else "Cancelled"
@@ -674,7 +720,7 @@ def _ats(sim: Simulator, r: np.random.Generator) -> tuple[pd.DataFrame, pd.DataF
         )
     reqs = pd.DataFrame(req_rows)
     apps = pd.DataFrame(app_rows)
-    ident = _fake_identity(r, len(apps), "mail")
+    ident = pd.concat([_fake_identity(b.rng, apps_from[id(b.rng)], "mail") for b in sim.batches], ignore_index=True)
     apps.insert(2, "Candidate_Name", ident["name"])
     apps.insert(3, "Candidate_Email", ident["email"])
     for c in ("Opened_Date", "Filled_Date"):
@@ -703,7 +749,6 @@ def _inject_defects(
     reviews: pd.DataFrame,
     apps: pd.DataFrame,
     payroll: pd.DataFrame,
-    r: np.random.Generator,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str]]:
     """Plant known data-quality defects so the quality checks can be proven to catch them."""
     defects = []

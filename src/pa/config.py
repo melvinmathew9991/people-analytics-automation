@@ -6,7 +6,10 @@ import os
 import secrets
 import warnings
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -16,9 +19,11 @@ RESTRICTED = DATA / "restricted"
 WAREHOUSE = DATA / "warehouse" / "people.duckdb"
 OUTPUTS = DATA / "outputs"
 POWERBI = DATA / "powerbi"
+FAILED_RUN = DATA / "failed_run"  # quality report of a run that was not published
 SQL_DIR = ROOT / "sql"
 
-MIN_CELL = 10  # small-cell suppression threshold, used everywhere
+MIN_CELL = 10  # small-cell suppression threshold; the rule is in suppress.py
+REFERENCE_MONTHS = 60  # length of the frozen seed 42 reference run, October 2021 to September 2026
 
 
 @dataclass(frozen=True)
@@ -72,7 +77,7 @@ SOURCE_MIX = (0.18, 0.22, 0.14, 0.18, 0.08, 0.20)
 class SimConfig:
     seed: int = 42
     n_initial: int = 7_700
-    months: int = 60
+    months: int = REFERENCE_MONTHS
     start: str = "2021-10-01"  # first simulated month
     annual_growth: float = 0.012
     teams_per_bu_country: int = 1
@@ -116,6 +121,22 @@ class Planted:
     manager_change_monthly: float = 0.0075
     survey_response_rate: float = 0.75
     referral_hire_quality: float = 0.25  # referral hires: +0.25 sd ability
+
+
+def months_through(last: str, today: date | None = None) -> int:
+    """Length of a window that starts where the reference run does and ends at ``last``: YYYY-MM, or the latest full month."""
+    current = pd.Period(today or date.today(), freq="M")
+    try:
+        end = current - 1 if last == "latest" else pd.Period(last, freq="M")
+    except ValueError as exc:
+        raise ValueError(f"month must be YYYY-MM or 'latest', not {last!r}") from exc
+    if end >= current:
+        raise ValueError(f"{end} is not over yet; the latest full month is {current - 1}")
+    first = pd.Period(SimConfig.start, freq="M")
+    months = int((end.year - first.year) * 12 + end.month - first.month + 1)
+    if months < REFERENCE_MONTHS:
+        raise ValueError(f"the window must end in {first + REFERENCE_MONTHS - 1} or later")
+    return months
 
 
 def hmac_key() -> bytes:
