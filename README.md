@@ -64,27 +64,30 @@ Built with Python, DuckDB (SQL), pandas, scikit-learn, LightGBM, statsmodels, li
 | Machine learning | Time-based split, baselines, leakage screen, SHAP, survival models: `src/pa/models/` |
 | Statistics | Pay-gap regression, bootstrap intervals, forecast backtests, checks on seven seeds: [results](docs/results.md) |
 | Responsible AI and privacy | Fairness audit, pseudonyms, small-group rules: [responsible AI](docs/responsible-ai.md), [data governance](docs/data-governance.md) |
-| Software engineering | Strict types, 98% test coverage, CI, Docker, FastAPI: `tests/`, `.github/workflows/` |
+| Software engineering | Strict types, 98% test coverage, security scans, CI on Windows and Linux, Docker, FastAPI: `tests/`, `scripts/`, `.github/workflows/` |
 | Reporting | Streamlit dashboard, HTML report pack, DAX measures: `app/`, `src/pa/reports/`, `powerbi/` |
 | Delivery | [Scope of work](docs/sow.md), [success metrics](docs/success-metrics.md), [sprint plan](docs/project-plan.md), [risk register](docs/risk-register.md) |
 
 ## Run it
 
-Use Python 3.13, the version the lock files are built for.
+You need git and any Python from 3.9. One command, the same on Windows and Linux, sets everything up and runs the tests (about 5 to 10 minutes, mostly
+downloads):
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows (Git Bash): source .venv/Scripts/activate
-pip install --require-hashes -r requirements-dev.lock
-cp .env.example .env                    # set PA_HMAC_KEY and PA_API_KEY
-set -a; . ./.env; set +a
-export PYTHONPATH=src
-
-python -m pa run                        # full pipeline, about 1 minute
-streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 127 tests, about 2 minutes, no network needed
+python scripts/setup.py                 # python3 on some Linux systems
 ```
 
-On Python 3.11, install with `pip install -e ".[dev]"` instead.
+It finds or downloads Python 3.13, installs the locked packages into `.venv`, creates `.env` with new random keys and turns on the commit checks. Then:
+
+```bash
+source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
+python -m pa run                        # full pipeline, about 1 minute
+streamlit run app/streamlit_app.py      # dashboard
+pytest                                  # 142 tests, about 2 minutes, no network needed
+```
+
+The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random
+key, so its pseudonyms do not match those of other runs.
 
 | Command | What it does |
 |---|---|
@@ -95,6 +98,8 @@ On Python 3.11, install with `pip install -e ".[dev]"` instead.
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
 | `python -m pa marin` | Marin County attrition (about 6 MB) |
 | `uvicorn pa.api:app` | Team-level API |
+| `python scripts/check.py` | Every check CI runs: lint, types, secrets, dependencies, code, tests |
+| `python scripts/check_image.py` | Builds the API image and tests every endpoint (needs Docker) |
 
 The report pack opens from `data/outputs/reports/index.html`.
 
@@ -109,7 +114,7 @@ The report pack opens from `data/outputs/reports/index.html`.
 
 ## Status
 
-The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. The API's Docker image builds and runs locally.
+The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. CI builds and tests the API's Docker image.
 An audit in December 2026 found four critical gaps, fixed in sprint 14; the other findings are in the [risk register](docs/risk-register.md). Still open: the
 Power BI report file, the first monthly run on GitHub, deployment, and a real-data track on Fulton County, Georgia. See [docs/project-plan.md](docs/project-plan.md).
 

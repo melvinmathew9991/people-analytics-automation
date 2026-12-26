@@ -38,18 +38,20 @@ Melvin Mathew owns and maintains this project. These standards apply to every ch
 
 ## Code checks
 
-CI runs these on every pull request, except the slow test, which is run by hand before a release:
+`scripts/check.py` holds every check, so the commit hook, CI and local runs cannot differ. CI runs them on every pull request, and the scans every Monday.
 
 ```bash
-ruff check src tests app
-ruff format --check src tests app
-mypy
-pytest --cov=pa          # fails under 90% coverage
-pytest -m slow           # full-scale recovery test, about 3 minutes
+python scripts/check.py lint types secrets   # the commit hook runs these three, about 15 seconds
+python scripts/check.py                      # everything; tests fail under 90% coverage
+python scripts/check_image.py                # build the API image and test every endpoint
+pytest -m slow                               # full-scale recovery test, about 1 minute, by hand before a release
 ```
 
-Dependencies are pinned with hashes. To change one, edit `requirements.txt` or `requirements-dev.txt`, then rebuild both
-lock files with the command at the top of each. Add a tool only when a requirement needs it.
+- A code-scan warning is fixed, or marked `# nosec <rule> # <reason>` on its line. A false alarm from the secret scan is marked `pragma: allowlist secret`.
+- An advisory without a fix is assessed in `docs/security.md` and listed in `scripts/check.py`. Remove it from both when a fix is released.
+- Dependencies are pinned with hashes. To change one, edit `requirements.txt`, `requirements-dev.txt` or `requirements-api.txt`, then rebuild all three lock
+  files with the command at the top of each. A test checks that they agree.
+- GitHub Actions are pinned to a commit. Add a tool only when a requirement needs it.
 
 ## Git
 

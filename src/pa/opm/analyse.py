@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from pa.models import forecast
 from pa.opm import source
 from pa.publish import staged
 from pa.suppress import round_base, small_parts
+from pa.warehouse import sql_path
 
 log = logging.getLogger(__name__)
 
@@ -46,10 +48,10 @@ def build(agg_dir: Path, db: Path, start: str, end: str) -> dict[str, int]:
     con = duckdb.connect(str(tmp))
     try:
         for path in sorted(OPM_SQL.glob("*.sql")):
-            sql = path.read_text().replace("{agg}", agg_dir.as_posix()).replace("{start}", start).replace("{end}", end)
+            sql = path.read_text().replace("{agg}", sql_path(agg_dir)).replace("{start}", start).replace("{end}", end)
             con.execute(sql)
         tables = [r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()]
-        counts = {t: int(con.execute(f'SELECT count(*) FROM "{t}"').fetchone()[0]) for t in tables}  # type: ignore[index]
+        counts = {t: int(con.execute(f'SELECT count(*) FROM "{t}"').fetchone()[0]) for t in tables}  # type: ignore[index]  # nosec B608 # table names from the database itself
     finally:
         con.close()
     tmp.replace(db)
@@ -77,7 +79,7 @@ def quality(db: Path, agg_dir: Path, start: str, end: str) -> dict[str, Any]:
                                         / sum(headcount) FROM stg_opm_stock""").fetchone()[0]  # type: ignore[index]
         imputed, still_unknown, sep_total = con.execute(f"""
             SELECT sum(n) FILTER (WHERE occ_imputed), sum(n) FILTER (WHERE occupational_category IN {NOT_A_SEGMENT}), sum(n)
-            FROM stg_opm_flows WHERE flow = 'separation'""").fetchone()  # type: ignore[misc]
+            FROM stg_opm_flows WHERE flow = 'separation'""").fetchone()  # type: ignore[misc]  # nosec B608 # a constant list
         impure = con.execute("SELECT count(*) FROM ref_opm_series_category WHERE purity < 0.95").fetchone()[0]  # type: ignore[index]
     finally:
         con.close()
@@ -230,7 +232,7 @@ def forecast_test(db: Path) -> tuple[dict[str, Any], pd.DataFrame]:
             SELECT month, department AS business_unit, headcount FROM mart_opm_dept_month WHERE department IN (SELECT department FROM big)
             UNION ALL
             SELECT month, 'All', sum(headcount) FROM mart_opm_dept_month GROUP BY 1
-            ORDER BY 2, 1""").df()
+            ORDER BY 2, 1""").df()  # nosec B608 # a constant number
     finally:
         con.close()
     n_months = df["month"].nunique()
@@ -267,6 +269,9 @@ def run(
     db: Path = OPM_DB,
     out: Path = OPM_OUT,
 ) -> dict[str, Any]:
+    for month in (start, end):  # these go into SQL, so nothing but a month may pass
+        if month is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+            raise source.SourceError(f"month must be YYYY-MM, not {month!r}")
     if download:
         source.fetch(start, end, base, keep_raw)
     agg = base / "agg"

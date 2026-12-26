@@ -55,7 +55,7 @@ offer counts only once the person has joined. With `--skip-models`, results are 
 
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
 - Monthly workflow: not yet run on GitHub.
-- Docker image: builds and runs locally; not yet built in CI. Dashboard and API: not yet deployed.
+- Dashboard and API: not yet deployed.
 - With real data the repository must be private, because alerts become GitHub issues that name teams.
 - No saved model versions, drift monitoring, forecast intervals, time-to-promotion analysis or time-to-hire alert.
 

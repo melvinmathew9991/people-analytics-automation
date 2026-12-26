@@ -90,12 +90,14 @@ Branch `sprint-14-critical-fixes`. **Goal:** Results are safe to publish.
 
 ### Sprint 15: Foundations
 
+**Status:** in review. See the [review note](reviews/sprint-15.md).
+
 Branch `sprint-15-foundations`. **Goal:** Anyone can install it, and every change is checked.
 
 - **User stories:** As a new engineer, I am running tests after one command. As the owner, I am told about a risky package or a leaked key before merging.
 - **Tasks:**
-  - Setup script for Windows and Linux on Python 3.13
-  - Pre-commit: lint, format, types, secret scan
+  - One setup script for Windows and Linux on Python 3.13
+  - Commit hook: lint, format, types, secret scan
   - CI: dependency, secret and code scans; Actions pinned to commits
   - Smaller API image, built and tested in CI
   - Fix or justify each code-scan warning

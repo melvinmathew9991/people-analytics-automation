@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs before every commit; scripts/setup.py turns it on. Skip once, for a real emergency, with: git commit --no-verify
+for python in .venv/Scripts/python.exe .venv/bin/python; do
+  [ -x "$python" ] && exec "$python" scripts/check.py lint types secrets
+done
+echo "No .venv found: run python scripts/setup.py first" >&2
+exit 1
