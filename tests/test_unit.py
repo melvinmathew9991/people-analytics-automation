@@ -63,10 +63,16 @@ def test_suppression_blanks_small_groups() -> None:
 def test_a_single_hidden_count_cannot_be_worked_out_from_the_total() -> None:
     df = pd.DataFrame({"bu": list("aaabbbcc"), "n": [4, 12, 30, 3, 5, 40, 0, 25]})
     out = suppress_counts(df, ["n"], ["bu"])["n"]
-    assert out.isna().tolist() == [True, True, False, True, True, False, False, False]
+    assert out.isna().tolist() == [True, True, False, True, True, True, False, False]  # 3 + 5 is still 8, so the 40 goes too
     tied = pd.DataFrame({"bu": "a", "n": [4, 12, 12, 30]})
     assert suppress_counts(tied, ["n"], ["bu"])["n"].isna().tolist() == [True, True, True, False]  # whatever the row order
-    assert out[6] == 0  # zero is shown, so a blank always means a hidden count
+    assert out[6] == 0  # zero is shown
+    zeros = pd.DataFrame({"bu": "a", "n": [3, 0, 0, 12, 40]})
+    assert suppress_counts(zeros, ["n"], ["bu"])["n"].isna().tolist() == [True, False, False, True, False]  # 3 + 0 + 0 is still 3
+    several = pd.DataFrame({"bu": "a", "n": [3, 4, 15, 40]})
+    assert suppress_counts(several, ["n"], ["bu"])["n"].isna().tolist() == [True, True, True, False]  # 3 + 4 is still 7
+    alone = pd.DataFrame({"bu": "a", "n": [3, 0, 0]})
+    assert suppress_counts(alone, ["n"], ["bu"])["n"].isna().all()  # nothing else to hide: at least not whose count it is
 
 
 def test_team_validation_recovers_known_risk() -> None:

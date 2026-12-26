@@ -15,7 +15,7 @@ from pa import mcg
 from pa.config import MIN_CELL, ROOT
 from pa.models.attrition import _calibration, _metrics
 from pa.models.fairness import group_table, published_gap
-from pa.suppress import blank_small, is_small, round_base, small_parts, small_rates
+from pa.suppress import blank_small, is_small, round_base, small_parts, small_rates, suppress_counts
 
 # whole numbers that do not count people
 NOT_PEOPLE = {
@@ -116,6 +116,40 @@ def test_rate_reveals_count() -> None:
     assert small_rates(rate, base).tolist() == [True, False, True, False, False]
     both = small_rates(rate, base, [pd.Series([0, 0, 1, 1, 1])])
     assert both.tolist() == [True, True, True, True, False]  # one hidden rate alone would follow from the total
+
+
+def test_hidden_groups_never_add_up_to_a_small_count() -> None:
+    rng = np.random.default_rng(11)
+    for _ in range(300):
+        k = int(rng.integers(2, 9))
+        n = pd.Series(rng.choice([0, 0, 2, 5, 8, 12, 30, 80], k))
+        base = n + pd.Series(rng.choice([0, 3, 12, 60], k)) + 1
+        hidden = suppress_counts(pd.DataFrame({"g": 0, "n": n}), ["n"], ["g"])["n"].isna()
+        rate_hidden = small_rates(n / base, base, [pd.Series(0, index=n.index)])
+        for side, h in ((n, hidden), (n, rate_hidden), (base - n, rate_hidden)):
+            if h.any() and (side[~h] > 0).any():  # something was left that could have been hidden
+                assert side[h].sum() >= MIN_CELL and h.sum() > 1, (side.tolist(), h.tolist())
+
+
+def test_hidden_team_counts_add_up_to_enough_people(pipeline) -> None:
+    import duckdb
+
+    from pa.powerbi import UNIT_YEAR
+
+    paths, _ = pipeline
+    con = duckdb.connect(str(paths.warehouse), read_only=True)
+    try:
+        true = con.execute(UNIT_YEAR).df()
+    finally:
+        con.close()
+    shown = pd.read_csv(paths.powerbi / "fct_unit_year.csv", parse_dates=["month"])
+    both = true.assign(month=pd.to_datetime(true["month"])).merge(shown, on=["month", "org_unit"], suffixes=("", "_shown"))
+    assert len(both) == len(true)
+    for col in ("hires", "voluntary_exits", "regretted_exits"):
+        blank = both[f"{col}_shown"].isna()
+        left = both[~blank & (both[col] > 0)].groupby(["month", "business_unit"]).size()
+        total = both[blank].groupby(["month", "business_unit"])[col].sum()
+        assert (total[total.index.isin(left.index)].replace(0, MIN_CELL) >= MIN_CELL).all()
 
 
 def test_parts_of_a_total() -> None:

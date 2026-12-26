@@ -32,6 +32,7 @@ from pa.mcg import MCGError, _get
 from pa.models import forecast
 from pa.models.common import cluster_bootstrap
 from pa.publish import staged
+from pa.suppress import suppress_counts
 
 log = logging.getLogger(__name__)
 
@@ -394,19 +395,6 @@ def headcount_forecast(counts: pd.DataFrame, end: pd.Timestamp) -> dict[str, Any
 
 
 # -------------------------------------------------------------------- tables
-def hide_small(counts: pd.Series) -> pd.Series:
-    """Blank counts of 1 to 9 people, then the smallest others until the blanks add up to at least ten.
-
-    The total is public, so the blanks' sum can always be worked out. Zeros stay: hiding one would add nothing to the sum.
-    """
-    small = counts.between(1, MIN_CELL - 1)
-    hidden = small.copy()
-    while hidden.any() and counts[hidden].sum() < MIN_CELL and (counts[~hidden] > 0).any():
-        shown = counts[~hidden & (counts > 0)]
-        hidden[shown.index[shown == shown.min()]] = True
-    return counts.astype("float64").mask(hidden)
-
-
 def reasons_by_year(ex: pd.DataFrame, counts: pd.DataFrame, end: pd.Timestamp) -> pd.DataFrame:
     """Exits per reason and calendar year. The last year holds only the months that are over."""
     e = ex[(ex["month"] < end) & (ex["month"] >= "2022-01-01")]
@@ -421,7 +409,7 @@ def reasons_by_year(ex: pd.DataFrame, counts: pd.DataFrame, end: pd.Timestamp) -
     size = base.groupby(base.index.year).mean()
     months = e.groupby(e["month"].dt.year)["month"].nunique()
     long["months"] = long["year"].map(months)
-    long["exits"] = long.groupby("year")["exits"].transform(hide_small)
+    long["exits"] = suppress_counts(long, ["exits"], ["year"])["exits"]
     long["annual_rate"] = long["exits"] / long["year"].map(size) * 12 / long["months"]
     return long
 
@@ -436,7 +424,7 @@ def departments(
     year = ex[(ex["month"] >= end - 12 * MONTH) & (ex["month"] < end)]
     now = counts[counts["month"] == counts["month"].max()].set_index("dept")[["filled", "vacant"]].astype("float64")
     d = now.assign(exits_12m=year.groupby("dept").size()).fillna({"exits_12m": 0.0})
-    d["exits_12m"] = hide_small(d["exits_12m"])
+    d["exits_12m"] = suppress_counts(d.assign(all=0), ["exits_12m"], ["all"])["exits_12m"]
     size = counts[(counts["month"] >= end - 12 * MONTH) & (counts["month"] < end)].groupby("dept")["filled"].mean()
     d["turnover_12m"] = d["exits_12m"] / size
     d["vacancy_rate"] = d["vacant"] / (d["filled"] + d["vacant"])
