@@ -49,7 +49,7 @@ def snapshot_frame(db: Path = WAREHOUSE, horizon_months: int = 6) -> pd.DataFram
             CROSS JOIN last
             WHERE f.active_end
             ORDER BY f.pid, f.month  -- fixed order: sampling and model fits must be reproducible
-        """).df()
+        """).df()  # nosec B608 # a whole number from the code
     finally:
         con.close()
     df["label"] = df["label"].fillna(0).astype(int)

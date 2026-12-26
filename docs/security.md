@@ -62,8 +62,8 @@ The OWASP Top 10 for LLM applications does not apply: the project uses no langua
 | Scan | Result |
 |---|---|
 | Dependencies (`pip-audit`, both locks, repeated in sprint 14) | `pillow` 13.0.0 and `lightgbm` 4.7.0: 1 advisory each, neither with a fix. Assessed below |
-| Code (`bandit`) | 0 high, 14 medium, 7 low. The medium ones are SQL text built in code and URL opening. Each to be fixed or justified in sprint 15 |
-| Secrets (pattern search of files and history) | None found. A dedicated scanner is added in sprint 15 |
+| Code (`bandit`, repeated in sprint 15) | 14 medium warnings reviewed. Fixed: paths are escaped, months are checked before they reach SQL, and downloads must use HTTPS. The rest are safe and carry a reason on the line. 7 low warnings about running fixed commands are switched off in `pyproject.toml` |
+| Secrets (`detect-secrets`, sprint 15) | None found. Runs on every commit and pull request; GitHub also blocks pushes that hold a known key type |
 
 **Advisories without a fix**
 

@@ -70,7 +70,7 @@ def run(db: Path = WAREHOUSE, clean: Path = CLEAN, out: Path = OUTPUTS) -> dict[
     results = []
     try:
         for name, (desc, sql) in CHECKS.items():
-            rows = con.execute(f"SELECT count(*) FROM ({sql})").fetchone()[0]  # type: ignore[index]
+            rows = con.execute(f"SELECT count(*) FROM ({sql})").fetchone()[0]  # type: ignore[index]  # nosec B608 # queries from CHECKS above
             results.append({"check": name, "description": desc, "failing_rows": int(rows), "passed": rows == 0})
     finally:
         con.close()

@@ -74,7 +74,7 @@ All code is in `src/pa/`.
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| CI (`ci.yml`) | Pull request, push to `main` | Hash-checked install → ruff lint and format → mypy strict → fast tests, failing under 90% coverage |
+| CI (`ci.yml`) | Pull request, push to `main`; scans also every Monday | Four jobs: lint, strict types and tests (failing under 90% coverage) · secret, dependency and code scans · setup from a fresh checkout on Windows and Linux · API image built and every endpoint tested |
 | Monthly pack (`monthly.yml`) | 2nd of each month, or by hand | Full pipeline in a fresh folder → alerts as issues → HRBP pack and extracts uploaded; on failure only the data-quality report |
 
 ## 4. Tools and why
@@ -95,7 +95,7 @@ All code is in `src/pa/`.
 ## 5. Deployment
 
 Nothing is deployed yet. The API has a Dockerfile, and the dashboard needs only `data/outputs/`, so it can run
-on Streamlit Community Cloud. The image was built and run locally on 26 December 2026 (1.39 GB, non-root). Neither has been tested in its host. The CI workflow passes on GitHub;
+on Streamlit Community Cloud. The image (562 MB, non-root, no modelling libraries) is built and tested in CI. Neither has been tested in its host. The CI workflow passes on GitHub;
 the monthly workflow has not run there yet.
 
 ## 6. Tools considered and left out

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 import yaml
 
@@ -70,6 +69,8 @@ def catalogue(path: Path = CATALOGUE) -> dict[str, dict[str, str]]:
 
 def compute(db: Path = WAREHOUSE, path: Path = CATALOGUE) -> pd.DataFrame:
     """Long table: kpi, month, business_unit, value, base (to the nearest 10), suppressed."""
+    import duckdb  # here, so the API image, which only reads finished results, does not need it
+
     cat = catalogue(path)
     con = duckdb.connect(str(db), read_only=True)
     frames = []

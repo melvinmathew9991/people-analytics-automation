@@ -1,0 +1,7 @@
+# What the API image needs, at the versions in requirements.txt. After a change, rebuild requirements-api.lock with
+# the command at its top.
+fastapi==0.143.0
+pandas==2.3.3
+pyarrow==25.0.1
+PyYAML==6.0.3
+uvicorn==0.54.0

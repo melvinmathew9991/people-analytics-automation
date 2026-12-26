@@ -19,13 +19,19 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - Tests that recalculate every KPI from the raw exports, plant an error for every data-quality check, check that driver explanations add up, and open
   every business unit on the dashboard.
 
+- `python scripts/setup.py`: one command from a fresh checkout to passing tests, on Windows and Linux.
+- `python scripts/check.py`: every check in one place, used by a new commit hook and by CI. CI also scans for secrets, risky packages and unsafe code.
+- `python scripts/check_image.py`: builds the API image and tests every endpoint, in CI too.
+
 ### Fixed
+- A folder name with an apostrophe no longer breaks the pipeline. `pa opm` accepts only a real month for `--start` and `--end`.
 - A run publishes all of its results or none. Before, a failure after the quality checks left new KPIs beside old model results.
 - Counts of 1 to 9 people, and rates that reveal them, are hidden in the federal, county, hiring, promotion, retention and fairness outputs.
 - A failed run writes its quality report to `data/failed_run/`, and the dashboard and API keep serving the previous results.
 - Power BI tables are written in a fixed order, and team periods no longer shift when a month is added.
 
 ### Security
+- The API image holds only what the API needs: 562 MB, down from 1.39 GB. Downloads must use HTTPS. GitHub Actions are pinned to commits.
 - `pillow` 13.0.0 and `streamlit` 1.69.0. Two advisories without a fix are assessed in `docs/security.md`.
 
 ### Removed

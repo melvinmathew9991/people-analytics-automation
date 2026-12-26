@@ -19,6 +19,7 @@ from typing import Any
 import duckdb
 
 from pa.config import RAW
+from pa.warehouse import sql_path
 
 log = logging.getLogger(__name__)
 
@@ -110,10 +111,12 @@ class FileRef:
 
 
 def _get(url: str, dest: Path | None = None, tries: int = 5, timeout: int = 300) -> bytes | None:
+    if not url.startswith("https://"):
+        raise SourceError(f"only https downloads are allowed: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(1, tries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310 # https only, checked above
                 if dest is None:
                     return bytes(resp.read())
                 tmp = dest.with_suffix(dest.suffix + ".part")
@@ -154,18 +157,18 @@ def aggregate(raw_file: Path, ref: FileRef, agg_dir: Path) -> dict[str, Any]:
     con = duckdb.connect()
     try:
         con.execute("SET memory_limit = '1GB'")
-        src = f"read_parquet('{raw_file.as_posix()}')"
-        cols = set(con.execute(f"DESCRIBE SELECT * FROM {src}").df()["column_name"])
+        src = f"read_parquet('{sql_path(raw_file)}')"
+        cols = set(con.execute(f"DESCRIBE SELECT * FROM {src}").df()["column_name"])  # nosec B608 # escaped path
         missing = REQUIRED[ref.dataset] - cols
         if missing:
             raise SourceError(f"{ref.stem}: missing required columns {sorted(missing)}")
         rows, bad_count = con.execute(
-            f"SELECT count(*), count(*) FILTER (WHERE try_cast(count AS BIGINT) IS NULL) FROM {src}"
+            f"SELECT count(*), count(*) FILTER (WHERE try_cast(count AS BIGINT) IS NULL) FROM {src}"  # nosec B608 # escaped path
         ).fetchone()  # type: ignore[misc]
         month = f"DATE '{ref.year}-{ref.month:02d}-01'"
         n = "sum(try_cast(count AS BIGINT))"
         if ref.dataset == "employment":
-            sql = f"SELECT {month} AS month, {DIMS}, {n} AS headcount FROM {src} GROUP BY ALL"
+            sql = f"SELECT {month} AS month, {DIMS}, {n} AS headcount FROM {src} GROUP BY ALL"  # nosec B608 # constants and escaped path
         else:
             kind = "accession" if ref.dataset == "accessions" else "separation"
             ftype = ACCESSION_TYPE if ref.dataset == "accessions" else SEPARATION_TYPE
@@ -173,12 +176,12 @@ def aggregate(raw_file: Path, ref: FileRef, agg_dir: Path) -> dict[str, Any]:
             series = "occupational_series_code" if "occupational_series_code" in cols else "NULL"
             sql = f"""SELECT {month} AS month, '{kind}' AS flow, {ftype} AS flow_type, {drp} AS drp, {DIMS},
                              CASE WHEN {NO_CATEGORY} THEN {series} END AS occ_series, {n} AS n
-                      FROM {src} GROUP BY ALL"""
+                      FROM {src} GROUP BY ALL"""  # nosec B608 # constants and escaped path
         out = agg_dir / f"{'stock' if ref.dataset == 'employment' else 'flows'}_{ref.stem}.parquet"
         tmp = out.with_suffix(".part")
-        con.execute(f"COPY ({sql}) TO '{tmp.as_posix()}' (FORMAT parquet)")
+        con.execute(f"COPY ({sql}) TO '{sql_path(tmp)}' (FORMAT parquet)")
         tmp.replace(out)
-        total = con.execute(f"SELECT {n} FROM {src}").fetchone()[0]  # type: ignore[index]
+        total = con.execute(f"SELECT {n} FROM {src}").fetchone()[0]  # type: ignore[index]  # nosec B608 # built above
         if ref.dataset == "employment" and "occupational_series_code" in cols:
             write_series_map(con, src, agg_dir / f"seriesmap_{ref.stem}.parquet")
     except duckdb.Error as exc:
@@ -198,7 +201,7 @@ def write_series_map(con: duckdb.DuckDBPyConnection, src: str, dest: Path) -> No
     con.execute(f"""COPY (SELECT occupational_series_code, occupational_category, sum(try_cast(count AS BIGINT)) AS n
                           FROM {src} WHERE occupational_series_code IS NOT NULL AND NOT {NO_CATEGORY}
                             AND occupational_category <> 'INVALID' GROUP BY ALL)
-                    TO '{tmp.as_posix()}' (FORMAT parquet)""")
+                    TO '{sql_path(tmp)}' (FORMAT parquet)""")  # nosec B608 # constants and escaped path
     tmp.replace(dest)
 
 
@@ -207,7 +210,7 @@ def series_map_from(raw_file: Path, agg_dir: Path) -> Path:
     dest = agg_dir / f"seriesmap_{raw_file.stem}.parquet"
     con = duckdb.connect()
     try:
-        write_series_map(con, f"read_parquet('{raw_file.as_posix()}')", dest)
+        write_series_map(con, f"read_parquet('{sql_path(raw_file)}')", dest)
     finally:
         con.close()
     return dest

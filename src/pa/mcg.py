@@ -49,10 +49,12 @@ class MCGError(RuntimeError):
 
 
 def _get(url: str) -> bytes:
+    if not url.startswith("https://"):
+        raise MCGError(f"only https downloads are allowed: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(1, 5):
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=120) as resp:  # nosec B310 # https only, checked above
                 return bytes(resp.read())
         except OSError as exc:
             if attempt == 4:

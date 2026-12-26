@@ -17,15 +17,15 @@ Severity combines likelihood and impact.
 | A8 | No rate limit or audit log on the API | High | Security | Add both | 17 |
 | A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Add retention and deletion | 16 |
 | A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Generate payroll separately, with its own errors | 16 |
-| A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | One-command setup on 3.13 | 15 |
-| A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Separate runtime dependencies | 15 |
+| A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | Closed: `scripts/setup.py` installs 3.13; seed 42 metrics match within 0.00002 | 15 |
+| A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Closed: 562 MB, without modelling libraries; built and tested in CI | 15 |
 
 ## Ongoing risks
 
 | ID | Type | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|---|
 | R1 | Technical | Moving the monthly window breaks the gap between training and test periods | Low | High | Split dates follow the window; the gap is tested for windows of 60 to 99 months |
-| R2 | Technical | A new `pillow` or `lightgbm` advisory, or use of a feature they affect | Medium | Medium | Assessment in [security](security.md); automatic scan from sprint 15 |
+| R2 | Technical | A new `pillow` or `lightgbm` advisory, or use of a feature they affect | Medium | Medium | Assessment in [security](security.md); scan on every pull request and every Monday |
 | R3 | Data | A public source changes layout or terms | Medium | Medium | Column checks stop the run; cached files; terms checked before each new use |
 | R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Real-data tracks; results described as recovery |
 | R5 | Security | A key is exposed | Low | High | Keys only in the environment; secret scan; replacement steps in [security](security.md#5-access-and-secrets) |
