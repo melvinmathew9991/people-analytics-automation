@@ -1,0 +1,226 @@
+{
+  "source": "Contains data from Fulton County Government, Georgia (https://sharefulton.fultoncountyga.gov), licensed under CC BY 4.0; analysed and aggregated by this project.",
+  "first_report": "2021-09-27",
+  "last_report": "2026-12-21",
+  "weekly_reports": 247,
+  "longest_gap_days": 78,
+  "reports_repaired": [
+    "2026-08-10",
+    "2026-08-17",
+    "2026-08-24",
+    "2026-08-31",
+    "2026-09-07",
+    "2026-09-14",
+    "2026-09-21"
+  ],
+  "reconciliation": {
+    "filled_months": 58,
+    "filled_months_exact": 38,
+    "filled_median_gap": 0.0,
+    "filled_largest_gap": 0.0554,
+    "vacant_months": 58,
+    "vacant_months_exact": 48,
+    "vacant_median_gap": 0.0,
+    "vacant_largest_gap": 0.0133,
+    "exits_months": 60,
+    "exits_months_exact": 60,
+    "exits_median_gap": 0.0,
+    "exits_largest_gap": 0.0
+  },
+  "latest": {
+    "filled": 4248,
+    "vacant": 505,
+    "vacancy_rate": 0.1062
+  },
+  "last_12_months": {
+    "to": "2026-11-30",
+    "turnover": 0.1366,
+    "resignation_rate": 0.0914
+  },
+  "refill": {
+    "vacancies": 6093,
+    "refilled": 5048,
+    "median_days": 119,
+    "refilled_30d": [
+      0.104,
+      0.096,
+      0.112
+    ],
+    "refilled_90d": [
+      0.387,
+      0.375,
+      0.4
+    ],
+    "refilled_180d": [
+      0.683,
+      0.671,
+      0.695
+    ],
+    "refilled_365d": [
+      0.893,
+      0.884,
+      0.902
+    ],
+    "abolished_while_vacant": 625
+  },
+  "refill_by_start_year": {
+    "2021": {
+      "vacancies": 433,
+      "refilled": 358,
+      "median_days": 130,
+      "refilled_90d": [
+        0.323,
+        0.28,
+        0.371
+      ],
+      "refilled_180d": [
+        0.653,
+        0.606,
+        0.701
+      ]
+    },
+    "2022": {
+      "vacancies": 1399,
+      "refilled": 1247,
+      "median_days": 122,
+      "refilled_90d": [
+        0.349,
+        0.324,
+        0.375
+      ],
+      "refilled_180d": [
+        0.694,
+        0.669,
+        0.719
+      ]
+    },
+    "2023": {
+      "vacancies": 1306,
+      "refilled": 1149,
+      "median_days": 126,
+      "refilled_90d": [
+        0.354,
+        0.328,
+        0.381
+      ],
+      "refilled_180d": [
+        0.659,
+        0.632,
+        0.686
+      ]
+    },
+    "2024": {
+      "vacancies": 927,
+      "refilled": 768,
+      "median_days": 119,
+      "refilled_90d": [
+        0.409,
+        0.378,
+        0.442
+      ],
+      "refilled_180d": [
+        0.663,
+        0.631,
+        0.695
+      ]
+    },
+    "2025": {
+      "vacancies": 1035,
+      "refilled": 919,
+      "median_days": 112,
+      "refilled_90d": [
+        0.412,
+        0.383,
+        0.443
+      ],
+      "refilled_180d": [
+        0.694,
+        0.665,
+        0.723
+      ]
+    },
+    "2026": {
+      "vacancies": 993,
+      "refilled": 607,
+      "median_days": 94,
+      "refilled_90d": [
+        0.475,
+        0.442,
+        0.509
+      ],
+      "refilled_180d": [
+        0.716,
+        0.681,
+        0.75
+      ]
+    }
+  },
+  "department_risk": {
+    "outcome": "resignations of permanent staff in the next six months, per department",
+    "half_years": [
+      "2022-12-01",
+      "2023-06-01",
+      "2023-12-01",
+      "2024-12-01",
+      "2025-06-01",
+      "2025-12-01",
+      "2026-06-01"
+    ],
+    "department_periods": 334,
+    "mean_poisson_deviance": {
+      "county_rate": 3.017,
+      "own_past_rate": 1.833,
+      "blend": 1.643
+    },
+    "mean_absolute_error": {
+      "county_rate": 2.546,
+      "own_past_rate": 2.093,
+      "blend": 2.076
+    },
+    "rank_correlation": {
+      "own_past_rate": 0.464,
+      "blend": 0.47
+    },
+    "blend_minus_county_deviance": [
+      -1.374,
+      -3.381,
+      -0.211
+    ],
+    "blend_minus_own_past_deviance": [
+      -0.19,
+      -0.284,
+      -0.101
+    ],
+    "best_method": "blend",
+    "expected_total": {
+      "county_rate": 1636,
+      "own_past_rate": 1620,
+      "blend": 1622
+    },
+    "actual_total": 1468
+  },
+  "forecast": {
+    "series": 12,
+    "origins": 23,
+    "horizon_months": 6,
+    "months_filled_in": [
+      "2024-05",
+      "2024-06"
+    ],
+    "mean_mase": {
+      "naive": 1.597,
+      "drift": 1.622,
+      "ets_damped": 1.669,
+      "seasonal_naive": 2.875
+    },
+    "median_mase": {
+      "naive": 1.296,
+      "drift": 1.319,
+      "ets_damped": 1.399,
+      "seasonal_naive": 2.176
+    },
+    "best_model": "naive",
+    "interval_level": 0.8,
+    "interval_coverage": 0.819
+  }
+}

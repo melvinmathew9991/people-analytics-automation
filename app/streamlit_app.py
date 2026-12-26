@@ -310,6 +310,99 @@ def marin_view() -> None:
     st.caption(m["source"])
 
 
+OUTLOOK_METHODS = {
+    "county_rate": "Same rate for every department",
+    "own_past_rate": "The department's own past year",
+    "blend": "A blend of the two",
+}
+
+
+def fulton_view() -> None:
+    s = js("fulton/fulton_summary.json")
+    months, reasons, depts = (pq(f"fulton/fulton_{n}.parquet") for n in ("months", "exits_by_reason", "departments"))
+    if not s or months.empty or reasons.empty or depts.empty:
+        st.info("Not run yet: `python -m pa fulton`.")
+        return
+    now, year, refill = s["latest"], s["last_12_months"], s["refill"]
+    st.caption(
+        f"Fulton County, Georgia: permanent, regular-salary posts from {s['weekly_reports']} weekly reports, "
+        f"{s['first_report']} to {s['last_report']}. Exits cover the 12 months to {year['to']}."
+    )
+    for col, (label, value, note) in zip(
+        st.columns(4),
+        [
+            ("Filled posts", f"{now['filled']:,}", "First weekly report of the latest month."),
+            ("Vacancy rate", f"{now['vacancy_rate']:.1%}", "Vacant posts as a share of filled and vacant posts."),
+            ("Turnover", f"{year['turnover']:.1%}", "Exits for any reason as a share of average filled posts."),
+            ("Half refilled within", f"{refill['median_days']} days", "Counted from the day the post became vacant."),
+        ],
+        strict=True,
+    ):
+        col.metric(label, value, help=note)
+    st.subheader("Vacancy rate")
+    st.altair_chart(
+        alt.Chart(months)
+        .mark_line(color=BLUE, strokeWidth=2, point=alt.OverlayMarkDef(size=60, opacity=0))
+        .encode(
+            x=alt.X("month:T", title=None),
+            y=alt.Y("vacancy_rate:Q", title=None, axis=alt.Axis(format=".0%"), scale=alt.Scale(domainMin=0)),
+            tooltip=[
+                alt.Tooltip("month:T", format="%B %Y"),
+                alt.Tooltip("vacancy_rate:Q", title="vacancy rate", format=".1%"),
+                alt.Tooltip("vacant:Q", title="vacant posts", format=","),
+            ],
+        )
+        .properties(height=260),
+        use_container_width=True,
+    )
+    st.caption("The county published no reports in May and June 2024.")
+    st.subheader("Why people leave")
+    table = reasons.pivot(index="reason", columns="year", values="annual_rate").reindex(reasons["reason"].drop_duplicates())
+    table.columns = [str(c) for c in table.columns]
+    st.dataframe(
+        table.reset_index(),
+        hide_index=True,
+        column_config={"reason": "Reason"} | {c: st.column_config.NumberColumn(format="percent") for c in table.columns},
+    )
+    partial = reasons.loc[reasons["months"] < 12, ["year", "months"]].drop_duplicates()
+    st.caption(
+        "Exits a year as a share of filled posts. A blank rests on under 10 people or would reveal such a count. "
+        + " ".join(f"{r.year} covers {r.months} months, scaled to a year." for r in partial.itertuples())
+    )
+    st.subheader("Departments")
+    st.dataframe(
+        depts,
+        hide_index=True,
+        column_config={
+            "department": "Department",
+            "filled": "Filled posts",
+            "vacant": "Vacant posts",
+            "exits_12m": "Exits, 12 months",
+            "turnover_12m": st.column_config.NumberColumn("Turnover", format="percent"),
+            "vacancy_rate": st.column_config.NumberColumn("Vacancy rate", format="percent"),
+            "median_days_to_refill": "Median days to refill",
+            "resignation_outlook": "Resignations, next 6 months",
+        },
+    )
+    risk = s["department_risk"]
+    st.caption(
+        "Departments with under 10 filled posts are not listed. The outlook compares the expected resignation rate with the county's: "
+        "lower is under 0.8 times, higher is over 1.2 times. It is given only for departments with 50 or more filled posts."
+    )
+    st.subheader("Does a department's past predict its resignations?")
+    st.dataframe(
+        pd.DataFrame(
+            {
+                "Method": list(OUTLOOK_METHODS.values()),
+                "Error score, lower is better": [risk["mean_poisson_deviance"][m] for m in OUTLOOK_METHODS],
+                "Average miss, resignations": [risk["mean_absolute_error"][m] for m in OUTLOOK_METHODS],
+            }
+        ),
+        hide_index=True,
+    )
+    st.caption(f"Tested on {len(risk['half_years'])} separate half-years, each predicted from earlier months only. {s['source']}")
+
+
 kpis = pq("kpi_unit_month.parquet")
 if kpis.empty:
     st.error(f"No pipeline outputs found in {OUT}. Run `python -m pa run` first.")
@@ -558,12 +651,14 @@ with tabs[6]:
 
 with tabs[7]:
     st.info(
-        "Real public records from three US public employers, shown as aggregates. The business-unit filter does not apply here."
+        "Real public records from four US public employers, shown as aggregates. The business-unit filter does not apply here."
     )
-    views = st.tabs(["Federal workforce", "Pay equity: Montgomery County", "Attrition: Marin County"])
+    views = st.tabs(["Federal workforce", "Pay equity: Montgomery County", "Attrition: Marin County", "Vacancies: Fulton County"])
     with views[0]:
         opm_view()
     with views[1]:
         mcg_view()
     with views[2]:
         marin_view()
+    with views[3]:
+        fulton_view()

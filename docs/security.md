@@ -75,5 +75,5 @@ The OWASP Top 10 for LLM applications does not apply: the project uses no langua
 ## 7. Input validation
 
 - Ingestion checks types, ranges, allowed values, keys and dates, and reports every bad row with file and line.
-- Downloads are checked for required columns; Marin County row counts are compared with the portal's own count.
+- Downloads are checked for required columns; Marin and Fulton County row counts are compared with the portal's own count.
 - The API accepts one path parameter, matched against known values.

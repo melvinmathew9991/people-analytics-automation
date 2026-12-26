@@ -6,7 +6,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
 ## 1. System context and data flow
 
 ```
- HRIS · ATS · LMS · performance · survey · payroll          OPM · Montgomery County · Marin County
+ HRIS · ATS · LMS · performance · survey · payroll          OPM · Montgomery, Marin and Fulton County
         (simulated exports today)                                    (public data portals)
                      │                                                         │
                      ▼                                                         ▼
@@ -41,6 +41,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
    pa opm    OPM federal workforce files → counts by segment → own DuckDB warehouse → rates, forecast test
    pa mcg    Montgomery County salaries  → pay-equity method
    pa marin  Marin County employee rows  → attrition model, fairness check
+   pa fulton Fulton County weekly posts  → vacancies, time to refill, exits, department outlook
 ```
 
 ## 2. Components
@@ -68,8 +69,8 @@ All code is in `src/pa/`.
 | `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |
 | `targets.py` | Success targets against ten seeds that were never used in development |
 | `stability.py` | Re-runs the pipeline on several seeds and compares the findings |
-| `opm/`, `mcg.py`, `marin.py` | Real-data tracks |
-| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `stability` |
+| `opm/`, `mcg.py`, `marin.py`, `fulton.py` | Real-data tracks |
+| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `fulton`, `stability` |
 | `app/streamlit_app.py` | Dashboard; reads `data/outputs/` only |
 
 ## 3. Workflows

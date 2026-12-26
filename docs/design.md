@@ -78,7 +78,7 @@ Requests, responses and status codes are in the [low-level design](low-level-des
 - Not built from the design above: a Mobility & learning page (internal fill rate is on Overview and the promotion gap on
   Model evidence); filters other than business unit; the pack's written headline and PDF file.
 - Streamlit has eight tabs: Overview, Attrition risk, Hiring, Pay equity, Workforce plan, Model
-  evidence, Data quality, Real data (OPM, Montgomery County and Marin County aggregates; the
+  evidence, Data quality, Real data (OPM, Montgomery, Marin and Fulton County aggregates; the
   business-unit filter does not apply there). Business-unit filter only; no person-level filter exists. Suppression is
   applied before outputs are written (`src/pa/suppress.py`), so the app
   shows only what those files hold (rule: [data governance](data-governance.md#5-suppression-rule)).

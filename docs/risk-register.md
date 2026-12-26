@@ -19,6 +19,7 @@ Severity combines likelihood and impact.
 | A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Closed: payroll has its own calendar and errors; the check allows 0.5% or 3 people | 16 |
 | A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | Closed: `scripts/setup.py` installs 3.13; seed 42 metrics match within 0.00002 | 15 |
 | A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Closed: 562 MB, without modelling libraries; built and tested in CI | 15 |
+| A13 | When a second small count is hidden, it can be a zero, so the hidden cells of a group can still add up to under 10 people. Three cases in a full-size simulated run (KPI and Power BI tables); none in the real-data tables. Found in sprint 11 | Medium | Data protection officer | Hide counts until the hidden ones add up to at least 10, as the Fulton County tables do. Changes published seed 42 files | Owner to decide |
 
 ## Ongoing risks
 

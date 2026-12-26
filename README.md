@@ -33,6 +33,7 @@ real company. Three separate tracks run the same methods on real public records 
 | US federal workforce, about 2 million people | Quit rate falls from 18.8% in the first year of service to 1.0% after 20 years. On average, no model forecast headcount better than assuming no change |
 | Montgomery County, MD, about 10,000 people a year | Women are paid 1.70% less in the same grade and department (2025, CI 0.89 to 2.51), but the gap disappears when division is used instead of department |
 | Marin County, CA, 2017–2019 | The attrition model has twice the base rate's PR-AUC (0.092 against 0.046), but no clear gain over tenure alone |
+| Fulton County, GA, about 4,200 filled posts | Half of vacated posts are refilled within 119 days. A department's past resignations help predict its next six months; no forecast beat assuming no change |
 
 Full tables, intervals and checks are in [docs/results.md](docs/results.md).
 
@@ -41,7 +42,7 @@ Full tables, intervals and checks are in [docs/results.md](docs/results.md).
 - Attrition predictions are modest. Even among the 10% of people rated most at risk, most do not leave.
 - A "high" team band is a reason to look closer. On average the model overstates the risk of those teams by about 15%.
 - Younger staff are flagged far more often than older staff, which is one reason no individual score is stored or shown.
-- The three real datasets used here have no engagement scores or hiring funnel, so those parts are tested on simulated data only.
+- The four real datasets used here have no engagement scores or hiring funnel, so those parts are tested on simulated data only.
 
 ## How it works
 
@@ -99,6 +100,7 @@ key, so its pseudonyms do not match those of other runs.
 | `python -m pa opm` | US federal workforce (about 3 GB and 1 hour the first time) |
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
 | `python -m pa marin` | Marin County attrition (about 6 MB) |
+| `python -m pa fulton` | Fulton County vacancies and separations (about 60 MB download, 3 MB kept, 1 minute) |
 | `uvicorn pa.api:app` | Team-level API |
 | `python scripts/check.py` | Every check CI runs: lint, types, secrets, dependencies, code, tests |
 | `python scripts/check_image.py` | Builds the API image and tests every endpoint (needs Docker) |
@@ -118,7 +120,7 @@ The report pack opens from `data/outputs/reports/index.html`.
 
 The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. CI builds and tests the API's Docker image.
 An audit in December 2026 found four critical gaps, fixed in sprint 14; the other findings are in the [risk register](docs/risk-register.md). Still open: the
-Power BI report file, the first monthly run on GitHub, deployment, and a real-data track on Fulton County, Georgia. See [docs/project-plan.md](docs/project-plan.md).
+Power BI report file, the first monthly run on GitHub, and deployment. See [docs/project-plan.md](docs/project-plan.md).
 
 ## Report a problem
 
@@ -138,6 +140,6 @@ requests. Report security or privacy problems privately, as described in the [se
 | [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
 | [Handover guide](docs/handover.md) | Monthly operation, checks, troubleshooting |
 | [Model card](docs/model-card.md) · [DPIA](docs/dpia.md) | Attrition model use and limits; data protection assessment |
-| Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md) | Sources, licences, definitions, known problems |
+| Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md), [Fulton](docs/data-card-fulton.md) | Sources, licences, definitions, known problems |
 | [Power BI guide](powerbi/README.md) · [Measures](powerbi/measures.md) | Building the Power BI report |
 | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) | Engineering standards; release history |

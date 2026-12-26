@@ -65,7 +65,7 @@ Federal track, separate file `opm.duckdb`: `stg_opm_stock`, `stg_opm_flows`, `re
 **Publication** (`publish.py`). After the quality step, everything is written to `data/.outputs.staging` and `data/.powerbi.staging`. When all steps have
 succeeded, the live folders are renamed to `.previous` and the staging folders take their place. Any failure puts the previous folders back. A marker file
 lets the next run repair a swap cut off by a crash. For a fraction of a second during the swap a reader may find no file, and the API answers 503. Files
-from other commands (`opm/`, `mcg/`, `marin/`, `stability.json`) and `.pbix`, `.pbit` and `.md` files are carried over; anything else placed by hand in
+from other commands (`opm/`, `mcg/`, `marin/`, `fulton/`, `stability.json`) and `.pbix`, `.pbit` and `.md` files are carried over; anything else placed by hand in
 `data/outputs` or `data/powerbi` is removed. The real-data commands publish the same way into their own folders. GitHub issues are opened only after the swap.
 
 | File in `data/outputs/` | One row per |
