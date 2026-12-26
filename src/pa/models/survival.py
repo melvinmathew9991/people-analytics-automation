@@ -26,6 +26,7 @@ import statsmodels.api as sm
 from lifelines import CoxTimeVaryingFitter, KaplanMeierFitter
 
 from pa.config import OUTPUTS, WAREHOUSE, Planted
+from pa.suppress import small_rates, suppress
 
 TERMS = {
     "low_pay_per_tenth": "low_pay_per_tenth",
@@ -143,7 +144,11 @@ def km_by_source(db: Path = WAREHOUSE) -> pd.DataFrame:
         rows.append(
             {"hire_source": src, "hires": len(g), **{f"retained_{t}m": round(float(km.predict(t)), 3) for t in (6, 12, 24)}}
         )
-    return pd.DataFrame(rows).sort_values("retained_12m", ascending=False)
+    out = pd.DataFrame(rows).sort_values("retained_12m", ascending=False)
+    curves = [c for c in out.columns if c.startswith("retained_")]
+    for c in curves:
+        out[c] = out[c].mask(small_rates(out[c], out["hires"]))
+    return suppress(out, "hires", ["hires", *curves]).drop(columns="suppressed")
 
 
 def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
@@ -158,7 +163,7 @@ def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
         "voluntary_events": int(df["event"].sum()),
         "recovery": rec.to_dict("records"),
         "cox": cx.to_dict("records"),
-        "km_by_source": km.to_dict("records"),
+        "km_by_source": km.astype(object).where(km.notna(), None).to_dict("records"),
     }
     (out / "survival_metrics.json").write_text(json.dumps(summary, indent=2))
     return summary

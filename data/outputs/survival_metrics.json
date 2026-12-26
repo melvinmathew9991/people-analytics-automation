@@ -144,42 +144,42 @@
   "km_by_source": [
     {
       "hire_source": "Referral",
-      "hires": 1177,
+      "hires": 1177.0,
       "retained_6m": 0.908,
       "retained_12m": 0.81,
       "retained_24m": 0.7
     },
     {
       "hire_source": "LinkedIn",
-      "hires": 1376,
+      "hires": 1376.0,
       "retained_6m": 0.887,
       "retained_12m": 0.804,
       "retained_24m": 0.699
     },
     {
       "hire_source": "Job board",
-      "hires": 1484,
+      "hires": 1484.0,
       "retained_6m": 0.876,
       "retained_12m": 0.799,
       "retained_24m": 0.693
     },
     {
       "hire_source": "Careers site",
-      "hires": 1130,
+      "hires": 1130.0,
       "retained_6m": 0.885,
       "retained_12m": 0.792,
       "retained_24m": 0.687
     },
     {
       "hire_source": "Campus",
-      "hires": 483,
+      "hires": 483.0,
       "retained_6m": 0.876,
       "retained_12m": 0.76,
       "retained_24m": 0.677
     },
     {
       "hire_source": "Agency",
-      "hires": 931,
+      "hires": 931.0,
       "retained_6m": 0.849,
       "retained_12m": 0.733,
       "retained_24m": 0.637

@@ -15,7 +15,11 @@ The workflow `.github/workflows/monthly.yml` is scheduled for 03:17 UTC on the 2
 hand. It runs the pipeline, opens a GitHub issue for each alert, and uploads the report pack and extracts. On current data,
 expect about 12 issues from the first run.
 
-To run it locally: `python -m pa run`.
+To run it locally: `python -m pa run --through latest`, which covers October 2021 to the latest full month. Without `--through` it reproduces the reference
+results, October 2021 to September 2026.
+
+A run publishes all of its results at the end, or none. Earlier months stay as they were, except hiring figures for the latest three months: an accepted
+offer counts only once the person has joined. With `--skip-models`, results are published without the model tables.
 
 ## What to check
 
@@ -32,8 +36,10 @@ To run it locally: `python -m pa run`.
 
 | Symptom | Cause and action |
 |---|---|
-| Exit code 2 | A quality check failed and new results were not published. Open `dq_report.json`, correct the source file, run again |
-| API returns 503 | The last quality report failed or is missing. Fix the data and re-run |
+| Exit code 2 | A quality check failed. The previous results are still published. Open `data/failed_run/dq_report.json`, correct the source file, run again |
+| Exit code 1 | A step failed; the log names it. The previous results are still published |
+| "close programs that have files in it open" | Windows could not replace a results folder. Close Power BI, Excel or the dashboard, then run again |
+| API returns 503 | No published results were found, or their quality report is missing. Run the pipeline |
 | Dashboard shows a data-quality error | Same cause. Do not use the figures until a run passes |
 | Run stops on a leakage error | One feature predicts exits too well. Check that it holds no information from after the snapshot date |
 | Blank cells | Hidden because fewer than 10 people are involved. Blank does not mean zero |
@@ -50,8 +56,6 @@ To run it locally: `python -m pa run`.
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
 - Monthly workflow: not yet run on GitHub.
 - Docker image: builds and runs locally; not yet built in CI. Dashboard and API: not yet deployed.
-- Each monthly run simulates the same period, October 2021 to September 2026, until sprint 14.
-- If a run stops after the quality checks, do not use the results: old and new files are mixed until the next full run (fixed in sprint 14).
 - With real data the repository must be private, because alerts become GitHub issues that name teams.
 - No saved model versions, drift monitoring, forecast intervals, time-to-promotion analysis or time-to-hire alert.
 

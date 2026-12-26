@@ -73,6 +73,8 @@ planned here, moved to sprints 18 and 19.
 
 ### Sprint 14: Critical fixes
 
+**Status:** in review. See the [review note](reviews/sprint-14.md).
+
 Branch `sprint-14-critical-fixes`. **Goal:** Results are safe to publish.
 
 - **User stories:** As an HR leader, I never see new and old results mixed. As a data protection officer, I know no small count can be read or worked out. As a data owner, I get a new month each month.

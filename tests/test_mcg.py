@@ -56,7 +56,8 @@ def test_planted_gap_is_flagged_and_recovered(mcg_run) -> None:
 def test_quality_counts_and_trend(mcg_run) -> None:
     _, summary = mcg_run
     q = summary["data_quality"][2025]
-    assert q["salary_missing_or_not_positive"] == 1 and q["no_grade"] == 1 and q["analysed"] == q["rows"] - 2
+    assert q["salary_missing_or_not_positive"] is None and q["no_grade"] is None and q["rows"] is None  # 1, 1 and 2 rows
+    assert q["gender_not_f_or_m"] == 0 and q["analysed"] > 0
     trend = summary["pooled_by_year"]
     assert sorted(trend) == [2024, 2025]
     assert trend[2025]["adjusted_gap_pct"] > trend[2024]["adjusted_gap_pct"] > 0

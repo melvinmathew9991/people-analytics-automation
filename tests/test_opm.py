@@ -77,10 +77,13 @@ def test_kpis_match_hand_computation(opm_run) -> None:
     k = pd.read_parquet(out / "opm_kpis.parquet")
     last = k[(k["month"] == k["month"].max()) & (k["unit"] == "DEPT A")].set_index("kpi")["value"]
     avg_hc = np.mean([200 + i for i in range(31, 43)])
-    assert last["headcount"] == 242
+    # the federal total is 247 and DEPT B has 5 people: showing DEPT A's 242 would give that away
+    federal = k[(k["month"] == k["month"].max()) & (k["unit"] == "All")].set_index("kpi")["value"]
+    assert federal["headcount"] == 247 and federal["net_change_12m"] == 12
+    assert np.isnan(last["headcount"]) and np.isnan(last["net_change_12m"])
     assert last["quit_rate_12m"] == pytest.approx(12 / avg_hc)
     assert last["separation_rate_12m"] == pytest.approx(24 / avg_hc)  # quits + retirements, transfer excluded
-    assert last["new_hires_12m"] == 48 and last["net_change_12m"] == 12
+    assert last["new_hires_12m"] == 48
     assert last["drp_separations_12m"] == 12
     assert summary["data_quality_passed"] is True
 
@@ -90,8 +93,8 @@ def test_small_departments_are_suppressed(opm_run) -> None:
     k = pd.read_parquet(out / "opm_kpis.parquet")
     small = k[k["unit"] == "DEPT B"]
     assert small["suppressed"].all() and small["value"].isna().all()
-    dept = pd.read_parquet(out / "opm_dept_month.parquet")
-    assert dept.loc[dept["department"] == "DEPT B", "quits"].isna().all()
+    assert small["base"].isna().all()  # the headcount itself is a small count too
+    assert not (out / "opm_dept_month.parquet").exists()
 
 
 def test_segments_and_forecast(opm_run) -> None:
@@ -133,7 +136,7 @@ def test_missing_month_stops_publication(tmp_path: Path) -> None:
         )
     with pytest.raises(analyse.OPMQualityError, match="every_month_present"):
         analyse.run("2021-10", "2021-12", download=False, base=tmp_path, db=tmp_path / "x.duckdb", out=tmp_path / "out")
-    assert not (tmp_path / "out" / "opm_kpis.parquet").exists()
+    assert not (tmp_path / "out").exists() and (tmp_path / "opm_dq_failed.json").exists()
 
 
 def test_schema_contract(tmp_path: Path) -> None:

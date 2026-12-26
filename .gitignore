@@ -4,6 +4,11 @@ data/raw/
 data/clean/
 data/restricted/
 data/warehouse/
+data/failed_run/
+# working folders of a run that is being published
+data/.*/
+data/.*.publishing
+data/outputs/.*
 *.duckdb
 *.duckdb.wal
 

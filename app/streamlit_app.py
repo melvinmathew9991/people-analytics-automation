@@ -205,6 +205,10 @@ def mcg_view() -> None:
     st.caption(f"No tenure, step or hours in this data, so seniority cannot be ruled out. {m['source']}")
 
 
+def share(value: float | None) -> str:
+    return "Hidden" if value is None else f"{value:.0%}"
+
+
 def marin_view() -> None:
     m = js("marin/marin_attrition.json")
     groups, depts = pq("marin/marin_fairness_groups.parquet"), pq("marin/marin_departments.parquet")
@@ -228,10 +232,10 @@ def marin_view() -> None:
             ("Actual exit rate", f"{a['test_prevalence']:.1%}", "Share who resigned within 12 months, test period."),
             (
                 "Exits caught in top 10%",
-                f"{chosen['recall_at_capacity']:.0%}",
+                share(chosen["recall_at_capacity"]),
                 "Share of leavers in the 10% ranked most at risk.",
             ),
-            ("Flags that were right", f"{chosen['precision_at_capacity']:.0%}", "Share of that 10% who did resign."),
+            ("Flags that were right", share(chosen["precision_at_capacity"]), "Share of that 10% who did resign."),
             ("Predicted ÷ actual exits", f"{a['calibration_ratio']:.2f}×", "1.00× is perfect; above 1 over-predicts."),
         ],
         strict=True,
@@ -254,10 +258,14 @@ def marin_view() -> None:
     st.subheader("Does it treat groups evenly?")
     g = groups[(groups["period"] == period) & groups["enough_exits"]].copy()
     g["group_type"] = g["group_type"].map({"gender": "Gender", "age_band": "Age", "ethnicity": "Ethnicity"})
-    lo, hi = r["fairness_gaps"]["gender_female_minus_male"]["recall"][1:]
+    gap = r["fairness_gaps"]["gender_female_minus_male"]["recall"]
     st.caption(
-        f"Women minus men, share of leavers caught: {100 * r['fairness_gaps']['gender_female_minus_male']['recall'][0]:+.0f} points "
-        f"(95% CI {100 * lo:+.0f} to {100 * hi:+.0f}). Groups with under 10 exits are not shown."
+        (
+            f"Women minus men, share of leavers caught: {100 * gap[0]:+.0f} points (95% CI {100 * gap[1]:+.0f} to {100 * gap[2]:+.0f}). "
+            if gap
+            else "The gap between women and men is hidden because it rests on under 10 people. "
+        )
+        + "Groups with under 10 exits are not shown, and a blank figure rests on under 10 people."
     )
     st.dataframe(
         g[["group_type", "group", "n", "observed_rate", "mean_predicted", "calibration_ratio", "flag_rate", "recall"]],
@@ -324,7 +332,7 @@ st.sidebar.caption(f"As of {pd.Timestamp(kpis['month'].max()):%B %Y}")
 st.sidebar.caption(
     "Data quality: " + ("all checks passed" if dq.get("passed") else "FAILED – do not circulate" if dq else "not run")
 )
-st.sidebar.caption("Groups under 10 people are suppressed everywhere.")
+st.sidebar.caption("Groups under 10 people, and counts of 1 to 9 people, are hidden.")
 
 tabs = st.tabs(
     ["Overview", "Attrition risk", "Hiring", "Pay equity", "Workforce plan", "Model evidence", "Data quality", "Real data"]
@@ -403,7 +411,7 @@ with tabs[1]:
         chosen = m["chosen_model"]
         st.markdown(f"**Model shipped:** {chosen.replace('_', ' ')} — {m['selection_rule']}.")
         perf = pd.DataFrame(m["models"]).T[["pr_auc", "roc_auc", "brier", "recall_at_capacity", "precision_at_capacity"]]
-        st.dataframe(perf.style.format("{:.3f}"), use_container_width=True)
+        st.dataframe(perf.astype(float).style.format("{:.3f}", na_rep="hidden"), use_container_width=True)
         lo, hi = m["lightgbm_minus_logistic_pr_auc_ci"]
         st.caption(
             f"LightGBM minus logistic PR-AUC, 95% CI: {lo:+.3f} to {hi:+.3f}. Test prevalence "

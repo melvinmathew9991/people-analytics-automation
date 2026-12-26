@@ -7,10 +7,10 @@ Severity combines likelihood and impact.
 
 | ID | Finding | Severity | Role | Action | Sprint |
 |---|---|---|---|---|---|
-| A1 | A run that fails after the quality checks leaves new KPIs beside old model results, and the API reports healthy. Reproduced | Critical | Data engineer | Publish everything together or nothing | 14 |
-| A2 | Counts of 1 to 9 appear in the federal tables, and 8 internal-hiring counts can be worked out from a published rate and its base | Critical | Data protection officer | Extend suppression and test for derivable counts | 14 |
-| A3 | `pillow` has 43 known advisories and `lightgbm` one | Critical | Security | Upgrade or assess | 14 |
-| A4 | The monthly run always simulates October 2021 to September 2026 | Critical | Data engineer | Move the window forward; keep seed 42 as a fixed reference | 14 |
+| A1 | A run that fails after the quality checks leaves new KPIs beside old model results, and the API reports healthy. Reproduced | Critical | Data engineer | Closed: staged publication, tested by failing every step | 14 |
+| A2 | Counts of 1 to 9 appear in the federal tables, and 8 internal-hiring counts can be worked out from a published rate and its base | Critical | Data protection officer | Closed: rule extended, every published file searched by a test | 14 |
+| A3 | `pillow` has 43 known advisories and `lightgbm` one | Critical | Security | Closed: `pillow` 13.0.0; two advisories without a fix assessed in [security](security.md) | 14 |
+| A4 | The monthly run always simulates October 2021 to September 2026 | Critical | Data engineer | Closed: `--through latest`; the reference run is unchanged | 14 |
 | A5 | Changing the secret key slightly changes model results (LightGBM PR-AUC 0.1026 or 0.1028) | High | Data scientist | Order rows independently of the pseudonym | 16 |
 | A6 | The model is chosen and reported on the same test data | High | Data scientist | Add validation data | 16 |
 | A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Manifest, saved models, monitoring | 16, 18 |
@@ -24,8 +24,8 @@ Severity combines likelihood and impact.
 
 | ID | Type | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|---|
-| R1 | Technical | Moving the monthly window breaks the gap between training and test periods | Medium | High | Derive split dates from the window; test the gap |
-| R2 | Technical | `pillow` 13 conflicts with Streamlit | Medium | Medium | Document the exposure; wait for a compatible release |
+| R1 | Technical | Moving the monthly window breaks the gap between training and test periods | Low | High | Split dates follow the window; the gap is tested for windows of 60 to 99 months |
+| R2 | Technical | A new `pillow` or `lightgbm` advisory, or use of a feature they affect | Medium | Medium | Assessment in [security](security.md); automatic scan from sprint 15 |
 | R3 | Data | A public source changes layout or terms | Medium | Medium | Column checks stop the run; cached files; terms checked before each new use |
 | R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Real-data tracks; results described as recovery |
 | R5 | Security | A key is exposed | Low | High | Keys only in the environment; secret scan; replacement steps in [security](security.md#5-access-and-secrets) |

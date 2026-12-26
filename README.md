@@ -79,9 +79,9 @@ cp .env.example .env                    # set PA_HMAC_KEY and PA_API_KEY
 set -a; . ./.env; set +a
 export PYTHONPATH=src
 
-python -m pa run                        # full pipeline, about 2 minutes
+python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 72 tests, about 90 seconds, no network needed
+pytest                                  # 101 tests, about 2 minutes, no network needed
 ```
 
 On Python 3.11, install with `pip install -e ".[dev]"` instead.
@@ -89,6 +89,7 @@ On Python 3.11, install with `pip install -e ".[dev]"` instead.
 | Command | What it does |
 |---|---|
 | `python -m pa run --employees 1500` | Small run, about 30 seconds |
+| `python -m pa run --through latest` | Covers every month up to the latest full one, as the monthly workflow does |
 | `python -m pa stability` | Repeats the pipeline on seven seeds, about 3 minutes |
 | `python -m pa opm` | US federal workforce (about 3 GB and 1 hour the first time) |
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
@@ -102,15 +103,14 @@ The report pack opens from `data/outputs/reports/index.html`.
 - Names, emails and raw IDs are removed when data is loaded.
 - Gender, age and nationality are never model inputs. They are kept in a separate table; gender and age are read only for the fairness,
   pay and promotion checks.
-- Groups under 10 people, and counts of 1 to 9 people, are hidden in the team, business-unit and Power BI outputs. Two gaps are open:
-  the federal tables show some small counts (from data the government already publishes), and a few small internal-hiring counts can be
-  worked out from a published rate. Both are being fixed: see [data governance](docs/data-governance.md#5-suppression-rule).
+- Groups under 10 people, and counts of 1 to 9 people, are hidden in every published table, including counts that could be worked out from a
+  rate and its base. A test searches every published file for them. [Data governance](docs/data-governance.md#5-suppression-rule) lists the limits.
 - Person-level data stays on the machine that ran the pipeline. Only aggregates are in this repository.
 
 ## Status
 
 The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. The API's Docker image builds and runs locally.
-An audit in December 2026 found four critical gaps, which are fixed next: see the [risk register](docs/risk-register.md). Still open: the
+An audit in December 2026 found four critical gaps, fixed in sprint 14; the other findings are in the [risk register](docs/risk-register.md). Still open: the
 Power BI report file, the first monthly run on GitHub, deployment, and a real-data track on Fulton County, Georgia. See [docs/project-plan.md](docs/project-plan.md).
 
 ## Report a problem

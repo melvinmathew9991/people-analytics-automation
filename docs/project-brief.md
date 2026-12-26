@@ -64,7 +64,7 @@ Results are for seed 42 unless stated; sources are in `data/outputs/`.
 | Fairness | Recall and flag-rate gaps with CIs; no protected feature | Reported; age gap is large on every seed | Yes |
 | Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 4 of 7 seeds | Partly |
 | Forecast | MASE < 1 against seasonal naive | ETS has about half the error of seasonal naive (2.26 against 4.44 on the one-step naive scale), but does not beat drift | Yes |
-| Privacy | No direct identifier in any output; no cell under 10 people | No identifiers. Some small counts remain ([details](data-governance.md#5-suppression-rule)) | Partly |
+| Privacy | No direct identifier in any output; no cell under 10 people | Tested on every published file | Yes |
 | Tests / coverage | ≥ 90% of `src/`, CI green | 98%; CI passes on GitHub | Yes |
 | Cost | $0 | $0 | Yes |
 

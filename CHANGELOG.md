@@ -15,8 +15,20 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - Sprint plan for the audit findings of 26 December 2026.
 - Issue forms, pull request template, security policy, and shared editor and line-ending settings.
 
-### Corrected
-- The privacy statement: some small counts are still visible in the federal tables or can be worked out from a published rate.
+- `python -m pa run --through latest`: the monthly run now covers every month up to the latest full one. The default stays the seed 42 reference window.
+- Tests that search every published file for small counts, and that fail each pipeline step in turn.
+
+### Fixed
+- A run publishes all of its results or none. Before, a failure after the quality checks left new KPIs beside old model results.
+- Counts of 1 to 9 people, and rates that reveal them, are hidden in the federal, county, hiring, promotion, retention and fairness outputs.
+- A failed run writes its quality report to `data/failed_run/`, and the dashboard and API keep serving the previous results.
+- Power BI tables are written in a fixed order, and team periods no longer shift when a month is added.
+
+### Security
+- `pillow` 13.0.0 and `streamlit` 1.69.0. Two advisories without a fix are assessed in `docs/security.md`.
+
+### Removed
+- `opm_dept_month.parquet`: nothing used it, and it held most of the small counts.
 
 ## Baseline: 25 December 2026
 

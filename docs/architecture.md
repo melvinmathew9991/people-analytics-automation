@@ -28,11 +28,11 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
         ▼                                              data/restricted/protected.parquet (gender, birth year,
  warehouse   DuckDB: staging → conformed → marts         nationality), read only by fairness, pay equity, mobility
         ▼
- quality     9 checks incl. payroll and ATS reconciliation ── any failure: alert, exit code 2, nothing published
+ quality     9 checks incl. payroll and ATS reconciliation ── any failure: alert, exit code 2, previous results kept
         ▼
  kpis · hiring · models (attrition, survival, fairness, pay equity, mobility, forecast)
         ▼
- suppress    small groups and counts are hidden before writing (open exceptions: data-governance.md, section 5)
+ suppress    small groups and counts are hidden before writing (rule: data-governance.md, section 5)
         ▼
  data/outputs/   → Streamlit · FastAPI · HRBP pack (HTML) · alerts → GitHub issues
  data/powerbi/   → CSV extracts for Power BI
@@ -55,7 +55,8 @@ All code is in `src/pa/`.
 | `quality.py` | Data-quality checks and reconciliation; writes `dq_report.json` |
 | `kpis.py`, `kpis.yaml` | KPI catalogue: one definition, unit, owner and SQL per KPI |
 | `hiring.py` | Funnel and hiring-source quality |
-| `suppress.py` | Small-cell suppression, used by the KPI, team, hiring, Power BI and federal outputs |
+| `suppress.py` | Small-cell suppression, used by every published output |
+| `publish.py` | Swaps a finished run into place; restores the previous results if anything fails |
 | `models/attrition.py` | Quarterly snapshots, time split with embargo, baselines, model choice, team bands and their backtest |
 | `models/survival.py` | Discrete-time hazard, Cox with time-varying covariates, Kaplan-Meier retention |
 | `models/fairness.py` | Flag rate, recall and calibration by group with bootstrap intervals; proxy check |
@@ -132,7 +133,7 @@ the monthly workflow has not run there yet.
 
 | Part | Today | Planned | Sprint |
 |---|---|---|---|
-| Data pipeline | Contracts, pseudonyms, quality gate | All-or-nothing publication; monthly window moves forward | 14 |
+| Data pipeline | Contracts, pseudonyms, quality gate, all-or-nothing publication, moving monthly window | Retention and deletion | 16 |
 | Feature store | Features are columns of `fct_employee_month` | None needed: one monthly batch model, no real-time features, one source for training and scoring | – |
 | Embedding store | None | None needed: no text or language model | – |
 | Training | Every run, fixed settings in code | Settings in `config/`; validation data separate from test data | 16 |

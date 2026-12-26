@@ -28,7 +28,7 @@ penetration test.
 | Spoofing | Someone calls the API as a valid user | API key, compared in constant time | One shared key, no per-user identity (accepted; see section 5) |
 | Tampering | A changed input or output file goes unnoticed | Contract and reconciliation checks | No file hashes: 16 |
 | Repudiation | No record of who read what | Web server request log | No audit log: 17 |
-| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion | Some small counts remain: 14. Raw files are never deleted: 16 |
+| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion | Raw files are never deleted: 16 |
 | Denial of service | Flood of API requests | None | Rate limit: 17 |
 | Elevation of privilege | Code escapes the container | Non-root user, read-only endpoints | Image carries unused packages: 15 |
 
@@ -61,9 +61,16 @@ The OWASP Top 10 for LLM applications does not apply: the project uses no langua
 
 | Scan | Result |
 |---|---|
-| Dependencies (`pip-audit`, runtime lock, 70 packages) | `pillow` 12.3.0: 43 advisories, most fixed in 13.0.0. It is installed for Streamlit, and the project never opens an image file. `lightgbm` 4.7.0: 1 advisory, no fix listed. Both handled in sprint 14 |
+| Dependencies (`pip-audit`, both locks, repeated in sprint 14) | `pillow` 13.0.0 and `lightgbm` 4.7.0: 1 advisory each, neither with a fix. Assessed below |
 | Code (`bandit`) | 0 high, 14 medium, 7 low. The medium ones are SQL text built in code and URL opening. Each to be fixed or justified in sprint 15 |
 | Secrets (pattern search of files and history) | None found. A dedicated scanner is added in sprint 15 |
+
+**Advisories without a fix**
+
+| Package | Advisory | Why it does not affect this project | Look again |
+|---|---|---|---|
+| `lightgbm` 4.7.0 | CVE-2026-92786: a crafted model file can write outside its memory during SHAP prediction | No model file is ever loaded: each run trains its own model in memory | Sprint 16, when models are saved. Load only files whose hash is in the run manifest |
+| `pillow` 13.0.0 | CVE-2026-137940: a crafted image can crash an `ImageMath` division | Installed for Streamlit only. The project opens no image and never calls `ImageMath` | Each dependency scan |
 
 ## 7. Input validation
 

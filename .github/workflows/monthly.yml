@@ -26,9 +26,9 @@ jobs:
       - run: pip install --require-hashes -r requirements.lock
       - name: Ensure alert label exists
         run: gh label create people-analytics-alert --color B60205 --force
-      - name: Run pipeline (stops before publishing if data quality fails)
+      - name: Run pipeline up to the latest full month (publishes everything or nothing)
         # a fresh folder, so the outputs committed to the repo can never be uploaded as this month's
-        run: PYTHONPATH=src python -m pa run --create-issues --base "$RUNNER_TEMP/run"
+        run: PYTHONPATH=src python -m pa run --through latest --create-issues --base "$RUNNER_TEMP/run"
       - name: Upload HRBP pack and Power BI extracts
         uses: actions/upload-artifact@v4
         with:
@@ -44,7 +44,7 @@ jobs:
         with:
           name: failed-run-${{ github.run_number }}
           path: |
-            ${{ runner.temp }}/run/data/outputs/dq_report.json
-            ${{ runner.temp }}/run/data/outputs/alerts.json
+            ${{ runner.temp }}/run/data/failed_run/dq_report.json
+            ${{ runner.temp }}/run/data/failed_run/alerts.json
           if-no-files-found: ignore
           retention-days: 90

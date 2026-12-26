@@ -1,9 +1,9 @@
 country,legal_entity
-NL,PA Netherlands BV
-ES,PA Iberia SL
 DE,PA Deutschland GmbH
-US,PA Inc
+ES,PA Iberia SL
 GB,PA UK Ltd
 IN,PA India Pvt Ltd
+NL,PA Netherlands BV
 PL,PA Polska Sp. z o.o.
 SG,PA Singapore Pte Ltd
+US,PA Inc

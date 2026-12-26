@@ -27,6 +27,8 @@ import statsmodels.formula.api as smf
 
 from pa.config import MIN_CELL, OUTPUTS, RAW
 from pa.models.pay_equity import FLAG, gap_estimate
+from pa.publish import staged
+from pa.suppress import blank_small, is_small
 
 log = logging.getLogger(__name__)
 
@@ -177,13 +179,15 @@ def run(download: bool = True, base: Path = MCG_RAW, out: Path = MCG_OUT) -> dic
     for f in files:
         year = int(f.stem.split("_")[1])
         d, q = load(f)
-        quality[year] = q
+        quality[year] = blank_small(q)
+        if is_small(q["rows"] - q["analysed"]):
+            quality[year]["rows"] = None  # the difference would show how few rows were left out
         trend[year] = {"employees": int(len(d)), "women": int(d["female"].sum()), **pooled(d)}
     latest_year = max(trend)
     d, _ = load(base / f"salaries_{latest_year}.csv")
     grades = by_grade(d)
-    out.mkdir(parents=True, exist_ok=True)
-    grades.to_parquet(out / "mcg_pay_equity_grades.parquet", index=False)
+    if "dropped_singletons" in grades:
+        grades["dropped_singletons"] = grades["dropped_singletons"].mask(grades["dropped_singletons"].between(1, MIN_CELL - 1))
     reported = grades[grades["status"] != "suppressed"]
     # sensitivity 1: division (finer than department) as the organisational control
     by_division = pooled(d, "C(grade) + C(division)")
@@ -210,8 +214,10 @@ def run(download: bool = True, base: Path = MCG_RAW, out: Path = MCG_OUT) -> dic
         "pooled_by_year": trend,
         "sensitivity": {
             "division_instead_of_department": by_division,
-            "excluding_pay_under_half_grade_median": {**without_low, "rows_excluded": int(low.sum())},
+            "excluding_pay_under_half_grade_median": {**without_low, "rows_excluded": blank_small(int(low.sum()))},
         },
     }
-    (out / "mcg_pay_equity.json").write_text(json.dumps(summary, indent=2, default=str))
+    with staged(out) as (new,):
+        grades.to_parquet(new / "mcg_pay_equity_grades.parquet", index=False)
+        (new / "mcg_pay_equity.json").write_text(json.dumps(summary, indent=2, default=str))
     return summary

@@ -33,7 +33,9 @@ from pa.mcg import MCGError, _get
 from pa.models import leakage
 from pa.models.attrition import _calibration, _lgb, _logistic, _metrics
 from pa.models.common import PROTECTED_COLUMNS, cluster_bootstrap
-from pa.models.fairness import gap_ci, group_table
+from pa.models.fairness import gap_ci, group_table, published_gap
+from pa.publish import staged
+from pa.suppress import blank_small, is_small, small_parts
 
 log = logging.getLogger(__name__)
 
@@ -242,7 +244,8 @@ def yearly(snap: pd.DataFrame) -> list[dict[str, Any]]:
     for year, g in snap.groupby("year"):
         row: dict[str, Any] = {"year_end": int(year), "employees": int(len(g))}
         for kind in ("voluntary", "retirement", "other"):
-            row[f"{kind}_rate_pct"] = round(100 * float((g["kind"] == kind).mean()), 2)
+            n = int((g["kind"] == kind).sum())
+            row[f"{kind}_rate_pct"] = None if is_small(n) else round(100 * n / len(g), 2)
         rows.append(row)
     return rows
 
@@ -292,7 +295,7 @@ def model(snap: pd.DataFrame, period: Period, seed: int = 42) -> tuple[dict[str,
         "test_exits": int(y.sum()),
         "train_prevalence": round(float(y_tr.mean()), 4),
         "test_prevalence": round(float(y.mean()), 4),
-        "models": {k: {m: round(v, 4) for m, v in _metrics(y, p).items()} for k, p in preds.items()},
+        "models": {k: {m: None if v is None else round(v, 4) for m, v in _metrics(y, p).items()} for k, p in preds.items()},
         "pr_auc_ci": {k: ci(k) for k in preds if k != "base_rate"},
         "lightgbm_minus_logistic_pr_auc_ci": gain,
         "logistic_minus_tenure_pr_auc_ci": ci("all_features_logistic", "tenure_only_logistic"),
@@ -304,8 +307,8 @@ def model(snap: pd.DataFrame, period: Period, seed: int = 42) -> tuple[dict[str,
     }, test
 
 
-def _gap(test: pd.DataFrame, group: str, a: str, b: str) -> dict[str, list[float]]:
-    return {m: [round(v, 4) for v in gap_ci(test, group, a, b, m)] for m in ("flag_rate", "recall")}
+def _gap(test: pd.DataFrame, table: pd.DataFrame, group: str, a: str, b: str) -> dict[str, list[float] | None]:
+    return {m: published_gap(table, gap_ci(test, group, a, b, m), a, b, m) for m in ("flag_rate", "recall")}
 
 
 def fairness(test: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -321,8 +324,8 @@ def fairness(test: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
         t.loc[~t["enough_exits"], ["observed_rate", "calibration_ratio", "recall", "precision"]] = np.nan
         parts.append(t)
     gaps = {
-        "gender_female_minus_male": _gap(test, "gender", "Female", "Male"),
-        "age_under35_minus_55plus": _gap(test, "age_band", "<35", "55+"),
+        "gender_female_minus_male": _gap(test, parts[0], "gender", "Female", "Male"),
+        "age_under35_minus_55plus": _gap(test, parts[1], "age_band", "<35", "55+"),
     }
     return pd.concat(parts, ignore_index=True).round(4), gaps
 
@@ -343,7 +346,11 @@ def by_department(test: pd.DataFrame) -> tuple[pd.DataFrame, float]:
     rho = (big["expected_exits"] / big["person_years"]).corr(big["observed_exits"] / big["person_years"], method="spearman")
     t["department"] = t["department"].astype(str)
     t["expected_exits"] = t["expected_exits"].round(1).where(t["people"] >= MIN_CELL)
-    t["observed_exits"] = t["observed_exits"].astype("float64").where(t["observed_exits"] >= MIN_CELL)
+    # the period's total is published, so one hidden department could be worked out from the others
+    shown = ~small_parts(t.assign(period=0), "observed_exits", [], ["period"])["observed_exits"] & (
+        t["observed_exits"] >= MIN_CELL
+    )
+    t["observed_exits"] = t["observed_exits"].astype("float64").where(shown)
     t[["people", "person_years"]] = t[["people", "person_years"]].astype("float64").where(t["people"] >= MIN_CELL)
     return t.sort_values("department").reset_index(drop=True), float(rho)
 
@@ -364,7 +371,7 @@ def run(download: bool = True, base: Path = MARIN_RAW, out: Path = MARIN_OUT) ->
         fair_tables.append(table.assign(period=p.name))
         dept_tables.append(depts.assign(period=p.name))
         results[p.name] = {
-            "data_quality": quality,
+            "data_quality": blank_small(quality),
             "exit_rates_by_year_end": yearly(snap),
             "attrition": metrics,
             "fairness_gaps": gaps,
@@ -376,8 +383,8 @@ def run(download: bool = True, base: Path = MARIN_RAW, out: Path = MARIN_OUT) ->
         "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
         "periods": results,
     }
-    out.mkdir(parents=True, exist_ok=True)
-    pd.concat(fair_tables, ignore_index=True).to_parquet(out / "marin_fairness_groups.parquet", index=False)
-    pd.concat(dept_tables, ignore_index=True).to_parquet(out / "marin_departments.parquet", index=False)
-    (out / "marin_attrition.json").write_text(json.dumps(summary, indent=2))
+    with staged(out) as (new,):
+        pd.concat(fair_tables, ignore_index=True).to_parquet(new / "marin_fairness_groups.parquet", index=False)
+        pd.concat(dept_tables, ignore_index=True).to_parquet(new / "marin_departments.parquet", index=False)
+        (new / "marin_attrition.json").write_text(json.dumps(summary, indent=2))
     return summary
