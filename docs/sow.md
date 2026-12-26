@@ -34,12 +34,12 @@ Turn the working analytics pipeline into a product another team could install, r
 | D3 | Small-count protection | A test finds no count of 1 to 9 people, shown or derivable from a published rate and its base, in any output listed in [data governance](data-governance.md#5-suppression-rule) | 14 | Done |
 | D4 | Clean dependencies | The scan reports no advisory with an available fix; any other is assessed in [security](security.md) | 14 | Done |
 | D5 | Monthly run covers new months | A run in a later month adds that month; the seed 42 reference results are unchanged | 14 | Done |
-| D6 | One-command setup | A clean Windows and a clean Linux machine reach a passing test suite with one documented command | 15 | In review |
-| D7 | Automated checks | CI runs lint, types, tests, dependency, secret and code scans, and builds and tests the image | 15 | In review |
-| D8 | Traceable, repeatable runs | Every run writes a manifest and saves its model; two runs with different secret keys give the same published figures | 16 | In review |
-| D9 | Sound model selection | Models are chosen on validation data and reported on untouched test data | 16 | In review |
-| D10 | Forecast with intervals | Meets the forecast target in [success metrics](success-metrics.md) | 16 | In review |
-| D11 | Fulton County track | Totals reconcile to the county's own monthly metrics; data card written | 11 | Open |
+| D6 | One-command setup | A clean Windows and a clean Linux machine reach a passing test suite with one documented command | 15 | Done |
+| D7 | Automated checks | CI runs lint, types, tests, dependency, secret and code scans, and builds and tests the image | 15 | Done |
+| D8 | Traceable, repeatable runs | Every run writes a manifest and saves its model; two runs with different secret keys give the same published figures | 16 | Done |
+| D9 | Sound model selection | Models are chosen on validation data and reported on untouched test data | 16 | Done |
+| D10 | Forecast with intervals | Meets the forecast target in [success metrics](success-metrics.md) | 16 | Done |
+| D11 | Fulton County track | Totals reconcile to the county's own monthly metrics; data card written | 11 | In review |
 | D12 | Power BI report | Every card equals the SQL value for the same filter | 13 | Open |
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Open |
 | D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Open |

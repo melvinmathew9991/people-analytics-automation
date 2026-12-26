@@ -47,11 +47,11 @@ def test_real_data_tab_renders_every_choice(monkeypatch) -> None:
 
 def test_missing_real_data_shows_how_to_run_it(monkeypatch, tmp_path: Path) -> None:
     out = tmp_path / "outputs"
-    shutil.copytree(OUTPUTS, out, ignore=shutil.ignore_patterns("opm", "mcg", "marin"))
+    shutil.copytree(OUTPUTS, out, ignore=shutil.ignore_patterns("opm", "mcg", "marin", "fulton"))
     at = _app(monkeypatch, out)
     assert not at.exception
     assert [i.value for i in at.info if "Not run yet" in i.value] == [
-        f"Not run yet: `python -m pa {t}`." for t in ("opm", "mcg", "marin")
+        f"Not run yet: `python -m pa {t}`." for t in ("opm", "mcg", "marin", "fulton")
     ]
 
 

@@ -6,6 +6,7 @@ Full results behind the summary in the [README](../README.md). Every figure come
 - [US federal workforce](#real-data-us-federal-workforce-opm)
 - [Montgomery County pay equity](#real-data-pay-equity-at-montgomery-county-md)
 - [Marin County attrition](#real-data-attrition-at-marin-county-ca)
+- [Fulton County vacancies and exits](#real-data-vacancies-and-exits-at-fulton-county-ga)
 - [Limitations of the results](#limitations-of-the-results)
 
 ## Simulated company (seed 42, full scale)
@@ -188,6 +189,33 @@ next 12 months. The county's two files are modelled separately. Details, data pr
   gap +19 points, CI +10 to +28). Risk is over-predicted 2.0× for people aged 55+ and under-predicted (0.79×)
   for those under 35. The 2024 recall gaps rest on too few people to publish.
 - **Departments:** expected and observed exit rates have a rank correlation of 0.57 in 2017–2019 and 0.27 in 2024.
+
+## Real data: vacancies and exits at Fulton County, GA
+
+`python -m pa fulton` follows every regular post of Fulton County, Georgia through 247 weekly reports (September 2021 to December 2026) and every exit with
+its reason. Exits equal the county's own monthly count in all 60 months. Definitions, broken reports and limits: [data-card-fulton.md](data-card-fulton.md).
+Numbers are in `data/outputs/fulton/`.
+
+| Measure | Result |
+|---|---|
+| Filled and vacant posts, December 2026 | 4,248 and 505: 10.6% vacant, down from 21.3% in January 2022 |
+| Turnover, 12 months to November 2026 | 13.7%, of which resignations 9.1% |
+| Resignations a year | 15.1% in 2022, 11.4%, 10.8%, 9.9%, then 9.3% in 2026 (11 months, scaled to a year) |
+| Vacated posts refilled within 90, 180, 365 days | 39% (CI 38–40), 68% (67–70), 89% (88–90); median 119 days |
+
+**Does a department's past predict its resignations?** Three methods, each using earlier months only, tested on seven separate half-years:
+
+| Method | Error score (Poisson deviance, lower is better) | Average miss | Rank correlation |
+|---|---|---|---|
+| Same rate for every department | 3.02 | 2.5 resignations | – |
+| The department's own past year | 1.83 | 2.1 | 0.46 |
+| **A blend of the two (used)** | 1.64 | 2.1 | 0.47 |
+
+- **The past helps.** The blend beats one county rate (−1.37, CI −3.38 to −0.21) and the department's own past alone (−0.19, CI −0.28 to −0.10). The average
+  miss is hardly better than with the past alone, and the ranking of departments is only moderate.
+- **All three expect too many exits:** 1,622 against 1,468 for the blend, because resignations kept falling.
+- **Headcount: no method beat "no change"** over six months (average error 1.60 against 1.62 for drift, 1.67 for damped ETS), on the county and its 11 larger
+  departments. This matches the federal result. The 80% ranges held 81.9% of actual values.
 
 ## Limitations of the results
 

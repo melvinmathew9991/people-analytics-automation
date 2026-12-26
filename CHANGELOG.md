@@ -15,6 +15,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
 
 ### Added
+- `python -m pa fulton`: real-data track on Fulton County, Georgia vacancies and separations, reconciled to the county's own figures, with a dashboard view.
 - Handover guide and changelog.
 - Delivery documents: scope of work, success metrics, low-level design, data governance, security, responsible AI and risk register.
 - Sprint plan for the audit findings of 26 December 2026.

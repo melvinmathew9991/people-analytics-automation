@@ -26,7 +26,7 @@ log = logging.getLogger("pa")
 P = ParamSpec("P")
 R = TypeVar("R")
 # in the published folders but made by other commands or by hand: carried over when a run replaces the rest
-NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "stability.json", "success_targets.json", "*.pbix", "*.pbit", "*.md")
+NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "fulton", "stability.json", "success_targets.json", "*.pbix", "*.pbit", "*.md")
 
 
 @dataclass(frozen=True)
@@ -222,6 +222,18 @@ def run_marin(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_fulton(args: argparse.Namespace) -> int:
+    from pa import fulton
+
+    try:
+        summary = fulton.run(download=not args.skip_download)
+    except fulton.FultonError as exc:
+        log.error("Fulton County source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2, default=str))
+    return 0
+
+
 def run_verify(args: argparse.Namespace) -> int:
     from pa import manifest
 
@@ -282,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--keep-raw", action="store_true", help="keep the record-level files after aggregating (not recommended)")
     mc = sub.add_parser("mcg", help="real-data pay-equity check: Montgomery County, MD employee salaries")
     mc.add_argument("--skip-download", action="store_true", help="use the cached yearly files only; no network")
+    fu = sub.add_parser("fulton", help="real-data vacancies and separations: Fulton County, GA positions")
+    fu.add_argument("--skip-download", action="store_true", help="use the cached files only")
     ma = sub.add_parser("marin", help="real-data attrition check: Marin County, CA employee records")
     ma.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
     v = sub.add_parser("verify", help="check the published files against their manifest and show where they came from")
@@ -301,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_opm(args)
     if args.cmd == "mcg":
         return run_mcg(args)
+    if args.cmd == "fulton":
+        return run_fulton(args)
     if args.cmd == "marin":
         return run_marin(args)
     if args.cmd == "stability":

@@ -2,8 +2,8 @@
 
 The main pipeline processes simulated data only. This assessment is written as if it ran on real employee data in
 India and the EU, to show the controls it would need. The real-data tracks use public government records, some of them at
-person level; their handling is described in the [OPM](data-card-opm.md), [Montgomery](data-card-montgomery.md) and
-[Marin](data-card-marin.md) data cards. It is not legal
+person level; their handling is described in the [OPM](data-card-opm.md), [Montgomery](data-card-montgomery.md),
+[Marin](data-card-marin.md) and [Fulton](data-card-fulton.md) data cards. It is not legal
 advice and would need review by the organisation's DPO and legal team.
 
 ## 1. Processing

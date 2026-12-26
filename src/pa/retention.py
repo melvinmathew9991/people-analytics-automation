@@ -1,6 +1,6 @@
 """Deletion on time: raw exports, rows refused at ingestion, and old run folders. Limits are in config/settings.toml.
 
-Only files this pipeline knows by name are ever deleted. The cached public data in ``data/raw/opm``, ``mcg`` and ``marin``
+Only files this pipeline knows by name are ever deleted. The cached public data in ``data/raw/opm``, ``mcg``, ``marin`` and ``fulton``
 is not staff data of the organisation and is left alone.
 """
 

@@ -90,7 +90,7 @@ Branch `sprint-14-critical-fixes`. **Goal:** Results are safe to publish.
 
 ### Sprint 15: Foundations
 
-**Status:** in review. See the [review note](reviews/sprint-15.md).
+**Status:** done. See the [review note](reviews/sprint-15.md).
 
 Branch `sprint-15-foundations`. **Goal:** Anyone can install it, and every change is checked.
 
@@ -107,7 +107,7 @@ Branch `sprint-15-foundations`. **Goal:** Anyone can install it, and every chang
 
 ### Sprint 16: Data and modelling
 
-**Status:** in review. See the [review note](reviews/sprint-16.md).
+**Status:** done. See the [review note](reviews/sprint-16.md).
 
 Branch `sprint-16-data-modelling`. **Goal:** Results are repeatable, traceable and fairly measured.
 
@@ -126,6 +126,8 @@ Branch `sprint-16-data-modelling`. **Goal:** Results are repeatable, traceable a
 - **Demo:** Trace one dashboard figure back to its inputs.
 
 ### Sprint 11: Fulton County data
+
+**Status:** in review. See the [review note](reviews/sprint-11.md).
 
 Branch `sprint-11-fulton-data`. **Goal:** The methods are tested on real vacancies and separations.
 

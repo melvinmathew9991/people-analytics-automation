@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from pa import alerts, cli, config, kpis, marin, mcg, stability, warehouse
+from pa import alerts, cli, config, fulton, kpis, marin, mcg, stability, warehouse
 from pa.opm import analyse, source
 
 
@@ -29,6 +29,7 @@ def no_waiting(monkeypatch) -> None:
         (["opm"], source, source.SourceError("offline"), 1),
         (["mcg"], mcg, mcg.MCGError("offline"), 1),
         (["marin"], marin, marin.MarinError("offline"), 1),
+        (["fulton"], fulton, fulton.FultonError("offline"), 1),
         (["stability"], stability, stability.StabilityError("seed 1 failed"), 1),
     ],
 )
