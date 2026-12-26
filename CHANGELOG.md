@@ -13,6 +13,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - Handover guide and changelog.
 - Delivery documents: scope of work, success metrics, low-level design, data governance, security, responsible AI and risk register.
 - Sprint plan for the audit findings of 26 December 2026.
+- Issue forms, pull request template, security policy, and shared editor and line-ending settings.
 
 ### Corrected
 - The privacy statement: some small counts are still visible in the federal tables or can be worked out from a published rate.

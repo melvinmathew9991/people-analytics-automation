@@ -58,3 +58,4 @@ lock files with the command at the top of each. Add a tool only when a requireme
 3. Real dates only; published history is not backdated.
 4. No secrets or person-level data. Keep `.env.example` in step with the settings the code reads.
 5. Record changes that users will notice in `CHANGELOG.md`.
+6. Use the issue forms and the pull request template. Label issues by area, and add `critical` when published results or privacy are affected.
