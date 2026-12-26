@@ -49,7 +49,10 @@ To run it locally: `python -m pa run`.
 
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
 - Monthly workflow: not yet run on GitHub.
-- Docker image: not yet built. Dashboard and API: not yet deployed.
+- Docker image: builds and runs locally; not yet built in CI. Dashboard and API: not yet deployed.
+- Each monthly run simulates the same period, October 2021 to September 2026, until sprint 14.
+- If a run stops after the quality checks, do not use the results: old and new files are mixed until the next full run (fixed in sprint 14).
+- With real data the repository must be private, because alerts become GitHub issues that name teams.
 - No saved model versions, drift monitoring, forecast intervals, time-to-promotion analysis or time-to-hire alert.
 
-The order of work is in the [project plan](project-plan.md).
+Open findings are in the [risk register](risk-register.md), and the order of work in the [project plan](project-plan.md).

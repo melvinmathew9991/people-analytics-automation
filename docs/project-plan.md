@@ -1,6 +1,7 @@
 # Project plan
 
 Owner: Melvin Mathew. The original plan comes first, then [the sprint log](#sprint-log) of what was delivered, then [what is next](#next).
+Acceptance criteria are in the [scope of work](sow.md).
 
 ## Original plan
 
@@ -48,10 +49,10 @@ entered git as one baseline commit on 25 December 2026. From sprint 11 on, each 
 | 4 Attrition | Done | Classifier, baselines, hazard and Cox models, leakage screen, fairness audit | 3 of 10 driver effects fall outside their intervals; Cox proportional-hazards check not done |
 | 5 Pay equity and mobility | Done, reduced | Adjusted gaps and 5% flags, promotion gap, internal fill rate, transfers | Time-to-promotion by group |
 | 6 Forecast | Done | Rolling-origin test: beats seasonal naive, not drift | No forecast interval; ETS is published whichever model scores best |
-| 7 Automation and API | Done, reduced | Monthly workflow, HTML pack, alerts, API, Dockerfile | Not deployed; Docker image not built; no PDF file; alerts use 12-month, not 3-month, attrition; no time-to-hire alert |
+| 7 Automation and API | Done, reduced | Monthly workflow, HTML pack, alerts, API, Dockerfile | Not deployed; no PDF file; alerts use 12-month, not 3-month, attrition; no time-to-hire alert |
 | 8 Audit and docs | Done | Results review, model card, DPIA, data cards, README | — |
 | 9 Real data (added) | Done | OPM, Montgomery County and Marin County tracks; Real data tab | — |
-| 10 Audit fixes and standards (added) | Done | Salary leak in the Power BI export closed; counts under 10 hidden; old results not reused after a failed run; team bands backtested; findings checked on seven seeds; strict types, 90% coverage gate, hash-checked lock | No saved model versions or drift monitoring |
+| 10 Audit fixes and standards (added) | Done | Salary leak in the Power BI export closed; most counts under 10 hidden (exceptions found in the December audit); old results not reused after a failed run; team bands backtested; findings checked on seven seeds; strict types, 90% coverage gate, hash-checked lock | No saved model versions or drift monitoring |
 
 One modelling point to know: the attrition test is split by time, and intervals resample whole employees, but the
 same person can be in both training and test (88% of test rows). In a one-off check, holding those people out of training
@@ -59,12 +60,133 @@ changed PR-AUC from 0.103 to 0.101 on the same rows.
 
 ## Next
 
-| Sprint | Branch | Delivers | Done when |
-|---|---|---|---|
-| 11 Fulton County data | `sprint-11-fulton-data` | A track on real weekly positions and separations: attrition by reason, vacancy rate, time to refill, department risk, headcount forecast | Totals reconcile to the county's own monthly metrics; models are compared with baselines; data card written |
-| 12 Release | `sprint-12-release` | Documents revised (in progress); first monthly run, Docker image, deployment, version tag | Both workflows pass on GitHub; image builds; dashboard is reachable |
-| 13 Power BI | `sprint-13-powerbi` | Report file and screenshots | Every card matches the SQL value for the same filter |
+The order follows the audit of 26 December 2026: critical fixes first, then foundations. Sprints 11 and 13 keep their original numbers but come later, so that
+they build on the fixed base. Each sprint lasts two weeks or less, has one branch and one pull request, and ends with a review note in `docs/reviews/`.
 
-The document revision in sprint 12 was started before sprint 11.
+**Every sprint is done only when** its acceptance criteria are met, all tests pass in CI, coverage is at least 90%, the security scans are clean or assessed,
+documents and changelog are updated, and the owner has approved the pull request.
 
-**Backlog:** forecast choice and intervals, model versions and drift monitoring, time-to-promotion, time-to-hire alert.
+### Sprint 12: Delivery documents
+
+Audit, scope of work, success metrics, designs, governance, security, responsible AI and risk register. The first monthly run, deployment and version tag, once
+planned here, moved to sprints 18 and 19.
+
+### Sprint 14: Critical fixes
+
+Branch `sprint-14-critical-fixes`. **Goal:** Results are safe to publish.
+
+- **User stories:** As an HR leader, I never see new and old results mixed. As a data protection officer, I know no small count can be read or worked out. As a data owner, I get a new month each month.
+- **Tasks:**
+  - Write each run to a staging folder and swap it in at the end
+  - Hide small counts in the federal, promotion, retention, fairness and county outputs, and in rates that reveal them
+  - Upgrade `pillow`; assess the `lightgbm` advisory
+  - Move the monthly window to the latest full month, with split dates that follow it; keep seed 42 as a fixed reference
+  - Record before-and-after figures in `results.md`
+- **Done when:** Deliverables D2 to D5 are met. The repository is made public after the owner confirms.
+- **Test plan:** Force a failure at every step; search every output for shown and derivable small counts; check the training and test gap for several months; dependency scan.
+- **Demo:** Break a run on purpose and show the previous results still being served.
+
+### Sprint 15: Foundations
+
+Branch `sprint-15-foundations`. **Goal:** Anyone can install it, and every change is checked.
+
+- **User stories:** As a new engineer, I am running tests after one command. As the owner, I am told about a risky package or a leaked key before merging.
+- **Tasks:**
+  - Setup script for Windows and Linux on Python 3.13
+  - Pre-commit: lint, format, types, secret scan
+  - CI: dependency, secret and code scans; Actions pinned to commits
+  - Smaller API image, built and tested in CI
+  - Fix or justify each code-scan warning
+- **Done when:** Deliverables D6 and D7 are met.
+- **Test plan:** Setup on a clean Windows and Linux runner; container test of every endpoint; a planted fake key must be caught.
+- **Demo:** Clean checkout to passing tests.
+
+### Sprint 16: Data and modelling
+
+Branch `sprint-16-data-modelling`. **Goal:** Results are repeatable, traceable and fairly measured.
+
+- **User stories:** As a data scientist, I can tell which data, code and settings produced a figure. As a data protection officer, I know raw data is deleted on time.
+- **Tasks:**
+  - Order rows independently of the secret key
+  - Add validation data for model choice
+  - Run manifest and saved models
+  - Publish the best-tested forecast, with intervals
+  - Retention and deletion of raw and rejected rows
+  - Payroll simulated separately; remove or justify nationality
+  - Move settings to `config/`
+  - Run seeds 7 to 16 and report against the targets
+- **Done when:** Deliverables D8 to D10 are met, and every target is reported as met or missed.
+- **Test plan:** Two keys give the same figures; reload a saved model and match its output; deletion test; regression against the reference run; fairness and leakage.
+- **Demo:** Trace one dashboard figure back to its inputs.
+
+### Sprint 11: Fulton County data
+
+Branch `sprint-11-fulton-data`. **Goal:** The methods are tested on real vacancies and separations.
+
+- **User stories:** As an HR leader, I see how long real positions stay empty and why people leave.
+- **Tasks:**
+  - Check the terms of use, then load weekly positions and separations
+  - Attrition by reason, vacancy rate, time to refill, department risk, headcount forecast
+  - Data card, dashboard view
+- **Done when:** Deliverable D11 is met; models are compared with baselines.
+- **Test plan:** Column checks; hand-worked examples; reconciliation; suppression.
+- **Demo:** The new dashboard view.
+
+### Sprint 13: Power BI
+
+Branch `sprint-13-powerbi`. **Goal:** The same numbers are available in Power BI.
+
+- **User stories:** As a reporting team, I can use the results in the tool we already have.
+- **Tasks:**
+  - Owner builds the file from the guide
+  - Correct any measure that fails
+  - Screenshots
+- **Done when:** Deliverable D12 is met.
+- **Test plan:** Compare every card with the SQL value; the rest is not applicable, as no Python changes are planned.
+- **Demo:** Walk through the three pages.
+
+### Sprint 17: Serving
+
+Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rely on.
+
+- **User stories:** As an integrating system, I get typed responses and clear errors. As a security lead, I can see who asked for what and when.
+- **Tasks:**
+  - Typed response models
+  - Rate limit
+  - JSON logs with a run or request ID; audit log
+  - `/ready`, security headers, `/docs` closed in production
+- **Done when:** Deliverable D13 is met.
+- **Test plan:** Contract, error, key and rate-limit tests; load test with 10 clients; no personal data in logs.
+- **Demo:** Load test report and an audit log extract.
+
+### Sprint 18: Operations
+
+Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
+
+- **User stories:** As a data owner, I am told when data or the model drifts. As an operator, I can restore last month's results.
+- **Tasks:**
+  - First monthly run on GitHub
+  - Drift checks on inputs, calibration and performance
+  - Compare predicted with actual exits after six months
+  - Rollback command
+  - Deploy the dashboard
+- **Done when:** Deliverable D14 is met. The owner approves each public step first.
+- **Test plan:** Planted drift must raise an alert; roll back and compare hashes; check the deployed page.
+- **Demo:** Live dashboard and a rollback.
+
+### Sprint 19: Handover
+
+Branch `sprint-19-handover`. **Goal:** Another team could take over.
+
+- **User stories:** As an operator, I can complete a run from the runbook alone.
+- **Tasks:**
+  - Runbook
+  - Final security scan and load test
+  - Case study with real figures and a note that the main data is simulated
+  - Complete the scope-of-work table with evidence
+  - Version tag
+- **Done when:** Deliverable D15 is met.
+- **Test plan:** Full suite including the slow test; runbook followed on a clean machine.
+- **Demo:** Final walkthrough.
+
+**Backlog:** time-to-promotion, time-to-hire alert, a Mobility & learning page, more dashboard filters.

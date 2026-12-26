@@ -1,8 +1,22 @@
 # Architecture
 
-Describes the system as built. Differences from the original design are in section 8.
+High-level design of the system as built. Differences from the original design are in section 8, and planned changes in section 9.
+Schemas, API and errors are in the [low-level design](low-level-design.md).
 
-## 1. Data flow
+## 1. System context and data flow
+
+```
+ HRIS · ATS · LMS · performance · survey · payroll          OPM · Montgomery County · Marin County
+        (simulated exports today)                                    (public data portals)
+                     │                                                         │
+                     ▼                                                         ▼
+        ┌──────────────────────────  People Analytics pipeline  ──────────────────────────┐
+        │              monthly batch, started by GitHub Actions or by hand               │
+        └──────┬──────────────┬───────────────┬────────────────┬────────────────┬────────┘
+               ▼              ▼               ▼                ▼                ▼
+           Dashboard     Report pack    GitHub issues   Power BI extracts      API
+          HR leaders   HR partners     HRIS data owner   Reporting team   Other systems
+```
 
 ```
  generator (seeded) ──► data/raw/*.csv, shaped like HRIS, ATS, LMS, performance, survey, payroll exports
@@ -18,7 +32,7 @@ Describes the system as built. Differences from the original design are in secti
         ▼
  kpis · hiring · models (attrition, survival, fairness, pay equity, mobility, forecast)
         ▼
- suppress    groups and counts of people under 10 are hidden before anything is written
+ suppress    small groups and counts are hidden before writing (open exceptions: data-governance.md, section 5)
         ▼
  data/outputs/   → Streamlit · FastAPI · HRBP pack (HTML) · alerts → GitHub issues
  data/powerbi/   → CSV extracts for Power BI
@@ -41,7 +55,7 @@ All code is in `src/pa/`.
 | `quality.py` | Data-quality checks and reconciliation; writes `dq_report.json` |
 | `kpis.py`, `kpis.yaml` | KPI catalogue: one definition, unit, owner and SQL per KPI |
 | `hiring.py` | Funnel and hiring-source quality |
-| `suppress.py` | Small-cell suppression, used by every output |
+| `suppress.py` | Small-cell suppression, used by the KPI, team, hiring, Power BI and federal outputs |
 | `models/attrition.py` | Quarterly snapshots, time split with embargo, baselines, model choice, team bands and their backtest |
 | `models/survival.py` | Discrete-time hazard, Cox with time-varying covariates, Kaplan-Meier retention |
 | `models/fairness.py` | Flag rate, recall and calibration by group with bootstrap intervals; proxy check |
@@ -80,7 +94,7 @@ All code is in `src/pa/`.
 ## 5. Deployment
 
 Nothing is deployed yet. The API has a Dockerfile, and the dashboard needs only `data/outputs/`, so it can run
-on Streamlit Community Cloud. Neither has been tested in its host. The CI workflow passes on GitHub;
+on Streamlit Community Cloud. The image was built and run locally on 26 December 2026 (1.39 GB, non-root). Neither has been tested in its host. The CI workflow passes on GitHub;
 the monthly workflow has not run there yet.
 
 ## 6. Tools considered and left out
@@ -113,3 +127,38 @@ the monthly workflow has not run there yet.
 | FastAPI on Cloud Run | FastAPI and Dockerfile, not deployed | Open item |
 | `.pbix` in the repository | CSV extracts, DAX measures and a build guide | Built by hand in Power BI Desktop; open item |
 | Requisition table for Power BI | KPI and funnel tables only | A filled requisition is one person's hire, and its agency fee reveals the salary |
+
+## 9. ML architecture and planned changes
+
+| Part | Today | Planned | Sprint |
+|---|---|---|---|
+| Data pipeline | Contracts, pseudonyms, quality gate | All-or-nothing publication; monthly window moves forward | 14 |
+| Feature store | Features are columns of `fct_employee_month` | None needed: one monthly batch model, no real-time features, one source for training and scoring | – |
+| Embedding store | None | None needed: no text or language model | – |
+| Training | Every run, fixed settings in code | Settings in `config/`; validation data separate from test data | 16 |
+| Model registry | None | Saved model and JSON manifest per run, with hashes of data, code and settings | 16 |
+| Serving | Batch: results are files, read by the dashboard and API | Same, with a smaller API image | 15, 17 |
+| Monitoring | Quality checks and alerts | Data drift, calibration and performance drift, compared with the reference run | 18 |
+| Feedback loop | None | Predicted exits are compared with actual exits six months later, by team; the result decides whether to retrain | 18 |
+| Rollback | None | Previous published results and model are kept and can be restored with one command | 18 |
+
+**Model versions: JSON manifest or MLflow?** The manifest was chosen. There is one model a month and one user, so a tracking server adds upkeep and
+no answer the manifest lacks. MLflow becomes worthwhile with several models or people.
+
+**Data versions: hashes or DVC?** Hashes were chosen. The main dataset is recreated from a seed, and the public files are cached with their versions. DVC becomes
+worthwhile when raw data is stored remotely and shared.
+
+## 10. Scaling up
+
+The workload is about 480,000 employee-months, processed in under a minute on a laptop. Nothing below is needed at this size.
+
+| If this happens | Then |
+|---|---|
+| 10 times the data | Same design; DuckDB and a larger machine. LightGBM and the bootstrap run on CPU cores; no GPU is needed |
+| 100 times the data, or many companies | Partition by company and run them in parallel; move the warehouse to a shared database |
+| Scores needed on demand | Load the saved model in the API; keep team-level output only |
+| Many API users | Run several copies of the container behind a load balancer: it holds no state. Add a shared cache and shared rate limiting |
+| Many dependent jobs | A scheduler such as Airflow, and a queue between steps |
+
+**Cost.** Today $0: GitHub Actions and Streamlit Community Cloud free tiers. No paid estimate is given, because it would depend on a provider and a price list
+that must be checked when needed.

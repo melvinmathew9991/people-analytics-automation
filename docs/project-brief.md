@@ -1,10 +1,13 @@
 # Project brief
 
-People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 25 December 2026
+People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 26 December 2026
 
-This is an independent project with no commissioning client. The company described below is simulated.
+This is an independent project with no commissioning client. It is designed for the target organisation below. The main dataset is simulated to match it.
 
-## 1. Problem
+## 1. Target organisation and problem
+
+A language-services company with about 8,000 employees, six business units (Language Services, Technology, Sales, Operations, Finance, People) and staff in eight
+countries: India, the UK, Germany, the US, Poland, Spain, the Netherlands and Singapore.
 
 HR leadership at a global company of about 8,000 people cannot get one trusted view of who is leaving, whether pay is
 equitable, and how many people each unit will need. Data sits in separate systems, monthly reports are assembled by hand, and
@@ -48,6 +51,7 @@ careful with personal data.
 
 ## 5. Acceptance criteria and results
 
+These were the criteria for sprints 0 to 10. Later work is accepted against the [scope of work](sow.md) and [success metrics](success-metrics.md).
 Results are for seed 42 unless stated; sources are in `data/outputs/`.
 
 | Measure | Target | Result | Met |
@@ -60,7 +64,7 @@ Results are for seed 42 unless stated; sources are in `data/outputs/`.
 | Fairness | Recall and flag-rate gaps with CIs; no protected feature | Reported; age gap is large on every seed | Yes |
 | Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 4 of 7 seeds | Partly |
 | Forecast | MASE < 1 against seasonal naive | ETS has about half the error of seasonal naive (2.26 against 4.44 on the one-step naive scale), but does not beat drift | Yes |
-| Privacy | No direct identifier in any output; no cell under 10 people | Tested | Yes |
+| Privacy | No direct identifier in any output; no cell under 10 people | No identifiers. Some small counts remain ([details](data-governance.md#5-suppression-rule)) | Partly |
 | Tests / coverage | ≥ 90% of `src/`, CI green | 98%; CI passes on GitHub | Yes |
 | Cost | $0 | $0 | Yes |
 
@@ -103,3 +107,31 @@ Results are for seed 42 unless stated; sources are in `data/outputs/`.
 | F23 | Real-data track: Fulton County positions and separations (planned) | 11 |
 
 Status by sprint is in the [project plan](project-plan.md).
+
+## 8. Main use cases
+
+| ID | As a… | I want to… | So that… |
+|---|---|---|---|
+| U1 | HR leader | see headcount, attrition and pay gaps on one page | I can brief the board from one set of numbers |
+| U2 | HR business partner | see which teams may lose people and why | I can plan conversations before people leave |
+| U3 | Compensation lead | see which job categories have a gap, and how certain it is | I know where a proper pay review is needed |
+| U4 | TA lead | compare hiring sources by cost and retention | I can move budget to sources that work |
+| U5 | HRIS data owner | see exactly which rows failed and why | I can correct them in the source system |
+| U6 | Data protection officer | see what is held, where and for how long | I can approve or stop the processing |
+
+## 9. Non-functional requirements
+
+| Area | Requirement |
+|---|---|
+| Speed | Full monthly run under 5 minutes; API 95th percentile under 500 ms in a local container |
+| Availability | Monthly batch: a failed run can be repeated the same day, and the previous results stay available. No uptime promise on free hosting |
+| Cost | $0 |
+| Privacy | The rules in [data governance](data-governance.md); team level only |
+| Security | The controls in [security](security.md) |
+| Reproducibility | Same data, settings and version give the same published figures |
+| Portability | Windows and Linux; Python 3.13; container for the API |
+| Maintainability | Strict types, at least 90% test coverage, one definition per KPI |
+
+## 10. Constraints
+
+One person, part time. Free tools only. Public or simulated data only. The Power BI file must be built by hand on Windows.

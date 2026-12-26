@@ -86,24 +86,30 @@ The report pack opens from `data/outputs/reports/index.html`.
 ## Privacy
 
 - Names, emails and raw IDs are removed when data is loaded.
-- Gender, age and nationality are never model inputs. They are used only to check fairness, pay and promotions.
-- Groups under 10 people, and counts of 1 to 9 people, are hidden in every output.
+- Gender, age and nationality are never model inputs. They are kept in a separate table; gender and age are read only for the fairness,
+  pay and promotion checks.
+- Groups under 10 people, and counts of 1 to 9 people, are hidden in the team, business-unit and Power BI outputs. Two gaps are open:
+  the federal tables show some small counts (from data the government already publishes), and a few small internal-hiring counts can be
+  worked out from a published rate. Both are being fixed: see [data governance](docs/data-governance.md#5-suppression-rule).
 - Person-level data stays on the machine that ran the pipeline. Only aggregates are in this repository.
 
 ## Status
 
-The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. Still open: the Power BI report file,
-the first scheduled monthly run, the Docker image build and deployment. Next is a fourth real-data track on Fulton County,
-Georgia's position and separation records. See [docs/project-plan.md](docs/project-plan.md).
+The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. The API's Docker image builds and runs locally.
+An audit in December 2026 found four critical gaps, which are fixed next: see the [risk register](docs/risk-register.md). Still open: the
+Power BI report file, the first monthly run on GitHub, deployment, and a real-data track on Fulton County, Georgia. See [docs/project-plan.md](docs/project-plan.md).
 
 ## Documents
 
 | Document | Contents |
 |---|---|
-| [Project brief](docs/project-brief.md) | Problem, scope, deliverables, acceptance criteria |
+| [Project brief](docs/project-brief.md) | Problem, users, requirements, results so far |
+| [Scope of work](docs/sow.md) · [Success metrics](docs/success-metrics.md) | Deliverables and acceptance criteria; targets fixed in advance |
 | [Project plan](docs/project-plan.md) | Sprints, status, what is next |
 | [Results](docs/results.md) | All findings with intervals and limits |
-| [Architecture](docs/architecture.md) · [Design](docs/design.md) | How it is built; what each output shows |
+| [Architecture](docs/architecture.md) · [Low-level design](docs/low-level-design.md) · [Design](docs/design.md) | How it is built; schemas and API; what each output shows |
+| [Data governance](docs/data-governance.md) · [Security](docs/security.md) | Data inventory, suppression, retention, law; threats and controls |
+| [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
 | [Handover guide](docs/handover.md) | Monthly operation, checks, troubleshooting |
 | [Model card](docs/model-card.md) · [DPIA](docs/dpia.md) | Attrition model use and limits; data protection assessment |
 | Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md) | Sources, licences, definitions, known problems |

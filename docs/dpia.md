@@ -22,7 +22,8 @@ advice and would need review by the organisation's DPO and legal team.
 - Direct identifiers (name, email, phone, national ID, date of birth) are dropped at ingestion.
 - IDs are replaced with keyed HMAC-SHA256 pseudonyms; the key is held outside the code repository.
 - Protected attributes are split into a restricted table and are never model features.
-- Published outputs are aggregated; groups under 10 people are suppressed.
+- Published outputs are aggregated; groups under 10 people are suppressed. Known exceptions are listed in
+  [data governance](data-governance.md#5-suppression-rule) and are fixed in sprint 14.
 - Attrition outputs are team-level only; no individual score is persisted or served.
 - No candidate scoring; hiring analytics is process-level.
 
@@ -30,7 +31,7 @@ advice and would need review by the organisation's DPO and legal team.
 
 | Risk | Likelihood | Impact | Control |
 |---|---|---|---|
-| Re-identification from small groups | Medium | High | Groups and counts of people under 10 hidden in every published table, plus a second cell where one blank could be worked out from the total; no table at one row per hire; cost per hire rounded, since agency fees reveal salary |
+| Re-identification from small groups | Medium | High | Groups and counts of people under 10 hidden in team, business-unit and Power BI tables ([exceptions](data-governance.md#5-suppression-rule)), plus a second cell where one blank could be worked out from the total; no table at one row per hire; cost per hire rounded, since agency fees reveal salary |
 | Model used to target individuals | Medium | High | No individual scores stored or served; model card states prohibited uses |
 | Unfair impact by gender or age | Medium | High | Fairness audit each run; recall, flag-rate and calibration gaps reported with CIs; age disparity documented |
 | Proxy discrimination | Medium | Medium | Proxy check (gender AUC from features 0.56); protected attributes excluded |

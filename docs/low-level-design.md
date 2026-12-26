@@ -1,0 +1,123 @@
+# Low-level design
+
+How the system works in detail, as built on 26 December 2026. Planned changes are marked with their sprint. The overview is in
+[architecture.md](architecture.md); screens and report content are in [design.md](design.md).
+
+## 1. Pipeline steps
+
+`python -m pa run` calls `cli.run()`, which runs these in order. Each step logs its name and time.
+
+| Step | Code | Reads | Writes | Stops the run when |
+|---|---|---|---|---|
+| generate | `generator.generate` | `SimConfig`, `Planted` | `raw/*.csv`, `ground_truth.json` | – |
+| ingest | `ingest.run` | `raw/` | `clean/*.parquet`, `restricted/`, `ingest_report.json` | A file or column is missing, or an identifier gets through |
+| warehouse | `warehouse.build` | `clean/`, `sql/*.sql` | `people.duckdb` | Any SQL file fails; the old warehouse is kept |
+| quality | `quality.run` | warehouse, ingest report | `dq_report.json` | Any of 9 checks fails |
+| kpis | `kpis.run` | warehouse, `kpis.yaml` | `kpi_unit_month.parquet` | A KPI definition or query is wrong |
+| hiring | `hiring.run` | warehouse | funnel and source-quality tables | – |
+| models | `cli.run_models` | warehouse, protected table | attrition, fairness, survival, pay, mobility, forecast files | A feature passes the leakage limit |
+| powerbi | `powerbi.export` | warehouse, outputs | `powerbi/*.csv` | An output holds person-level rows |
+| alerts | `alerts.run` | outputs | `alerts.json`, optional GitHub issues | – |
+| report | `hrbp_pack.render` | outputs | `outputs/reports/*.html` | KPI table is missing |
+
+**Sprint 14:** all steps write to a staging folder, which replaces the live one only after the last step succeeds. Today each step writes directly to the live folder.
+
+## 2. Modules
+
+Functions over classes; dataclasses hold settings and results.
+
+| Type | Module | Purpose |
+|---|---|---|
+| `SimConfig`, `Planted`, `Country` | `config` | Simulation settings and planted effects |
+| `Paths` | `cli` | Every data folder; `Paths.under(base)` redirects a whole run |
+| `Col` | `ingest` | One column's type, nullability and check |
+| `Simulator` | `generator` | Month-by-month company state |
+| `AttritionResult` | `models.attrition` | Metrics, in-memory test scores, team risk, importance |
+| `Alert` | `alerts` | Rule, severity, scope, message |
+| `FileRef` | `opm.source` | One federal file and its version |
+| `Period` | `marin` | One county file's columns, features and test start |
+
+Shared by several tracks: `suppress.py`, `models/common.py` (snapshots, bootstrap), `models/leakage.py`, `pay_equity.gap_estimate`, `forecast.evaluate`.
+
+## 3. Database schema
+
+One DuckDB file, rebuilt every run. Row counts are for seed 42.
+
+| Table | Rows | One row per | Main columns |
+|---|---|---|---|
+| `stg_*` (10 tables) | 6 to 196,055 | Source row | As in the cleaned files |
+| `int_spine` | 482,474 | Worker and month employed | `pid`, month, hire and termination dates |
+| `int_job_state` | 69,448 | Worker and change date | Organisation, job, pay, manager |
+| `int_promotions`, `int_manager_changes` | 16,101; 3,438 | Event | `pid`, `effective_date` |
+| `fct_employee_month` | 482,474 | Worker and month | Job, pay, compa-ratio, tenure, engagement, rating, training, entry and exit flags |
+| `fct_requisition` | 8,103 | Requisition | Dates, status, cost, days to fill, applications |
+| `fct_application` | 196,055 | Application | Source, stage reached, hired |
+| `mart_unit_month` | 2,880 | Team and month | Headcount, hires, exits, averages |
+| `mart_source_quality` | 6 | Hiring source | Retention and first rating |
+| `dim_date`, `dim_org`, `dim_job`, `dim_location` | 60; 48; 30; 8 | Dimension value | Labels and hierarchy |
+
+Every value in `fct_employee_month` is taken as of the month end, so no column sees the future. Protected attributes are never in this database.
+
+Federal track, separate file `opm.duckdb`: `stg_opm_stock`, `stg_opm_flows`, `ref_opm_series_category`, `mart_opm_dept_month`, `mart_opm_segment_month`.
+
+## 4. Published files
+
+| File in `data/outputs/` | One row per |
+|---|---|
+| `kpi_unit_month.parquet` | KPI, month, business unit: value, base, suppressed |
+| `attrition_team_risk.parquet` | Team: headcount, expected exits and rate, band, drivers |
+| `pay_equity.parquet` | Job category: raw and adjusted gap, interval, status |
+| `headcount_forecast.parquet`, `headcount_history.parquet` | Business unit and month |
+| `funnel_by_source.parquet`, `source_quality.parquet`, `retention_by_source.parquet` | Hiring source |
+| `fairness_groups.parquet`, `promotion_rates.parquet`, `survival_recovery.parquet`, `attrition_importance.parquet` | Group, cycle and gender, driver, feature |
+| `*.json` | Metrics, quality report, alerts, seed comparison |
+
+## 5. API
+
+Read-only. Data endpoints need the header `X-API-Key`.
+
+| Request | Response |
+|---|---|
+| `GET /health` (open) | `{"status": "ok", "data_quality_passed": true, "synthetic_data": true}` |
+| `GET /kpis` | Catalogue: `{"headcount": {"label", "definition", "unit", "better", "owner", "grain"}, …}` |
+| `GET /kpis/{business_unit}` | `{"business_unit", "month", "kpis": [{"kpi", "value", "value_last_year", "change"}]}` |
+| `GET /attrition-risk/{business_unit}` | `{"business_unit", "grain": "team", "teams": [{"org_unit", "headcount", "expected_exits_6m", "expected_rate_6m", "band", "top_drivers", "as_of"}]}` |
+
+`business_unit` is a unit name or `All`. Hidden values are `null`. No endpoint returns a person.
+
+| Status | Meaning |
+|---|---|
+| 401 | Key missing or wrong |
+| 404 | Unknown business unit |
+| 503 | No API key set on the server, last run failed its quality checks, or a file has not been produced |
+
+**Sprint 17:** typed response models, 429 for too many requests, `GET /ready`, and one audit log line per data request.
+
+## 6. Configuration
+
+| Setting | Where |
+|---|---|
+| Secrets and output folder | Environment: `PA_HMAC_KEY`, `PA_API_KEY`, `PA_OUTPUTS` |
+| Run options | Command line: `--base`, `--seed`, `--employees`, `--skip-models` and others |
+| Company structure, planted effects, minimum group size | `config.py` |
+| KPI definitions | `kpis.yaml` |
+| Model settings, split points, band limits | Constants in `models/attrition.py` |
+| Alert thresholds | Constants in `alerts.py` |
+
+**Sprint 16:** model settings, split rules and thresholds move to `config/`, and each run records the values it used.
+
+## 7. Errors and exit codes
+
+Each module raises its own error type naming the file, table or KPI at fault, for example `IngestError`, `WarehouseError`, `KPIError`, `LeakageError`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Unexpected failure or unreachable source |
+| 2 | Quality or leakage check stopped publication. In `pa run` a leakage failure returns 1 today |
+
+Downloads retry with growing waits and are written to a temporary file first, so an interrupted download is never used.
+
+## 8. Logging
+
+Standard Python logging to the console: time, level, step and duration. No personal data is logged. **Sprint 17** adds JSON logs with a run ID, and the API audit log.
