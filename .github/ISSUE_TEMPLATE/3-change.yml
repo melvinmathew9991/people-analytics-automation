@@ -1,0 +1,22 @@
+name: Change request
+description: Something new, or a change to the agreed scope
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What is needed, and who needs it?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it is done?
+    validations:
+      required: true
+  - type: input
+    id: deliverable
+    attributes:
+      label: Deliverable affected
+      description: See the scope of work, docs/sow.md.
+      placeholder: D13, or none

@@ -1,5 +1,7 @@
 # People Analytics & Automation
 
+[![CI](https://github.com/melvinmathew9991/people-analytics-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/melvinmathew9991/people-analytics-automation/actions/workflows/ci.yml)
+
 A monthly people analytics pipeline. It takes raw HR system exports, checks them, builds a warehouse, and
 publishes KPIs, team attrition risk, pay-equity checks and headcount forecasts as a dashboard, a report pack for
 HR business partners, alerts and Power BI extracts.
@@ -54,6 +56,18 @@ be replaced by the export from its HR system. See [docs/architecture.md](docs/ar
 
 Built with Python, DuckDB (SQL), pandas, scikit-learn, LightGBM, statsmodels, lifelines, Streamlit, FastAPI and GitHub Actions.
 
+## Skills shown
+
+| Area | What to look at |
+|---|---|
+| Data engineering | Column contracts, DuckDB star schema, quality checks: `src/pa/ingest.py`, `sql/`, `src/pa/quality.py` |
+| Machine learning | Time-based split, baselines, leakage screen, SHAP, survival models: `src/pa/models/` |
+| Statistics | Pay-gap regression, bootstrap intervals, forecast backtests, checks on seven seeds: [results](docs/results.md) |
+| Responsible AI and privacy | Fairness audit, pseudonyms, small-group rules: [responsible AI](docs/responsible-ai.md), [data governance](docs/data-governance.md) |
+| Software engineering | Strict types, 98% test coverage, CI, Docker, FastAPI: `tests/`, `.github/workflows/` |
+| Reporting | Streamlit dashboard, HTML report pack, DAX measures: `app/`, `src/pa/reports/`, `powerbi/` |
+| Delivery | [Scope of work](docs/sow.md), [success metrics](docs/success-metrics.md), [sprint plan](docs/project-plan.md), [risk register](docs/risk-register.md) |
+
 ## Run it
 
 Use Python 3.13, the version the lock files are built for.
@@ -98,6 +112,11 @@ The report pack opens from `data/outputs/reports/index.html`.
 The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. The API's Docker image builds and runs locally.
 An audit in December 2026 found four critical gaps, which are fixed next: see the [risk register](docs/risk-register.md). Still open: the
 Power BI report file, the first monthly run on GitHub, deployment, and a real-data track on Fulton County, Georgia. See [docs/project-plan.md](docs/project-plan.md).
+
+## Report a problem
+
+Check [known errors and fixes](docs/handover.md#when-something-fails), then open an issue: there are forms for errors, wrong figures and change
+requests. Report security or privacy problems privately, as described in the [security policy](.github/SECURITY.md).
 
 ## Documents
 

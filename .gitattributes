@@ -1,0 +1,9 @@
+# Same line endings on Windows and Linux, so files and hashes match on both
+* text=auto eol=lf
+*.parquet binary
+*.png binary
+*.pbix binary
+# Generated files: collapsed in pull requests
+*.lock linguist-generated=true
+data/outputs/** linguist-generated=true
+data/powerbi/** linguist-generated=true

@@ -1,0 +1,52 @@
+name: Error report
+description: A command, page or API request fails or behaves wrongly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste names, employee IDs, keys or rows of data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it fail?
+      options: [Pipeline, Models, Dashboard, API, Report pack, Power BI, Real-data tracks, Setup or CI]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you run?
+      placeholder: python -m pa run --employees 1500
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message
+      description: The last 20 lines are usually enough.
+      render: text
+  - type: input
+    id: code
+    attributes:
+      label: Exit code or HTTP status
+      placeholder: "2, or 503"
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Windows 11, Python 3.13, commit 04f871b
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report holds no personal data and no keys
+          required: true

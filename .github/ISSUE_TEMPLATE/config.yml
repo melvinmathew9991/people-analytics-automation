@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Known errors and fixes
+    url: https://github.com/melvinmathew9991/people-analytics-automation/blob/main/docs/handover.md#when-something-fails
+    about: Check this table first. It covers the common failures.
+  - name: Security problem
+    url: https://github.com/melvinmathew9991/people-analytics-automation/blob/main/.github/SECURITY.md
+    about: Do not open an issue. Read how to report it privately.

@@ -1,0 +1,35 @@
+name: Wrong data or result
+description: A figure looks wrong, or a small group is visible
+labels: [data-quality]
+body:
+  - type: markdown
+    attributes:
+      value: If a real person could be identified, do not open an issue. Follow the security policy instead.
+  - type: input
+    id: figure
+    attributes:
+      label: Which figure?
+      placeholder: Voluntary attrition, Sales, September 2026
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you see it?
+      placeholder: Dashboard, Overview tab
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it look wrong?
+      description: Give the value shown, the value you expected, and how you worked it out.
+    validations:
+      required: true
+  - type: dropdown
+    id: dataset
+    attributes:
+      label: Data
+      options: [Simulated company, US federal workforce, Montgomery County, Marin County]
+    validations:
+      required: true
