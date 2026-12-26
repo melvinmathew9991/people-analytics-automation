@@ -14,9 +14,10 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - Delivery documents: scope of work, success metrics, low-level design, data governance, security, responsible AI and risk register.
 - Sprint plan for the audit findings of 26 December 2026.
 - Issue forms, pull request template, security policy, and shared editor and line-ending settings.
-
 - `python -m pa run --through latest`: the monthly run now covers every month up to the latest full one. The default stays the seed 42 reference window.
 - Tests that search every published file for small counts, and that fail each pipeline step in turn.
+- Tests that recalculate every KPI from the raw exports, plant an error for every data-quality check, check that driver explanations add up, and open
+  every business unit on the dashboard.
 
 ### Fixed
 - A run publishes all of its results or none. Before, a failure after the quality checks left new KPIs beside old model results.

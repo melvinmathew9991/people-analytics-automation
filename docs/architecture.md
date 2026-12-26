@@ -108,10 +108,11 @@ the monthly workflow has not run there yet.
 
 - **Unit:** pseudonymisation, schema contract, suppression, leakage screen, bootstrap interval width, team-band
   backtest on known risk.
-- **Integration:** one small end-to-end run; headcount identity; warehouse equals generator; KPIs against an
-  independent calculation; no identifier past the boundary; no small cell in the exports.
+- **Integration:** one small end-to-end run; headcount identity; warehouse equals generator; all 10 KPIs
+  recalculated from the raw exports without the warehouse; dashboard figures equal the published ones for every business unit; no identifier past the boundary; no small cell in the exports.
 - **Offline:** downloads, GitHub issues and commands run against local fakes; real-data tracks on small made files.
-- **Negative controls:** a leaky feature must fail the screen; planted data defects must stop publication; a failed
+- **Models:** driver explanations add up to the model's score, for logistic regression and LightGBM; the pipeline works if LightGBM is chosen.
+- **Negative controls:** a leaky feature must fail the screen; each data-quality check must catch its own planted error and stop publication; a failed
   run must not serve or raise alerts on older results.
 - **Recovery (slow marker, not run in CI):** planted pay and promotion gaps recovered at full scale.
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -51,3 +53,47 @@ def test_missing_real_data_shows_how_to_run_it(monkeypatch, tmp_path: Path) -> N
     assert [i.value for i in at.info if "Not run yet" in i.value] == [
         f"Not run yet: `python -m pa {t}`." for t in ("opm", "mcg", "marin")
     ]
+
+
+# label on the page, KPI name, how the figure is written
+CARDS = [
+    ("Headcount (month end)", "headcount", "{:,.0f}"),
+    ("Voluntary attrition (rolling 12 months)", "voluntary_attrition_12m", "{:.1%}"),
+    ("Regretted attrition (rolling 12 months)", "regretted_attrition_12m", "{:.1%}"),
+    ("Internal fill rate (rolling 12 months)", "internal_fill_rate_12m", "{:.1%}"),
+    ("Time to fill (median days, filled in month)", "time_to_fill_days", "{:.0f}"),
+    ("Offer acceptance (rolling 12 months)", "offer_acceptance_12m", "{:.1%}"),
+    ("Cost per external hire (rolling 12 months, EUR)", "cost_per_hire_eur_12m", "€{:,.0f}"),
+    ("Engagement (latest survey score, 1-5)", "engagement", "{:.2f}"),
+]
+
+
+def test_every_business_unit_shows_its_published_figures(monkeypatch) -> None:
+    kpis = pd.read_parquet(OUTPUTS / "kpi_unit_month.parquet")
+    risk = pd.read_parquet(OUTPUTS / "attrition_team_risk.parquet")
+    now = kpis[kpis["month"] == kpis["month"].max()].set_index(["business_unit", "kpi"])["value"]
+    at = _app(monkeypatch, OUTPUTS)
+    units = sorted(kpis["business_unit"].unique())
+    assert len(units) == 7
+    blanks = 0
+    for unit in units:
+        next(s for s in at.sidebar.selectbox if s.label == "Business unit").set_value(unit).run()
+        assert not at.exception, unit
+        cards = {m.label: m.value for m in at.tabs[0].metric}
+        assert len(cards) == len(CARDS)
+        for label, kpi, style in CARDS:
+            value = now[unit, kpi]
+            blanks += pd.isna(value)
+            assert cards[label] == ("–" if pd.isna(value) else style.format(value)), (unit, kpi)
+        teams = at.tabs[1].dataframe[0].value
+        assert set(teams["org_unit"]) == set(risk.loc[(risk["business_unit"] == unit) | (unit == "All"), "org_unit"])
+    assert blanks  # hidden figures were on the page too, shown as a dash
+
+
+def test_a_failed_quality_report_is_shown(monkeypatch, tmp_path: Path) -> None:
+    out = tmp_path / "outputs"
+    shutil.copytree(OUTPUTS, out)
+    report = json.loads((out / "dq_report.json").read_text())
+    (out / "dq_report.json").write_text(json.dumps({**report, "passed": False}))
+    at = _app(monkeypatch, out)
+    assert not at.exception and any("failed its data-quality checks" in e.value for e in at.error)

@@ -81,7 +81,7 @@ export PYTHONPATH=src
 
 python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 101 tests, about 2 minutes, no network needed
+pytest                                  # 127 tests, about 2 minutes, no network needed
 ```
 
 On Python 3.11, install with `pip install -e ".[dev]"` instead.
