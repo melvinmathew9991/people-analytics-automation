@@ -30,10 +30,10 @@ Turn the working analytics pipeline into a product another team could install, r
 | ID | Deliverable | Accepted when | Sprint | Status |
 |---|---|---|---|---|
 | D1 | Delivery documents | This set is reviewed and merged | 12 | Done |
-| D2 | All-or-nothing publication | A run forced to fail at any step leaves the previous results complete and unchanged | 14 | In review |
-| D3 | Small-count protection | A test finds no count of 1 to 9 people, shown or derivable from a published rate and its base, in any output listed in [data governance](data-governance.md#5-suppression-rule) | 14 | In review |
-| D4 | Clean dependencies | The scan reports no advisory with an available fix; any other is assessed in [security](security.md) | 14 | In review |
-| D5 | Monthly run covers new months | A run in a later month adds that month; the seed 42 reference results are unchanged | 14 | In review |
+| D2 | All-or-nothing publication | A run forced to fail at any step leaves the previous results complete and unchanged | 14 | Done |
+| D3 | Small-count protection | A test finds no count of 1 to 9 people, shown or derivable from a published rate and its base, in any output listed in [data governance](data-governance.md#5-suppression-rule) | 14 | Done |
+| D4 | Clean dependencies | The scan reports no advisory with an available fix; any other is assessed in [security](security.md) | 14 | Done |
+| D5 | Monthly run covers new months | A run in a later month adds that month; the seed 42 reference results are unchanged | 14 | Done |
 | D6 | One-command setup | A clean Windows and a clean Linux machine reach a passing test suite with one documented command | 15 | Open |
 | D7 | Automated checks | CI runs lint, types, tests, dependency, secret and code scans, and builds and tests the image | 15 | Open |
 | D8 | Traceable, repeatable runs | Every run writes a manifest and saves its model; two runs with different secret keys give the same published figures | 16 | Open |

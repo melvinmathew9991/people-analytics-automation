@@ -29,6 +29,18 @@ No published value changed; cells were only hidden.
 - Team periods counted back from the latest month would have overlapped between releases, so one month could be worked out by subtraction. They now count from the first month.
 - Hiring rates for the latest three months are revised when a month is added, because an accepted offer counts only once the person joins. This is expected.
 
+## Tests added afterwards
+
+| Area | Before | Now |
+|---|---|---|
+| KPIs recalculated independently | 2 of 10 | 10 of 10, from the raw exports |
+| Data-quality checks shown to catch an error | 3 of 9 | 9 of 9 |
+| Driver explanations | Not checked | Add up to the model's score, for both model types |
+| Dashboard | Real-data tab | Also the main figures and teams for every business unit |
+
+No mistake was found in the published figures. To prove the tests can fail, a mistake was planted in each KPI, both explanation methods and the dashboard:
+all were caught. One area is not exercised: nobody in the simulated company joins and leaves in the same month.
+
 ## Not done
 
 - The monthly workflow has not been run on GitHub: planned for sprint 18, after approval.
