@@ -14,7 +14,9 @@ import duckdb
 
 from pa.config import CLEAN, OUTPUTS, SETTINGS, WAREHOUSE
 
-PAYROLL: dict[str, Any] = {k.removeprefix("payroll_"): v for k, v in SETTINGS["quality"].items()}
+_CFG: dict[str, Any] = SETTINGS["quality"]
+COMPA_LOW, COMPA_HIGH = float(_CFG["compa_low"]), float(_CFG["compa_high"])
+PAYROLL: dict[str, Any] = {k.removeprefix("payroll_"): v for k, v in _CFG.items() if k.startswith("payroll_")}
 
 CHECKS: dict[str, tuple[str, str]] = {
     "unique_worker": (
@@ -39,8 +41,8 @@ CHECKS: dict[str, tuple[str, str]] = {
         "SELECT pid, month FROM fct_employee_month WHERE org_unit IS NULL OR compa_ratio IS NULL",
     ),
     "compa_plausible": (
-        "Compa-ratios sit inside a plausible 0.5-1.6 band",
-        "SELECT pid, month, compa_ratio FROM fct_employee_month WHERE compa_ratio NOT BETWEEN 0.5 AND 1.6",
+        f"Compa-ratios sit inside a plausible {COMPA_LOW}-{COMPA_HIGH} band",
+        f"SELECT pid, month, compa_ratio FROM fct_employee_month WHERE compa_ratio NOT BETWEEN {COMPA_LOW} AND {COMPA_HIGH}",  # nosec B608 # numbers from settings
     ),
     "payroll_reconciles": (
         f"HRIS headcount at the payroll cut-off is within {PAYROLL['tolerance_share']:.1%} or {PAYROLL['tolerance_people']} people "

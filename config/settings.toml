@@ -9,6 +9,8 @@ rejected_days = 30                 # rows refused at ingestion
 model_months = 24                  # saved models and run manifests
 
 [quality]
+compa_low = 0.4                    # pay over the range midpoint; outside this band points to a wrong unit or currency,
+compa_high = 2.0                   # not to one well-paid person
 payroll_cutoff_day = 25            # people who join after this day are first paid the next month
 payroll_tolerance_share = 0.005    # allowed difference per legal entity: the larger of this share ...
 payroll_tolerance_people = 3       # ... and this many people

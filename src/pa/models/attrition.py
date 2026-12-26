@@ -182,6 +182,8 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> AttritionResult:
         "lightgbm_minus_logistic_pr_auc_ci": ci(p_lgb, p_logit),
     }
 
+    # everyone has the same base-rate score, so its "top 10%" would only reflect the order of the rows
+    metrics["models"]["base_rate"] |= {"recall_at_capacity": None, "precision_at_capacity": None}
     metrics["chosen_model"] = chosen
     metrics["selection_rule"] = "logistic unless LightGBM's PR-AUC gain over it on validation snapshots has a 95% CI above zero"
     metrics["selection"] = evidence
