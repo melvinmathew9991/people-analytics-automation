@@ -1,0 +1,121 @@
+# Data governance
+
+What data the project holds, why, who may use it and when it is deleted. The [DPIA](dpia.md) covers risks to people, and the data cards cover each source.
+This describes a design. It is not legal advice.
+
+## 1. Sources and licences
+
+| Source | Content | Terms | Data card |
+|---|---|---|---|
+| Simulated HR exports | Made-up workers, applicants, pay, surveys | Created by this project | [Synthetic](data-card-synthetic.md) |
+| US OPM Federal Workforce Data | Record-level federal workforce files, no person ID | US government work, generally public domain | [OPM](data-card-opm.md) |
+| Montgomery County, MD salaries | Pay, grade, gender; no names | No licence stated; aggregates only | [Montgomery](data-card-montgomery.md) |
+| Marin County, CA employee records | Masked ID, dates, exit reason, gender, ethnicity, age range | ODbL 1.0, attribution required | [Marin](data-card-marin.md) |
+
+## 2. Inventory and classification
+
+Classes: **public**, **internal**, **personal**, **sensitive**. The class is the one that would apply with real employees.
+
+| Data | Location | Class | In git |
+|---|---|---|---|
+| Raw exports: names, emails, phone, national ID, birth date | `data/raw/*.csv` | Sensitive | No |
+| Rejected rows, still with identifiers | `data/restricted/quarantine_*` | Sensitive | No |
+| Gender, birth year, nationality by pseudonym | `data/restricted/protected.parquet` | Sensitive | No |
+| Cleaned tables and warehouse, by pseudonym | `data/clean/`, `data/warehouse/` | Personal | No |
+| Marin and Montgomery County rows | `data/raw/marin/`, `data/raw/mcg/` | Personal (published by the counties) | No |
+| Federal counts by segment | `data/raw/opm/agg/` | Internal | No |
+| Published aggregates | `data/outputs/`, `data/powerbi/` | Internal; public here because simulated or already public | Yes |
+
+Pseudonymised data is still personal data: whoever holds the key can match a known ID to its pseudonym.
+
+## 3. Purpose and lawful basis
+
+| Purpose | Data used | Basis to confirm with a lawyer |
+|---|---|---|
+| Workforce reporting | Job, organisation, dates | India DPDP Act 2023: employment purposes (section 7(i)) or consent. GDPR: legitimate interests |
+| Team attrition risk | The above, plus pay, rating, survey, training | As above. Survey answers need a clear notice, because staff may expect them to be anonymous |
+| Pay equity | Pay, gender, job, country | GDPR: legal obligation where pay-transparency law applies |
+| Fairness checks | Gender, birth year | Confirm separately. Nationality is held but not used by any current analysis: remove it or justify it in sprint 16 |
+
+Data collected for one purpose is not reused for another without a new assessment.
+
+## 4. Minimisation and pseudonyms
+
+- Direct identifiers are dropped at ingestion, and a check fails the run if one gets through.
+- Worker, manager and candidate IDs become keyed HMAC-SHA256 pseudonyms. The key is kept outside the repository.
+- Protected attributes never enter the warehouse.
+- Federal files are reduced to counts and the original deleted on download.
+
+## 5. Suppression rule
+
+**Rule:** no published output shows a group of under 10 people or a count of 1 to 9 people, or lets one be worked out.
+
+| Output | Today | Sprint 14 |
+|---|---|---|
+| Team, business-unit and Power BI tables | Counts and groups hidden | Keep |
+| Rates in the KPI table | Hidden when the base is under 10. A small count can still be worked out as rate × base (8 cases in internal fill rate) | Hide or round |
+| Federal tables (`data/outputs/opm/`) | Hidden only when the headcount is under 10; counts of 1 to 9 leavers or joiners are shown, and so are headcounts of 1 to 9 | Hide |
+| Promotion, retention and fairness tables | No suppression step; current groups are all large | Apply the rule |
+| Marin County quality record | A few record counts under 10 (for example, 3 people with an unknown outcome) | Hide |
+
+The federal and county figures come from data those employers already publish, and the KPI figures are simulated, so no private person is exposed today. The
+rule still applies, because the same code would run on real staff.
+
+## 6. Retention and deletion
+
+| Data | Proposed limit | Status |
+|---|---|---|
+| Raw exports | Delete after a successful run, 30 days at most | Not built: sprint 16 |
+| Rejected rows | Delete once corrected, 30 days at most | Not built: sprint 16 |
+| Cleaned tables, warehouse, protected table | Current run and the one before | Overwritten each run; no history kept |
+| Saved models | 24 months; they hold no person-level rows | Not built: sprint 16 |
+| Published aggregates | Per HR policy | In git history |
+
+The time limits are proposals for the target organisation. It would replace them with its own HR retention policy.
+
+## 7. Access
+
+| Role | Raw and restricted | Warehouse | Published |
+|---|---|---|---|
+| Pipeline service account | Read, write | Read, write | Write |
+| HRIS data owner | Read | Read | Read |
+| Pay-equity and fairness analyst | Protected table only | Read | Read |
+| HR business partner, leadership | None | None | Read |
+| Data protection officer | On request, logged | On request, logged | Read |
+
+Locally this is one user's folder permissions. A real deployment needs separate storage and accounts for each role.
+
+## 8. Lineage
+
+```
+data/raw/*.csv ─► ingest.py ─► data/clean/*.parquet ─► sql/01–03 ─► people.duckdb ─► kpis, hiring, models ─► data/outputs/
+                     │                                                                                        │
+                     └─► data/restricted/ ─► fairness, pay equity, promotion ────────────────────────────────►┘
+data/outputs/ + warehouse ─► data/powerbi/        data/outputs/ ─► dashboard, API, report pack, alerts
+```
+
+From sprint 16 each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes.
+
+## 9. Rights of the people in the data
+
+| Right | How it would work |
+|---|---|
+| Notice | Privacy notice says what is analysed and that no individual score is produced |
+| Access | Recreate the person's pseudonym with the key and extract their rows |
+| Correction | Correct the source system; the next run rebuilds everything |
+| Erasure | Delete in the source system and rerun; published aggregates stay |
+| Complaint | Through the organisation's data protection officer |
+
+## 10. Alignment with law
+
+**India, DPDP Act 2023.** Designed to align with notice, purpose limits, minimisation, security safeguards, erasure and the rights above.
+**GDPR.** Covered as a design scenario, because the target organisation has EU staff. No EU personal data is processed here.
+
+For a lawyer to confirm before any real use:
+
+1. The lawful basis for each purpose, including consent for survey data.
+2. Whether the organisation is a Significant Data Fiduciary under the DPDP Act.
+3. Transfers of staff data between countries.
+4. Works council consultation in Germany and the Netherlands.
+5. Retention periods in each country.
+6. Whether published aggregates are truly anonymous.

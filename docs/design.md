@@ -69,9 +69,9 @@ One pack per business unit, HTML and PDF, 3–4 pages:
 
 Rule-based, raised as GitHub issues by the monthly run: unit 3-month attrition above its band; time-to-hire above threshold; any DQ check failing; pay-equity category newly above 5%. Each issue states the rule, the value, the threshold and the unit, with no individual data.
 
-## 6. API (optional)
+## 6. API
 
-`GET /health`, `GET /kpis/{unit}`, `GET /attrition-risk/{unit}` returning team-level risk band and top drivers. API key required. No endpoint returns a person.
+Requests, responses and status codes are in the [low-level design](low-level-design.md#5-api).
 
 ## 7. As built
 
@@ -80,7 +80,8 @@ Rule-based, raised as GitHub issues by the monthly run: unit 3-month attrition a
 - Streamlit has eight tabs: Overview, Attrition risk, Hiring, Pay equity, Workforce plan, Model
   evidence, Data quality, Real data (OPM, Montgomery County and Marin County aggregates; the
   business-unit filter does not apply there). Business-unit filter only; no person-level filter exists. Suppression is
-  applied before outputs are written (`src/pa/suppress.py`), so the app cannot show a small group.
+  applied before outputs are written (`src/pa/suppress.py`), so the app
+  shows only what those files hold (see [data governance](data-governance.md#5-suppression-rule) for the open exceptions).
 - The HRBP pack is one HTML page per business unit plus a company page: KPI tiles with year-on-year
   change and 24-month sparklines, alerts, team attrition outlook, headcount forecast, pay-equity
   flags. Print to PDF from the browser.

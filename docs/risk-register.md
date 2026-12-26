@@ -1,0 +1,38 @@
+# Risk register
+
+Reviewed at the end of every sprint. The owner of every risk is Melvin Mathew; the "role" column shows who would own it in a real organisation.
+Severity combines likelihood and impact.
+
+## Open audit findings (26 December 2026)
+
+| ID | Finding | Severity | Role | Action | Sprint |
+|---|---|---|---|---|---|
+| A1 | A run that fails after the quality checks leaves new KPIs beside old model results, and the API reports healthy. Reproduced | Critical | Data engineer | Publish everything together or nothing | 14 |
+| A2 | Counts of 1 to 9 appear in the federal tables, and 8 internal-hiring counts can be worked out from a published rate and its base | Critical | Data protection officer | Extend suppression and test for derivable counts | 14 |
+| A3 | `pillow` has 43 known advisories and `lightgbm` one | Critical | Security | Upgrade or assess | 14 |
+| A4 | The monthly run always simulates October 2021 to September 2026 | Critical | Data engineer | Move the window forward; keep seed 42 as a fixed reference | 14 |
+| A5 | Changing the secret key slightly changes model results (LightGBM PR-AUC 0.1026 or 0.1028) | High | Data scientist | Order rows independently of the pseudonym | 16 |
+| A6 | The model is chosen and reported on the same test data | High | Data scientist | Add validation data | 16 |
+| A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Manifest, saved models, monitoring | 16, 18 |
+| A8 | No rate limit or audit log on the API | High | Security | Add both | 17 |
+| A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Add retention and deletion | 16 |
+| A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Generate payroll separately, with its own errors | 16 |
+| A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | One-command setup on 3.13 | 15 |
+| A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Separate runtime dependencies | 15 |
+
+## Ongoing risks
+
+| ID | Type | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|---|
+| R1 | Technical | Moving the monthly window breaks the gap between training and test periods | Medium | High | Derive split dates from the window; test the gap |
+| R2 | Technical | `pillow` 13 conflicts with Streamlit | Medium | Medium | Document the exposure; wait for a compatible release |
+| R3 | Data | A public source changes layout or terms | Medium | Medium | Column checks stop the run; cached files; terms checked before each new use |
+| R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Real-data tracks; results described as recovery |
+| R5 | Security | A key is exposed | Low | High | Keys only in the environment; secret scan; replacement steps in [security](security.md#5-access-and-secrets) |
+| R6 | Security | Alerts about real teams are posted to a public repository | Low | High | Private repository required for real data; stated in the handover guide |
+| R7 | Delivery | One person does all the work and all the reviews | High | Medium | Small sprints; automated checks; written review notes |
+| R8 | Delivery | Free hosting limits rule out the API | Medium | Low | The tested container image is the deliverable |
+| R9 | Delivery | Scope grows | Medium | Medium | Change process in the [scope of work](sow.md#7-change-requests) |
+| R10 | Compliance | The output is used against an individual | Low | High | No individual scores exist; prohibited uses stated; human oversight |
+| R11 | Compliance | Documents are read as legal advice or certification | Medium | High | "Designed to align with" wording; list of points for a lawyer |
+| R12 | Compliance | Montgomery County data has no stated licence | Low | Medium | Aggregates only; attribution; check terms before wider reuse |
