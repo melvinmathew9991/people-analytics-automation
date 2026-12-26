@@ -31,28 +31,38 @@ def suppress(df: pd.DataFrame, size_col: str, value_cols: Iterable[str], min_cel
     return out
 
 
-def _second_blank(v: pd.Series, hidden: pd.Series, groups: Iterable[pd.Index]) -> pd.Series:
-    """Where a group has exactly one hidden count, hide its smallest visible one too (all of them when tied)."""
+def _hide_more(v: pd.Series, hidden: pd.Series, groups: Iterable[pd.Index], min_cell: int) -> pd.Series:
+    """Where a group has hidden counts, hide its smallest visible ones until they no longer give anything away.
+
+    The group's total may be public, so the sum of its hidden counts can be worked out: at least two must be hidden, and they
+    must add up to at least ``min_cell``. All tied counts go together. A zero adds nothing to the sum, so it is hidden only
+    when a single count is hidden and nothing but zeros is left: that at least hides whose count it is.
+    """
     hidden = hidden.copy()
     for idx in groups:
-        shown = v[idx][~hidden[idx] & v[idx].notna()]
-        if hidden[idx].sum() == 1 and len(shown):
+        x = v[idx]
+        while (n := int(hidden[idx].sum())) and (n == 1 or x[hidden[idx]].sum() < min_cell):
+            shown = x[~hidden[idx] & x.notna()]
+            if (shown > 0).any():
+                shown = shown[shown > 0]
+            elif n > 1 or shown.empty:
+                break
             hidden[shown.index[shown == shown.min()]] = True
     return hidden
 
 
 def suppress_counts(df: pd.DataFrame, cols: Iterable[str], within: list[str], min_cell: int = MIN_CELL) -> pd.DataFrame:
-    """Blank counts of people from 1 to ``min_cell`` - 1. Zero stays, so a blank always means a hidden count.
+    """Blank counts of people from 1 to ``min_cell`` - 1.
 
-    If a ``within`` group (say, the teams of one business unit) is left with exactly one blank, that count could
-    be worked out from the group's total, so its smallest visible count is blanked as well. Ties are all
+    The blanks of a ``within`` group (say, the teams of one business unit) could be worked out together from the group's total,
+    so its smallest visible counts are blanked as well until the blanks add up to at least ``min_cell``. Ties are all
     blanked: picking one would depend on row order, and two releases that picked differently would reveal both.
     """
     out = df.copy()
     groups = list(out.groupby(within, observed=True).groups.values())
     for col in cols:
         v = pd.to_numeric(out[col]).astype("float64")
-        out[col] = v.mask(_second_blank(v, v.between(1, min_cell - 1), groups))
+        out[col] = v.mask(_hide_more(v, v.between(1, min_cell - 1), groups, min_cell))
     return out
 
 
@@ -61,7 +71,7 @@ def small_parts(
 ) -> pd.DataFrame:
     """Which counts to hide when ``parts`` add up to at most ``total`` and the rows of a ``within`` group to a published sum.
 
-    Hides counts of 1 to ``min_cell`` - 1, a second count wherever one alone is hidden in a group, and the smallest
+    Hides counts of 1 to ``min_cell`` - 1, further counts while the hidden ones of a group add up to fewer than ``min_cell``, and the smallest
     visible part wherever the total less the visible parts would leave 1 to ``min_cell`` - 1 people.
     """
     cols = [total, *parts]
@@ -71,7 +81,7 @@ def small_parts(
     while True:
         before = int(hidden.to_numpy().sum())
         for c in cols:
-            hidden[c] = _second_blank(v[c], hidden[c], groups)
+            hidden[c] = _hide_more(v[c], hidden[c], groups, min_cell)
         shown = v[list(parts)].mask(hidden[list(parts)])
         left = v[total] - shown.sum(axis=1)
         exposed = left.between(1, min_cell - 1) & ~hidden[total]
@@ -86,13 +96,18 @@ def small_rates(rate: pd.Series, base: pd.Series, within: Sequence[pd.Series] = 
     """True where ``rate`` x ``base`` gives away 1 to ``min_cell`` - 1 people, on either side of the rate.
 
     An internal fill rate of 6% on 147 hires is 9 people; an acceptance rate of 95% on 100 offers is 5 refusals.
-    With ``within``, a group left with one hidden rate loses a second one, as in ``suppress_counts``.
+    With ``within``, further rates of a group are hidden as in ``suppress_counts``, for the counts on both sides.
     """
     count = (pd.to_numeric(rate).astype("float64") * pd.to_numeric(base).astype("float64")).round()
     rest = pd.to_numeric(base).astype("float64").round() - count
     hidden = count.between(1, min_cell - 1) | rest.between(1, min_cell - 1)
     if len(within):
-        hidden = _second_blank(count, hidden, list(count.groupby(list(within), observed=True).groups.values()))
+        groups = list(count.groupby(list(within), observed=True).groups.values())
+        before = -1
+        while (n := int(hidden.sum())) != before:
+            before = n
+            for side in (count, rest):
+                hidden = _hide_more(side, hidden, groups, min_cell)
     return hidden
 
 

@@ -46,3 +46,21 @@ all were caught. One area is not exercised: nobody in the simulated company join
 - The monthly workflow has not been run on GitHub: planned for sprint 18, after approval.
 - Earlier versions of the federal and county tables stay in the git history. The figures come from data those employers already publish.
 - Comparing two monthly releases can still show the change between them ([limits](../data-governance.md#5-suppression-rule)).
+
+## Added after sprint 11: a stricter second step
+
+26 December 2026 · Branch `sprint-14-small-count-rule`
+
+When one count in a group was hidden, the rule hid the next smallest too, so it could not be worked out from the total. That second count could be a zero, or
+two small counts could already be hidden, and the hidden cells could still add up to under 10 people. Now counts are hidden until the hidden ones add
+up to at least 10. For rates, this holds on both sides, for example those who left and those who stayed. If a group holds only one small count and zeros, all are hidden.
+
+| Newly blank in the seed 42 files | Old value |
+|---|---|
+| Hires, Operations, July 2023 (KPI table and its Power BI copy) | 18 |
+| Hires, Sales, July 2023 (KPI table and its Power BI copy) | 18 |
+| Regretted exits, Finance - IN, year to September 2023 (Power BI) | 10 |
+| Regretted exits, People - IN, year to September 2024 (Power BI) | 20 |
+
+No other published figure changed, and no hidden figure became visible. The real-data tables are unchanged. The old values remain in the git history; they
+describe simulated people.

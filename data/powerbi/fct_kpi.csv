@@ -1880,7 +1880,7 @@ hires,2023-03-01,Operations,18.0,1470.0,False
 hires,2023-04-01,Operations,24.0,1460.0,False
 hires,2023-05-01,Operations,15.0,1460.0,False
 hires,2023-06-01,Operations,12.0,1460.0,False
-hires,2023-07-01,Operations,18.0,1460.0,False
+hires,2023-07-01,Operations,,1460.0,True
 hires,2023-08-01,Operations,17.0,1460.0,False
 hires,2023-09-01,Operations,22.0,1470.0,False
 hires,2023-10-01,Operations,16.0,1470.0,False
@@ -2000,7 +2000,7 @@ hires,2023-03-01,Sales,15.0,1110.0,False
 hires,2023-04-01,Sales,23.0,1120.0,False
 hires,2023-05-01,Sales,,1110.0,True
 hires,2023-06-01,Sales,12.0,1110.0,False
-hires,2023-07-01,Sales,18.0,1120.0,False
+hires,2023-07-01,Sales,,1120.0,True
 hires,2023-08-01,Sales,24.0,1130.0,False
 hires,2023-09-01,Sales,15.0,1130.0,False
 hires,2023-10-01,Sales,,1130.0,True

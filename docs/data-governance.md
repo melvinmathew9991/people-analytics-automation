@@ -54,10 +54,10 @@ from a total and the other groups. Zero is shown. The code is in `src/pa/suppres
 
 | Output | What is done |
 |---|---|
-| Team, business-unit and Power BI tables | Small counts and groups hidden. If one alone is hidden in a group, a second is hidden too |
+| Team, business-unit and Power BI tables | Small counts and groups hidden. More are hidden until the hidden ones of a group add up to at least 10 |
 | KPI table | As above, and rates that give away a small count are hidden. The base is rounded to the nearest 10 |
 | Hiring, promotion and retention tables | Rates resting on 1 to 9 people, on either side of the rate, are hidden |
-| Fulton County tables | Exit counts hidden until the hidden ones add up to at least 10. The department outlook is a band, given from 50 filled posts |
+| Fulton County tables | Same rule for exit counts. The department outlook is a band, given from 50 filled posts |
 | Fairness tables and model metrics | Figures resting on 1 to 9 exits or flags are hidden, and so is a gap that uses one |
 | Federal tables | Same rule for headcount, joiners, leavers and their rates. The department-by-month table is no longer published: nothing used it, and most of the small counts were there |
 | County tables and quality records | Same rule |

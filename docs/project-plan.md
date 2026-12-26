@@ -127,7 +127,7 @@ Branch `sprint-16-data-modelling`. **Goal:** Results are repeatable, traceable a
 
 ### Sprint 11: Fulton County data
 
-**Status:** in review. See the [review note](reviews/sprint-11.md).
+**Status:** done. See the [review note](reviews/sprint-11.md).
 
 Branch `sprint-11-fulton-data`. **Goal:** The methods are tested on real vacancies and separations.
 

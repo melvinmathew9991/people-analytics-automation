@@ -121,10 +121,11 @@ def test_published_tables_are_aggregate_and_suppressed(marin_run) -> None:
 
 
 def test_small_departments_are_suppressed() -> None:
-    t = pd.DataFrame({"department": ["big"] * 40 + ["mid"] * 40 + ["tiny"] * 3, "pid": [str(i) for i in range(83)], "p": 0.5,
-                      "label": [1] * 20 + [0] * 20 + [1] * 4 + [0] * 36 + [1] * 3})  # fmt: skip
+    t = pd.DataFrame({"department": ["big"] * 40 + ["mid"] * 40 + ["tiny"] * 3 + ["next"] * 40, "pid": [str(i) for i in range(123)], "p": 0.5,
+                      "label": [1] * 20 + [0] * 20 + [1] * 4 + [0] * 36 + [1] * 3 + [1] * 12 + [0] * 28})  # fmt: skip
     d = marin.by_department(t)[0].set_index("department")
     assert d.loc["big", "observed_exits"] == 20 and pd.isna(d.loc["mid", "observed_exits"])
+    assert pd.isna(d.loc["next", "observed_exits"])  # the total is public, and 4 + 3 hidden exits are still under 10
     assert d.loc["tiny"].isna().all()
 
 
