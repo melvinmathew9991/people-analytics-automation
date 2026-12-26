@@ -1,4 +1,4 @@
-# Design — People Analytics & Automation Platform
+# Design
 
 Sections 2–6 are the original design. Section 7 says what was built and what was left out.
 
@@ -7,7 +7,7 @@ Sections 2–6 are the original design. Section 7 says what was built and what w
 - Answer the HR question first, then show the chart.
 - Every number carries its definition (help text in Streamlit, tooltip in Power BI, footnote in the pack).
 - Team-level only; any cell under 10 people shows "suppressed (n < 10)".
-- Synthetic-data banner on every page.
+- A synthetic-data notice on every page that shows the simulated company.
 - One colour meaning per colour: neutral blue for values, amber for "watch", red only for a breached threshold. Never colour by gender.
 
 ## 2. Streamlit app (main dashboard, public demo)
@@ -69,7 +69,7 @@ One pack per business unit, HTML and PDF, 3–4 pages:
 
 Rule-based, raised as GitHub issues by the monthly run: unit 3-month attrition above its band; time-to-hire above threshold; any DQ check failing; pay-equity category newly above 5%. Each issue states the rule, the value, the threshold and the unit, with no individual data.
 
-## 6. API (cut-line)
+## 6. API (optional)
 
 `GET /health`, `GET /kpis/{unit}`, `GET /attrition-risk/{unit}` returning team-level risk band and top drivers. API key required. No endpoint returns a person.
 
@@ -77,7 +77,6 @@ Rule-based, raised as GitHub issues by the monthly run: unit 3-month attrition a
 
 - Not built from the design above: a Mobility & learning page (internal fill rate is on Overview and the promotion gap on
   Model evidence); filters other than business unit; forecast intervals; the pack's written headline and PDF file.
-
 - Streamlit has eight tabs: Overview, Attrition risk, Hiring, Pay equity, Workforce plan, Model
   evidence, Data quality, Real data (OPM, Montgomery County and Marin County aggregates; the
   business-unit filter does not apply there). Business-unit filter only; no person-level filter exists. Suppression is

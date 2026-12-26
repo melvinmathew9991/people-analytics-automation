@@ -1,0 +1,55 @@
+# Handover guide
+
+How to run the pipeline each month, what to check, and what is still open.
+
+## Before the first run
+
+1. Install as described in the [README](../README.md#run-it).
+2. Set two secrets in `.env`: `PA_HMAC_KEY` and `PA_API_KEY`. Keep `PA_HMAC_KEY` the same between runs, or pseudonyms
+   will no longer match earlier ones. Store it outside the repository.
+3. For the scheduled run, add `PA_HMAC_KEY` as a GitHub Actions secret. It has not been set yet.
+
+## Monthly run
+
+The workflow `.github/workflows/monthly.yml` is scheduled for 03:17 UTC on the 2nd of each month and can also be started by
+hand. It runs the pipeline, opens a GitHub issue for each alert, and uploads the report pack and extracts. On current data,
+expect about 12 issues from the first run.
+
+To run it locally: `python -m pa run`.
+
+## What to check
+
+| Check | Where | Expected |
+|---|---|---|
+| Run finished | Exit code | 0. Code 2 means a data-quality check failed |
+| Data quality | `data/outputs/dq_report.json` | `passed` is true, 9 of 9 checks |
+| Headcount and attrition | Dashboard, Overview | In line with last month; explain any jump |
+| Model against baseline | `data/outputs/attrition_metrics.json` | Chosen model above tenure-only |
+| Fairness | Dashboard, Model evidence | Read the gaps with their intervals |
+| Alerts | `data/outputs/alerts.json` | Each one reviewed by the unit's HR business partner |
+
+## When something fails
+
+| Symptom | Cause and action |
+|---|---|
+| Exit code 2 | A quality check failed and new results were not published. Open `dq_report.json`, correct the source file, run again |
+| API returns 503 | The last quality report failed or is missing. Fix the data and re-run |
+| Dashboard shows a data-quality error | Same cause. Do not use the figures until a run passes |
+| Run stops on a leakage error | One feature predicts exits too well. Check that it holds no information from after the snapshot date |
+| Blank cells | Hidden because fewer than 10 people are involved. Blank does not mean zero |
+
+## Using real company data
+
+1. Replace the simulated export with files that match the column contracts in `src/pa/ingest.py`.
+2. Review the [DPIA](dpia.md) with the data protection officer before loading any real record.
+3. Recheck the model against its baselines and repeat the fairness audit. Results on simulated data do not carry over.
+4. Use team bands to start a conversation, never to make a decision about a person.
+
+## Open items
+
+- Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
+- Monthly workflow: not yet run on GitHub.
+- Docker image: not yet built. Dashboard and API: not yet deployed.
+- No saved model versions, drift monitoring, forecast intervals, time-to-promotion analysis or time-to-hire alert.
+
+The order of work is in the [project plan](project-plan.md).

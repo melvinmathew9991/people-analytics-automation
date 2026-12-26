@@ -1,20 +1,48 @@
-# Person-level data never leaves the machine that generated it
+# Person-level data never leaves the machine that produced it.
+# Aggregated outputs (data/outputs, data/powerbi) are committed on purpose.
 data/raw/
 data/clean/
 data/restricted/
 data/warehouse/
-# Published, aggregated outputs (data/outputs, data/powerbi) are committed for the public demo
+*.duckdb
+*.duckdb.wal
 
+# Secrets
 .env
-.venv/
+.env.*
+!.env.example
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# Python
+.venv*/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Test and tool caches
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
+.coverage.*
 htmlcov/
-*.egg-info/
-build/
-dist/
+
+# Editors, operating systems, temporary files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.log
+*.tmp
+
+# Local working notes
+Memory.md
+notes/
