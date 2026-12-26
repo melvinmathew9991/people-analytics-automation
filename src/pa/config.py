@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import os
 import secrets
+import tomllib
 import warnings
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -20,9 +22,22 @@ WAREHOUSE = DATA / "warehouse" / "people.duckdb"
 OUTPUTS = DATA / "outputs"
 POWERBI = DATA / "powerbi"
 FAILED_RUN = DATA / "failed_run"  # quality report of a run that was not published
+RUNS = DATA / "runs"  # one folder per published run: manifest and saved model
 SQL_DIR = ROOT / "sql"
+SETTINGS_FILE = ROOT / "config" / "settings.toml"
 
-MIN_CELL = 10  # small-cell suppression threshold; the rule is in suppress.py
+
+def load_settings(path: Path = SETTINGS_FILE) -> dict[str, Any]:
+    """Run and model settings. A smaller minimum group size than 10 is refused: it is a privacy promise, not a preference."""
+    settings = tomllib.loads(path.read_text(encoding="utf-8"))
+    if settings["privacy"]["min_cell"] < 10:
+        raise ValueError(f"{path}: privacy.min_cell must be 10 or more")
+    return settings
+
+
+SETTINGS = load_settings()
+
+MIN_CELL: int = SETTINGS["privacy"]["min_cell"]  # small-cell suppression threshold; the rule is in suppress.py
 REFERENCE_MONTHS = 60  # length of the frozen seed 42 reference run, October 2021 to September 2026
 
 

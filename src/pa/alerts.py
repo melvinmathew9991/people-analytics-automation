@@ -16,12 +16,13 @@ from typing import Any
 
 import pandas as pd
 
-from pa.config import OUTPUTS
+from pa.config import OUTPUTS, SETTINGS
 
 log = logging.getLogger(__name__)
 
-ATTRITION_RISE_PP = 0.02  # rolling 12-month voluntary attrition up 2 points year on year
-ENGAGEMENT_DROP = 0.15  # latest engagement down 0.15 on a 1-5 scale year on year
+ATTRITION_RISE_PP: float = SETTINGS["alerts"]["attrition_rise"]
+ENGAGEMENT_DROP: float = SETTINGS["alerts"]["engagement_drop"]
+HIGH: float = SETTINGS["attrition"]["band_high"]
 
 
 @dataclass
@@ -99,7 +100,7 @@ def evaluate(out: Path = OUTPUTS) -> list[Alert]:
                     "medium",
                     r["org_unit"],
                     f"Expected six-month voluntary exit rate {r['expected_rate_6m']:.1%} "
-                    f"(~{r['expected_exits_6m']:.0f} of {r['headcount']}), at least 1.25x the company "
+                    f"(~{r['expected_exits_6m']:.0f} of {r['headcount']}), at least {HIGH:g}x the company "
                     f"rate. Main drivers: {r['top_drivers']}. Suggested: HRBP review with the team lead.",
                 )
             )

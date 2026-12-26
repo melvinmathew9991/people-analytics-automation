@@ -2,5 +2,6 @@
 *
 !requirements-api.lock
 !src/
+!config/
 !data/outputs/
 **/__pycache__

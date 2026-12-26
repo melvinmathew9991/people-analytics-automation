@@ -140,7 +140,6 @@ def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
                 f". On past data, high teams lost {b['high']['observed_rate']:.1%} against "
                 f"{b['normal']['observed_rate']:.1%} for normal teams, so treat a band as a prompt to look, not a finding"
             )
-    fc_by_unit = data["fc_eval"].get("by_business_unit", {}) if data["fc_eval"] else {}
     written = []
     for unit in units:
         tiles = []
@@ -161,15 +160,11 @@ def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
                 }
             )
         risk: pd.DataFrame = data["risk"]
-        teams = risk if unit == "All" else risk[risk["business_unit"] == unit]
+        teams = risk if unit == "All" or risk.empty else risk[risk["business_unit"] == unit]
         teams = teams.head(12) if unit == "All" else teams
         fc: pd.DataFrame = data["forecast"]
         if not fc.empty:
-            fc = (
-                fc.groupby("month", as_index=False)["forecast_headcount"].sum()
-                if unit == "All"
-                else fc[fc["business_unit"] == unit]
-            )
+            fc = pd.DataFrame(data["fc_eval"]["company"]) if unit == "All" else fc[fc["business_unit"] == unit]
         alerts = [a for a in data["alerts"] if unit == "All" or a["scope"] == unit or str(a["scope"]).startswith(unit + " - ")]
         html = tmpl.render(
             unit=unit,
@@ -178,14 +173,17 @@ def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
             tiles=tiles,
             teams=teams.astype(object).where(teams.notna(), None).to_dict("records"),
             forecast=[
-                {"month": pd.Timestamp(r["month"]).strftime("%b %Y"), "value": f"{r['forecast_headcount']:,.0f}"}
+                {
+                    "month": pd.Timestamp(r["month"]).strftime("%b %Y"),
+                    "value": f"{r['forecast_headcount']:,.0f}",
+                    "range": f"{r['forecast_low']:,.0f} to {r['forecast_high']:,.0f}",
+                }
                 for r in fc.to_dict("records")
             ]
             if not fc.empty
             else [],
             pay_flags=data["pay"][data["pay"]["status"] == "flag"].to_dict("records") if not data["pay"].empty else [],
-            fc_wins=sum(v["ets_damped"] < v["naive"] for v in fc_by_unit.values()),
-            fc_units=len(fc_by_unit),
+            fc_eval=data["fc_eval"],
             alerts=alerts,
             dq=data["dq"],
             model_line=model_line,

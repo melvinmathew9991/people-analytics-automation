@@ -48,7 +48,7 @@ def snapshot_frame(db: Path = WAREHOUSE, horizon_months: int = 6) -> pd.DataFram
             JOIN stg_workers w USING (pid)
             CROSS JOIN last
             WHERE f.active_end
-            ORDER BY f.pid, f.month  -- fixed order: sampling and model fits must be reproducible
+            ORDER BY f.person_no, f.month  -- fixed order, whatever the key: sampling and model fits must be reproducible
         """).df()  # nosec B608 # a whole number from the code
     finally:
         con.close()
@@ -74,7 +74,7 @@ def cluster_bootstrap(
 ) -> tuple[float, float]:
     """95% percentile interval, resampling whole clusters (employees) with replacement."""
     rng = np.random.default_rng(seed)
-    codes, inverse = np.unique(groups, return_inverse=True)
+    inverse, codes = pd.factorize(groups)  # in order of appearance: sorting pseudonyms would depend on the secret key
     members = np.split(np.argsort(inverse, kind="stable"), np.cumsum(np.bincount(inverse))[:-1])
     vals = []
     for _ in range(n):

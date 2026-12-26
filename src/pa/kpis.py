@@ -12,6 +12,7 @@ from pa.suppress import round_base, small_rates, suppress, suppress_counts
 
 CATALOGUE = Path(__file__).with_name("kpis.yaml")
 
+# Averages are taken over decimals: adding floats in another order changes the last digit, so two runs would not match.
 # Views every KPI query can use. GROUPING SETS gives one row per business unit plus 'All'.
 VIEWS = """
 CREATE OR REPLACE TEMP VIEW bu_month AS
@@ -20,9 +21,9 @@ SELECT month, coalesce(business_unit, 'All') AS business_unit,
        count(*) FILTER (WHERE hired_in_month)                                AS hires,
        count(*) FILTER (WHERE exited_in_month AND exit_type = 'Voluntary')   AS voluntary_exits,
        count(*) FILTER (WHERE exited_in_month AND regretted_exit)            AS regretted_exits,
-       avg(engagement_score) FILTER (WHERE active_end)                       AS avg_engagement,
+       avg(engagement_score::DECIMAL(4, 1)) FILTER (WHERE active_end)        AS avg_engagement,
        count(engagement_score) FILTER (WHERE active_end)                     AS engaged_n,
-       avg(compa_ratio) FILTER (WHERE active_end)                            AS avg_compa_ratio
+       avg(compa_ratio::DECIMAL(6, 4)) FILTER (WHERE active_end)        AS avg_compa_ratio
 FROM fct_employee_month
 GROUP BY GROUPING SETS ((month, business_unit), (month));
 

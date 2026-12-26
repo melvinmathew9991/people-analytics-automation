@@ -125,7 +125,7 @@ def test_a_failure_at_any_step_leaves_the_previous_results(pipeline, monkeypatch
         shutil.copytree(src, dest)
     before, issues = _state(paths.outputs, paths.powerbi), []
     monkeypatch.setattr(alerts, "open_issues", lambda found, **k: issues.append(found))
-    monkeypatch.setattr(cli, "run_models", lambda p: _models(p))
+    monkeypatch.setattr(cli, "run_models", lambda p, _: (_models(p), None))
 
     def _models(p: cli.Paths) -> dict[str, object]:
         for module, name in STEPS[3:9]:

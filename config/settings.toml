@@ -1,0 +1,50 @@
+# Run and model settings. Each run records them in its manifest. Simulated company settings are in src/pa/config.py.
+
+[privacy]
+min_cell = 10                      # smallest group that may be shown; the code refuses anything lower
+
+[retention]
+raw_days = 30                      # raw exports are deleted after a successful run; this is the limit if none succeeds
+rejected_days = 30                 # rows refused at ingestion
+model_months = 24                  # saved models and run manifests
+
+[quality]
+payroll_cutoff_day = 25            # people who join after this day are first paid the next month
+payroll_tolerance_share = 0.005    # allowed difference per legal entity: the larger of this share ...
+payroll_tolerance_people = 3       # ... and this many people
+
+[leakage]
+gini_limit = 0.35                  # a single feature stronger than this stops the run until it is reviewed
+
+[attrition]
+snapshot_step = 3                  # one snapshot per quarter
+train_last_month = 36              # last training month of the 60-month reference window; moves on with longer windows
+embargo_months = 6                 # gap between fitting and scoring, equal to the outcome window
+validation_snapshots = 3           # last training snapshots, used only to choose the model
+capacity = 0.10                    # share of employees HR could hold a stay conversation with each quarter
+band_high = 1.25                   # team risk bands: predicted exit rate over the company's
+band_watch = 1.10
+
+[attrition.lightgbm]
+n_estimators = 400
+learning_rate = 0.03
+num_leaves = 15
+min_child_samples = 200
+subsample = 0.8
+subsample_freq = 1
+colsample_bytree = 0.8
+reg_lambda = 1.0
+verbose = -1
+
+[pay_equity]
+flag_gap = 0.05                    # adjusted gap that calls for a joint pay assessment
+
+[forecast]
+horizon = 6                        # months ahead
+first_origin = 36                  # months of history before the first scored backtest forecast
+first_calibration_origin = 24      # earlier backtest forecasts, used only to set the width of the first ranges
+interval_level = 0.80
+
+[alerts]
+attrition_rise = 0.02              # 12-month voluntary attrition up this much on a year ago (2 points)
+engagement_drop = 0.15             # engagement down this much on a year ago, on a 1-5 scale

@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements-api.lock .
 RUN pip install --no-cache-dir --no-compile --require-hashes -r requirements-api.lock
 COPY src/ src/
+COPY config/ config/
 COPY data/outputs/ data/outputs/
 ENV PYTHONPATH=/app/src PYTHONDONTWRITEBYTECODE=1 PA_OUTPUTS=/app/data/outputs PORT=8080
 RUN useradd --create-home appuser

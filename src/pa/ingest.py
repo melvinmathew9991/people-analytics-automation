@@ -30,7 +30,7 @@ DIRECT_IDENTIFIERS = {
     "Candidate_Name",
     "Candidate_Email",
 }
-PROTECTED = {"Gender", "Nationality"}
+PROTECTED = {"Gender"}
 ID_COLUMNS = {"Worker_ID", "Manager_ID", "Hired_Worker_ID"}
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[a-z]{2,}")
 _RAW_WORKER = re.compile(r"^W\d{6}$")
@@ -64,7 +64,6 @@ SCHEMAS: dict[str, dict[str, Col]] = {
         "Legal_Entity": Col("str"),
         "Location_Country": Col("str"),
         "Hire_Source": Col("str"),
-        "Nationality": Col("str"),
         "Date_of_Birth": Col("date"),
     },
     "hris_job_history.csv": {
@@ -241,6 +240,8 @@ def run(raw: Path = RAW, clean: Path = CLEAN, restricted: Path = RESTRICTED, key
     key = key or hmac_key()
     clean.mkdir(parents=True, exist_ok=True)
     restricted.mkdir(parents=True, exist_ok=True)
+    for old in restricted.glob("quarantine_*.csv"):
+        old.unlink()  # rows refused last time: this intake replaces them
     all_issues: list[dict[str, Any]] = []
     rows: dict[str, int] = {}
     for name in SCHEMAS:
@@ -262,7 +263,6 @@ def run(raw: Path = RAW, clean: Path = CLEAN, restricted: Path = RESTRICTED, key
                     "pid": [pseudonym(key, v) for v in typed["Worker_ID"]],
                     "gender": typed["Gender"].astype(str).to_numpy(),
                     "birth_year": typed["Date_of_Birth"].dt.year.to_numpy(),
-                    "nationality": typed["Nationality"].astype(str).to_numpy(),
                 }
             )
             prot.to_parquet(restricted / "protected.parquet", index=False)
@@ -271,7 +271,8 @@ def run(raw: Path = RAW, clean: Path = CLEAN, restricted: Path = RESTRICTED, key
             typed[col] = [pseudonym(key, v) for v in typed[col]]
         if "Candidate_ID" in typed.columns:
             typed["Candidate_ID"] = [pseudonym(key, v) for v in typed["Candidate_ID"]]
-        typed = typed.drop(columns=[c for c in typed.columns if c in DIRECT_IDENTIFIERS])
+        # an allow-list: identifiers and any column nobody asked for stop here
+        typed = typed[[c for c in typed.columns if c in SCHEMAS[name] and c not in DIRECT_IDENTIFIERS]]
         typed = typed.rename(columns={"Worker_ID": "pid", "Manager_ID": "manager_pid", "Hired_Worker_ID": "hired_pid"})
         typed.columns = [c.lower() for c in typed.columns]
         assert_no_identifiers(typed, stem)

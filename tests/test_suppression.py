@@ -22,6 +22,7 @@ NOT_PEOPLE = {
     "month_of_year", "job_level", "decile", "train_snapshots", "test_snapshots", "snapshots", "horizon_months", "seed", "seeds",
     "team_periods", "driver_signs_right", "driver_cis_covering", "grades_ci_excludes_zero", "grades", "grades_reported",
     "grades_suppressed", "ets_beats_naive_units", "units", "origins", "ambiguous_series", "failing_rows", "suppressed", "reported",
+    "fit_snapshots", "validation_snapshots", "pay_covered", "pay_reported",
 }  # fmt: skip
 # published rate -> the published number of people it is a share of
 RATES = {
@@ -64,6 +65,8 @@ def small_counts(outputs: Path, powerbi: Path) -> list[str]:
                 if (_small(k) | _small(n - k)).any():
                     found.append(f"{f.name}: {rate} x {base}")
     for f in outputs.rglob("*.json"):
+        if f.name == "manifest.json":
+            continue  # settings, versions and hashes; no result
         found += [f"{f.name}: {k}" for k, v in _whole(json.loads(f.read_text())) if 1 <= v < MIN_CELL and k not in NOT_PEOPLE]
     return found
 

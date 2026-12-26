@@ -26,7 +26,7 @@ log = logging.getLogger("pa")
 P = ParamSpec("P")
 R = TypeVar("R")
 # in the published folders but made by other commands or by hand: carried over when a run replaces the rest
-NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "stability.json", "*.pbix", "*.pbit", "*.md")
+NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "stability.json", "success_targets.json", "*.pbix", "*.pbit", "*.md")
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,7 @@ class Paths:
     outputs: Path = config.OUTPUTS
     powerbi: Path = config.POWERBI
     failed: Path = config.FAILED_RUN
+    runs: Path = config.RUNS
 
     @classmethod
     def under(cls, base: Path) -> Paths:
@@ -50,10 +51,11 @@ class Paths:
             d / "outputs",
             d / "powerbi",
             d / "failed_run",
+            d / "runs",
         )
 
     def make(self) -> None:
-        for p in (self.raw, self.clean, self.restricted, self.warehouse.parent):
+        for p in (self.raw, self.clean, self.restricted, self.warehouse.parent, self.runs):
             p.mkdir(parents=True, exist_ok=True)
 
 
@@ -82,15 +84,20 @@ def run(
     models: bool = True,
     create_issues: bool = False,
     key: bytes | None = None,
+    keep_raw: bool = False,
 ) -> dict[str, Any]:
-    from pa import alerts, generator, ingest, publish, warehouse
+    from pa import alerts, generator, ingest, manifest, publish, retention, warehouse
 
     paths.make()
     publish.recover(paths.outputs, paths.powerbi)  # first, in case the last run was cut off while publishing
+    manifest.settle(paths.runs, paths.outputs)
+    sim = (sim or config.SimConfig()) if generate else None
     summary: dict[str, Any] = {}
-    if generate:
-        truth = _step("generate")(generator.generate)(sim or config.SimConfig(), config.Planted(), paths.raw)
+    if sim:
+        truth = _step("generate")(generator.generate)(sim, config.Planted(), paths.raw)
         summary["generate"] = {"months": len(truth["monthly"]), "defects_injected": truth["defects"]}
+    present = [n for n in ingest.SCHEMAS if (paths.raw / n).exists()]  # ingestion reports a missing one
+    about = manifest.describe(sim, manifest.hashes(paths.raw, present))
     summary["ingest"] = {
         k: v for k, v in _step("ingest")(ingest.run)(paths.raw, paths.clean, paths.restricted, key).items() if k != "issues"
     }
@@ -98,7 +105,17 @@ def run(
     check_quality(paths, create_issues)
     summary["quality_passed"] = True
     with publish.staged(paths.outputs, paths.powerbi, keep=NOT_FROM_THIS_RUN) as (outputs, extracts):
-        found = build_results(replace(paths, outputs=outputs, powerbi=extracts), models, summary)
+        new = replace(paths, outputs=outputs, powerbi=extracts)
+        found = build_results(new, models, summary, manifest.pending(paths.runs, about["run_id"]))
+        about["model"] = summary.pop("saved_model", None)
+        about |= {"outputs": manifest.hashes(outputs), "powerbi": manifest.hashes(extracts)}
+        (outputs / manifest.NAME).write_text(json.dumps(about, indent=2))
+    summary["run_id"] = about["run_id"]
+    manifest.pending(paths.runs, about["run_id"]).mkdir(exist_ok=True)  # a run without models still keeps its manifest
+    manifest.settle(paths.runs, paths.outputs)
+    if not keep_raw:
+        summary["raw_files_deleted"] = len(retention.delete_raw(paths.raw))
+    retention.purge(paths.raw, paths.restricted, paths.runs)
     if paths.failed.exists():
         shutil.rmtree(paths.failed)  # the failure it describes is over
     if create_issues:
@@ -117,7 +134,7 @@ def check_quality(paths: Paths, create_issues: bool) -> None:
         raise PipelineError(f"data-quality checks failed: {failed}; nothing published, see {paths.failed}")
 
 
-def build_results(paths: Paths, models: bool, summary: dict[str, Any]) -> list[Alert]:
+def build_results(paths: Paths, models: bool, summary: dict[str, Any], run_folder: Path) -> list[Alert]:
     from pa import alerts, hiring, kpis, powerbi
     from pa.reports import hrbp_pack
 
@@ -125,7 +142,7 @@ def build_results(paths: Paths, models: bool, summary: dict[str, Any]) -> list[A
     _step("kpis")(kpis.run)(paths.warehouse, paths.outputs)
     _step("hiring")(hiring.run)(paths.warehouse, paths.outputs)
     if models:
-        summary["models"] = run_models(paths)
+        summary["models"], summary["saved_model"] = run_models(paths, run_folder)
     summary["powerbi"] = _step("powerbi export")(powerbi.export)(paths.warehouse, paths.outputs, paths.powerbi)
     found = _step("alerts")(alerts.run)(paths.outputs)
     summary["alerts"] = len(found)
@@ -133,7 +150,8 @@ def build_results(paths: Paths, models: bool, summary: dict[str, Any]) -> list[A
     return found
 
 
-def run_models(paths: Paths) -> dict[str, Any]:
+def run_models(paths: Paths, run_folder: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    from pa import manifest
     from pa.models import attrition, fairness, forecast, mobility, pay_equity, survival
     from pa.models.common import FEATURES, protected, snapshot_frame
 
@@ -141,6 +159,7 @@ def run_models(paths: Paths) -> dict[str, Any]:
     df = _step("attrition: features")(snapshot_frame)(db)
     res = _step("attrition: train and evaluate")(attrition.train_and_evaluate)(df)
     attrition.save(res, out)
+    saved = manifest.save_model(res.model, res.trained_on, run_folder)
     prot = protected(paths.restricted)
     fair = _step("fairness audit")(fairness.run)(res.test, df.loc[res.test.index, FEATURES], prot, out)
     surv = _step("survival")(survival.run)(db, out)
@@ -148,7 +167,7 @@ def run_models(paths: Paths) -> dict[str, Any]:
     mob = _step("mobility")(mobility.run)(prot, db, out)
     fc = _step("forecast")(forecast.run)(db, out)
     m = res.metrics
-    return {
+    summary = {
         "attrition_chosen": m["chosen_model"],
         "attrition_pr_auc": {k: round(v["pr_auc"], 4) for k, v in m["models"].items()},
         "gender_proxy_auc": fair["gender_proxy_auc"],
@@ -157,6 +176,7 @@ def run_models(paths: Paths) -> dict[str, Any]:
         "promotion_gap_ci_covers": mob["ci_covers_planted"],
         "forecast_best": fc["best_model"],
     }
+    return summary, saved
 
 
 def run_opm(args: argparse.Namespace) -> int:
@@ -202,11 +222,35 @@ def run_marin(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_verify(args: argparse.Namespace) -> int:
+    from pa import manifest
+
+    paths = Paths.under(args.base) if args.base else Paths()
+    try:
+        found = manifest.verify(paths.outputs, paths.powerbi, paths.runs)
+    except manifest.ManifestError as exc:
+        log.error("%s", exc)
+        return 1
+    print(json.dumps(found, indent=2))
+    return 1 if found["changed"] else 0
+
+
+def run_purge(args: argparse.Namespace) -> int:
+    from pa import retention
+
+    paths = Paths.under(args.base) if args.base else Paths()
+    print(json.dumps(retention.purge(paths.raw, paths.restricted, paths.runs, dry_run=args.dry_run), indent=2))
+    return 0
+
+
 def run_stability(args: argparse.Namespace) -> int:
-    from pa import stability
+    from pa import stability, targets
 
     try:
-        result = stability.run(args.seeds, args.jobs, args.employees)
+        if args.targets:
+            result = stability.run(targets.SEEDS, args.jobs, name="success_targets.json", check=targets.check)
+        else:
+            result = stability.run(args.seeds, args.jobs, args.employees)
     except stability.StabilityError as exc:
         log.error("%s", exc)
         return 1
@@ -229,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--defects", action="store_true", help="inject known data defects (negative control)")
     r.add_argument("--skip-generate", action="store_true", help="use the raw exports already in place")
     r.add_argument("--skip-models", action="store_true")
+    r.add_argument("--keep-raw", action="store_true", help="keep the raw exports; by default a successful run deletes them")
     r.add_argument("--create-issues", action="store_true", help="open a GitHub issue per alert (needs gh)")
     o = sub.add_parser("opm", help="real-data track: US federal workforce data from OPM (data.opm.gov)")
     o.add_argument("--start", default="2021-10", help="first month, YYYY-MM (default: same window as the synthetic run)")
@@ -239,8 +284,14 @@ def main(argv: list[str] | None = None) -> int:
     mc.add_argument("--skip-download", action="store_true", help="use the cached yearly files only; no network")
     ma = sub.add_parser("marin", help="real-data attrition check: Marin County, CA employee records")
     ma.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
+    v = sub.add_parser("verify", help="check the published files against their manifest and show where they came from")
+    v.add_argument("--base", type=Path, help="folder a run was written to instead of ./data")
+    pu = sub.add_parser("purge", help="delete raw exports, refused rows and saved runs that are past their time limit")
+    pu.add_argument("--base", type=Path, help="folder a run was written to instead of ./data")
+    pu.add_argument("--dry-run", action="store_true", help="list what would be deleted")
     s = sub.add_parser("stability", help="re-run the synthetic pipeline on several seeds and compare the findings")
     s.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2, 3, 4, 5, 6])
+    s.add_argument("--targets", action="store_true", help="run the ten seeds of docs/success-metrics.md and report each target")
     s.add_argument("--jobs", type=int, default=3, help="runs at the same time (each needs about 2 GB of memory)")
     s.add_argument("--employees", type=int, default=config.SimConfig.n_initial)
     args = parser.parse_args(argv)
@@ -254,6 +305,10 @@ def main(argv: list[str] | None = None) -> int:
         return run_marin(args)
     if args.cmd == "stability":
         return run_stability(args)
+    if args.cmd == "verify":
+        return run_verify(args)
+    if args.cmd == "purge":
+        return run_purge(args)
 
     paths = Paths.under(args.base) if args.base else Paths()
     try:
@@ -262,7 +317,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--through: {exc}")
     sim = replace(config.SimConfig(), seed=args.seed, n_initial=args.employees, months=months, inject_defects=args.defects)
     try:
-        summary = run(paths, sim, generate=not args.skip_generate, models=not args.skip_models, create_issues=args.create_issues)
+        summary = run(
+            paths,
+            sim,
+            generate=not args.skip_generate,
+            models=not args.skip_models,
+            create_issues=args.create_issues,
+            keep_raw=args.keep_raw,
+        )
     except PipelineError as exc:
         log.error("%s", exc)
         return 2

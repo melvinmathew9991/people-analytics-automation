@@ -5,6 +5,7 @@ data/clean/
 data/restricted/
 data/warehouse/
 data/failed_run/
+data/runs/
 # working folders of a run that is being published
 data/.*/
 data/.*.publishing

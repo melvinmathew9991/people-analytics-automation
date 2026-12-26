@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -46,16 +46,23 @@ def summarise(seed: int, out: Path) -> dict[str, Any]:
         "team_validation": att["team_validation"],
         "calibration_ratio_women": groups["Female"]["calibration_ratio"],
         "calibration_ratio_men": groups["Male"]["calibration_ratio"],
+        "chosen_minus_tenure": [round(x, 4) for x in att["chosen_minus_tenure_pr_auc_ci"]],
+        "highest_gini": max(att["leakage_gini"].values()),
         "gender_recall_gap": fair["gaps"]["gender_recall_female_minus_male"],
         "age_recall_gap": fair["gaps"]["age_recall_under30_minus_45plus"],
         "pay_flagged": pay["flagged"],
         "pay_planted": pay["planted_flag_categories"],
         "pay_ci_coverage": pay["ci_coverage_rate"],
+        "pay_reported": pay["reported"],
+        "pay_covered": sum(r["ci_covers_planted"] is True for r in pay["table"]),
         "driver_signs_right": sum(r["same_sign"] for r in surv["recovery"]),
         "driver_cis_covering": sum(r["ci_covers_planted"] for r in surv["recovery"]),
         "promotion_gap": mob["female_log_odds"],
         "promotion_ci_covers": mob["ci_covers_planted"],
-        "forecast_best": fc["best_model"],
+        "forecast_best": min(fc["mean_mase"], key=lambda k: float(fc["mean_mase"][k])),
+        "forecast_published": fc["published_model"],
+        "forecast_coverage": fc["intervals"]["coverage"],
+        "forecast_company_coverage": fc["intervals"]["company_coverage"],
     }
 
 
@@ -75,7 +82,14 @@ def pool_bands(rows: Sequence[dict[str, Any]]) -> dict[str, dict[str, float]]:
     return pooled
 
 
-def run(seeds: Sequence[int] = SEEDS, jobs: int = 3, employees: int = SimConfig.n_initial, out: Path = OUTPUTS) -> dict[str, Any]:
+def run(
+    seeds: Sequence[int] = SEEDS,
+    jobs: int = 3,
+    employees: int = SimConfig.n_initial,
+    out: Path = OUTPUTS,
+    name: str = "stability.json",
+    check: Callable[[Sequence[dict[str, Any]]], list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
     threads = str(max(1, (os.cpu_count() or 2) // (2 * jobs)))  # leave half the machine free
     env = {**os.environ, "OMP_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads}
 
@@ -91,6 +105,8 @@ def run(seeds: Sequence[int] = SEEDS, jobs: int = 3, employees: int = SimConfig.
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         rows = list(pool.map(one, seeds))
     result = {"seeds": list(seeds), "employees": employees, "team_bands_pooled": pool_bands(rows), "runs": rows}
+    if check:
+        result = {"targets": check(rows), **result}
     out.mkdir(parents=True, exist_ok=True)
-    (out / "stability.json").write_text(json.dumps(result, indent=2))
+    (out / name).write_text(json.dumps(result, indent=2))
     return result

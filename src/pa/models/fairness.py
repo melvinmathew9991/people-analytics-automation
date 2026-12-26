@@ -19,11 +19,11 @@ from sklearn.model_selection import cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
-from pa.config import MIN_CELL, OUTPUTS
+from pa.config import MIN_CELL, OUTPUTS, SETTINGS
 from pa.models.common import FEATURES, age_band, cluster_bootstrap
 from pa.suppress import is_small
 
-CAPACITY = 0.10
+CAPACITY: float = SETTINGS["attrition"]["capacity"]
 
 
 def group_table(scored: pd.DataFrame, group: str) -> pd.DataFrame:
