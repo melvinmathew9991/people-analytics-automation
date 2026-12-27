@@ -11,7 +11,7 @@
 | Load test | 95th percentile 25 ms in the container; target under 500 ms | Below |
 | Full suite with the slow test | Passed | 271 tests in CI on Windows and Linux; the slow full-scale test on one laptop |
 | Case study | Written from the published results | [Case study](../case-study.md) |
-| Scope-of-work table with evidence | Open | |
+| Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI and the version tag are open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
 | Version tag | Open | |
 
 ## Load test
