@@ -3,7 +3,8 @@
 People Analytics & Automation · Owner: Melvin Mathew · Version 1, 26 December 2026
 
 An independent project, run to client-delivery standards. No client commissioned it. It is designed for the target organisation in
-the [project brief](project-brief.md), and its main dataset is simulated.
+the [project brief](project-brief.md), and has two parts: findings from six real public sources, and a monthly HR reporting
+product shown on a simulated company.
 
 ## 1. Objective
 
@@ -15,7 +16,8 @@ Turn the working analytics pipeline into a product another team could install, r
 - One-command setup on Windows and Linux, automated checks, and a tested container image.
 - Traceable runs: input hashes, configuration, code version and saved model for every run.
 - Monitoring, rollback and a runbook.
-- A real-data track on Fulton County positions and separations, and a Power BI report file.
+- Real-data tracks on Fulton County positions and separations, the federal employee survey and federal job announcements.
+- A Power BI report file.
 
 ## 3. Out of scope
 
@@ -43,7 +45,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | D12 | Power BI report | Every card equals the SQL value for the same filter | 13 | Open |
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Done |
 | D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Open |
-| D16 | Real data first | Survey scores match the published ones; both new models are tested on a later period; the simulated company is confined to one labelled tab | 19 | Built, in review |
+| D16 | Real data first | Survey scores match the published ones; both new models are tested on a later period; the simulated company is confined to one labelled tab | 19 | Done |
 | D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 20 | Open |
 
 ## 5. Milestones

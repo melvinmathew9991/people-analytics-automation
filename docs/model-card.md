@@ -1,5 +1,8 @@
 # Model card: six-month voluntary attrition (team level)
 
+This card covers the model of the monthly product, which runs on the simulated company. The models trained on real records are described in the
+[Marin](data-card-marin.md), [employee survey](data-card-fevs.md) and [job announcement](data-card-usajobs.md) data cards, with results in [results](results.md).
+
 ## Purpose and use
 
 Estimates, for each team, how many people are likely to leave voluntarily in the next six months

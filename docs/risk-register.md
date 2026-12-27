@@ -28,7 +28,7 @@ Severity combines likelihood and impact.
 | R1 | Technical | Moving the monthly window breaks the gap between training and test periods | Low | High | Split dates follow the window; the gap is tested for windows of 60 to 99 months |
 | R2 | Technical | A new `pillow` or `lightgbm` advisory, or use of a feature they affect | Medium | Medium | Assessment in [security](security.md); scan on every pull request and every Monday |
 | R3 | Data | A public source changes layout or terms | Medium | Medium | Column checks stop the run; cached files; terms checked before each new use |
-| R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Real-data tracks; results described as recovery |
+| R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Dashboard and README lead with real data; simulated results described as recovery |
 | R5 | Security | A key is exposed | Low | High | Keys only in the environment; secret scan; replacement steps in [security](security.md#5-access-and-secrets) |
 | R6 | Security | Alerts about real teams are posted to a public repository | Low | High | Private repository required for real data; stated in the handover guide |
 | R7 | Delivery | One person does all the work and all the reviews | High | Medium | Small sprints; automated checks; written review notes |

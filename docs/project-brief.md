@@ -1,10 +1,14 @@
 # Project brief
 
-People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 26 December 2026
+People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 27 December 2026
 
-This is an independent project with no commissioning client. It is designed for the target organisation below. The main dataset is simulated to match it.
+This is an independent project with no commissioning client. It has two parts:
 
-## 1. Target organisation and problem
+- **Findings from real data.** Six public sources on US federal and county employees: workforce, attrition, engagement, hiring, vacancies and pay equity.
+- **A monthly HR reporting product,** designed for the target organisation below. It runs on a simulated company of that kind, because no employer publishes pay,
+  managers, engagement, hiring and exits for the same people.
+
+## 1. Target organisation and problem (monthly product)
 
 A language-services company with about 8,000 employees, six business units (Language Services, Technology, Sales, Operations, Finance, People) and staff in eight
 countries: India, the UK, Germany, the US, Poland, Spain, the Netherlands and Singapore.
@@ -30,15 +34,15 @@ careful with personal data.
 
 | Deliverable | Where | Status |
 |---|---|---|
+| Findings and models on six real public sources | Dashboard, [Results](results.md) | Delivered |
 | Automated pipeline from HR exports to a checked warehouse | `python -m pa run` | Delivered |
 | KPI catalogue with one definition per metric | `src/pa/kpis.yaml` | Delivered |
 | Team-level attrition model with drivers, leakage screen and fairness audit | [Model card](model-card.md) | Delivered |
 | Pay-equity check against the EU directive's 5% rule | Dashboard, report pack | Delivered |
 | Promotion, internal hiring and transfer analysis | Dashboard | Delivered, without time-to-promotion |
 | Headcount forecast per business unit | Dashboard | Delivered |
-| Dashboard, monthly report pack, alerts and API | `app/`, `src/pa/` | Built, not deployed |
+| Dashboard, monthly report pack, alerts and API | `app/`, `src/pa/` | Built; dashboard deployed, API not deployed |
 | Power BI report | [Build guide](../powerbi/README.md) | Extracts and measures ready; report file open |
-| Tests of the methods on real public records | [Results](results.md) | Three tracks delivered, a fourth planned |
 | Data protection assessment, model and data cards, handover guide | `docs/` | Delivered |
 
 ## 4. Out of scope
@@ -52,7 +56,7 @@ careful with personal data.
 ## 5. Acceptance criteria and results
 
 These were the criteria for sprints 0 to 10. Later work is accepted against the [scope of work](sow.md) and [success metrics](success-metrics.md).
-Results are for seed 42 unless stated; sources are in `data/outputs/`.
+Results are for the simulated company (seed 42) unless stated; sources are in `data/outputs/`.
 
 | Measure | Target | Result | Met |
 |---|---|---|---|
@@ -135,4 +139,4 @@ Status by sprint is in the [project plan](project-plan.md).
 
 ## 10. Constraints
 
-One person, part time. Free tools only. Public or simulated data only. The Power BI file must be built by hand on Windows.
+One person, part time. Free tools only. Real public records, and simulated data for the monthly product. The Power BI file must be built by hand on Windows.

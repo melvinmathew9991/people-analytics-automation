@@ -188,7 +188,7 @@ Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 
 ### Sprint 19: Real data first
 
-**Status:** built, in review. See the [review note](reviews/sprint-19.md).
+**Status:** done. See the [review note](reviews/sprint-19.md).
 
 Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data first.
 
