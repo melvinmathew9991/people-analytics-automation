@@ -5,7 +5,7 @@
 How public employers hire, keep and pay people, from real public records: a dashboard, three models tested on later data, and a monthly pipeline that
 turns HR system exports into KPIs, team attrition risk, pay-equity checks, forecasts, a report pack, alerts and Power BI extracts.
 
-**[Open the live dashboard](https://people-analytics-automation.streamlit.app/)**
+**[Open the live dashboard](https://people-analytics-automation.streamlit.app/)** · **[Read the case study](docs/case-study.md)**
 
 Independent project by Melvin Mathew. Started 14 October 2026. Not affiliated with the organisations whose data it uses.
 
@@ -152,6 +152,7 @@ requests. Report security or privacy problems privately, as described in the [se
 | [Architecture](docs/architecture.md) · [Low-level design](docs/low-level-design.md) · [Design](docs/design.md) | How it is built; schemas and API; what each output shows |
 | [Data governance](docs/data-governance.md) · [Security](docs/security.md) | Data inventory, suppression, retention, law; threats and controls |
 | [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
+| [Case study](docs/case-study.md) | The question, findings, what could be predicted, limits: two pages |
 | [Runbook](docs/runbook.md) | Set-up, monthly run, checks, troubleshooting, rollback |
 | [Handover guide](docs/handover.md) | What a new owner takes over, using real data, open items |
 | [Model card](docs/model-card.md) · [DPIA](docs/dpia.md) | Attrition model use and limits; data protection assessment |

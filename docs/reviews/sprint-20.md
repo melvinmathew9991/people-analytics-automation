@@ -10,7 +10,7 @@
 | Security scan | No new finding. Two known advisories, both without a fix and assessed | [Security](../security.md#6-scan-results-27-december-2026) |
 | Load test | 95th percentile 25 ms in the container; target under 500 ms | Below |
 | Full suite with the slow test | Passed | 271 tests in CI on Windows and Linux; the slow full-scale test on one laptop |
-| Case study | Open | |
+| Case study | Written from the published results | [Case study](../case-study.md) |
 | Scope-of-work table with evidence | Open | |
 | Version tag | Open | |
 
