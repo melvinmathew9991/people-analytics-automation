@@ -5,7 +5,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
-- The dashboard opens on real data. The simulated company has one labelled tab, Product demo. Plain names, alerts grouped by type, one light theme, and model statistics in sections that open on a click.
+- The dashboard opens on real data. The simulated company has one labelled tab, Product demo. Plain names, alerts grouped by type, one dark theme, and model statistics in sections that open on a click.
 - The API's `/docs` page is closed unless `PA_API_DOCS=1`, and an address may send 120 requests a minute (`PA_RATE_LIMIT`).
 - The API logs JSON, with one audit line per data request.
 - Files past their time limit are deleted after a failed run too.
