@@ -61,8 +61,9 @@ def delta(v: object, unit: str) -> str | None:
     return f"{100 * v:+.1f} pts" if unit == "rate" else f"{v:+,.2f}" if unit in ("score", "ratio") else f"{v:+,.0f}"
 
 
-GREY, RED = "#9c9c9c", "#dc3c3d"  # for comparison; only for a breached limit
-BLUE = "#257de0"  # the one neutral series colour; real-data charts never colour by gender or group
+GREY, RED = "#9c9c9c", "#f0605f"  # for comparison; only for a breached limit
+BLUE = "#4a9bf5"  # the one neutral series colour; real-data charts never colour by gender or group
+TEXT = "#e8ebef"  # labels inside charts; the same as textColor in .streamlit/config.toml
 OPM_LABELS = {
     "headcount": "Headcount",
     "quit_rate_12m": "Quit rate (rolling 12 months)",
@@ -535,7 +536,7 @@ def bars(d: pd.DataFrame, y: str, x: str, order: list[str] | str, fmt_: str, tit
     )
     return (
         base.mark_bar(color=BLUE, cornerRadiusEnd=4, size=20)
-        + base.mark_text(align="left", dx=6, color="#191919").encode(text=alt.Text(f"{x}:Q", format=fmt_))
+        + base.mark_text(align="left", dx=6, color=TEXT).encode(text=alt.Text(f"{x}:Q", format=fmt_))
     ).properties(height=alt.Step(32))
 
 
@@ -606,7 +607,7 @@ def survey_view() -> None:
     long["who"] = long["who"].map({"looking_if_bad": "Rated low", "looking_if_good": "Rated high"})
     order = [TOPICS[t] for t in topics["topic"]]
     base = alt.Chart(long).encode(y=alt.Y("topic:N", sort=order, title=None, axis=alt.Axis(labelLimit=260)))
-    line = base.mark_line(color="#d0d0d0", strokeWidth=2).encode(x="share:Q", detail="topic:N")
+    line = base.mark_line(color="#4b5563", strokeWidth=2).encode(x="share:Q", detail="topic:N")
     dots = base.mark_circle(size=110, opacity=1).encode(
         x=alt.X(
             "share:Q",
@@ -1118,7 +1119,7 @@ def demo_view() -> None:
                     tooltip=[alt.Tooltip("stage:N"), alt.Tooltip("n:Q", title="people", format=",.0f")],
                 )
             )
-            labels = bars.mark_text(align="left", dx=6, color="#191919").encode(text=alt.Text("n:Q", format=",.0f"))
+            labels = bars.mark_text(align="left", dx=6, color=TEXT).encode(text=alt.Text("n:Q", format=",.0f"))
             st.altair_chart((bars + labels).properties(height=alt.Step(36)), width="stretch")
             st.markdown(f"**Compare sources, {year}**")
             table(
