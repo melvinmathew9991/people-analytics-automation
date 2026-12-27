@@ -5,6 +5,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
+- The dashboard opens on real data. The simulated company has one labelled tab, Product demo. Plain names, alerts grouped by type, one light theme, and model statistics in sections that open on a click.
 - The API's `/docs` page is closed unless `PA_API_DOCS=1`, and an address may send 120 requests a minute (`PA_RATE_LIMIT`).
 - The API logs JSON, with one audit line per data request.
 - Files past their time limit are deleted after a failed run too.
@@ -23,6 +24,8 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - API: typed responses, `GET /ready`, security headers and a request ID on every response.
 - `python -m pa --json-logs run`: one JSON object per log line, with the run ID.
 - `python scripts/load_test.py`: load test with 10 clients at once, also run against the API image in CI.
+- `python -m pa fevs`: engagement and intention to leave from the US federal employee survey, checked against the published scores, with a model tested on the next survey.
+- `python -m pa usajobs`: US federal job announcements and their outcome, with a model tested on the following year.
 - `python -m pa fulton`: real-data track on Fulton County, Georgia vacancies and separations, reconciled to the county's own figures, with a dashboard view.
 - Handover guide and changelog.
 - Delivery documents: scope of work, success metrics, low-level design, data governance, security, responsible AI and risk register.

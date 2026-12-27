@@ -12,6 +12,8 @@ This describes a design. It is not legal advice.
 | Montgomery County, MD salaries | Pay, grade, gender; no names | No licence stated; aggregates only | [Montgomery](data-card-montgomery.md) |
 | Marin County, CA employee records | Masked ID, dates, exit reason, gender, ethnicity, age range | ODbL 1.0, attribution required | [Marin](data-card-marin.md) |
 | Fulton County, GA positions and separations | Posts by week; exit date, reason, department; no names, pay or titles | CC BY 4.0, attribution required | [Fulton](data-card-fulton.md) |
+| US federal employee survey | Anonymous answers, agency, broad personal groups | US government work, public domain | [Survey](data-card-fevs.md) |
+| US federal job announcements | Announcements, number of applications, outcome; nothing about applicants | US government, public access | [Announcements](data-card-usajobs.md) |
 
 ## 2. Inventory and classification
 
@@ -24,6 +26,8 @@ Classes: **public**, **internal**, **personal**, **sensitive**. The class is the
 | Gender, birth year by pseudonym | `data/restricted/protected.parquet` | Sensitive | No |
 | Cleaned tables and warehouse, by pseudonym | `data/clean/`, `data/warehouse/` | Personal | No |
 | Marin, Montgomery and Fulton County rows | `data/raw/marin/`, `data/raw/mcg/`, `data/raw/fulton/` | Personal (published by the counties) | No |
+| Federal employee survey answers, anonymous | `data/raw/fevs/` | Internal | No |
+| Federal job announcements | `data/raw/usajobs/` | Public | No |
 | Federal counts by segment | `data/raw/opm/agg/` | Internal | No |
 | Published aggregates | `data/outputs/`, `data/powerbi/` | Internal; public here because simulated or already public | Yes |
 
@@ -60,6 +64,7 @@ from a total and the other groups. Zero is shown. The code is in `src/pa/suppres
 | Fulton County tables | Same rule for exit counts. The department outlook is a band, given from 50 filled posts |
 | Fairness tables and model metrics | Figures resting on 1 to 9 exits or flags are hidden, and so is a gap that uses one |
 | Federal tables | Same rule for headcount, joiners, leavers and their rates. The department-by-month table is no longer published: nothing used it, and most of the small counts were there |
+| Employee survey tables | Agencies and groups under 10 answers, and shares resting on 1 to 9 people, are hidden |
 | County tables and quality records | Same rule |
 
 `tests/test_suppression.py` searches every published file for small counts, on the committed results and on a 1,500-person company.

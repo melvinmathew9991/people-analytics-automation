@@ -7,6 +7,8 @@ Full results behind the summary in the [README](../README.md). Every figure come
 - [Montgomery County pay equity](#real-data-pay-equity-at-montgomery-county-md)
 - [Marin County attrition](#real-data-attrition-at-marin-county-ca)
 - [Fulton County vacancies and exits](#real-data-vacancies-and-exits-at-fulton-county-ga)
+- [US federal employee survey](#real-data-us-federal-employee-survey)
+- [US federal job announcements](#real-data-us-federal-job-announcements)
 - [Limitations of the results](#limitations-of-the-results)
 
 ## Simulated company (seed 42, full scale)
@@ -217,9 +219,70 @@ Numbers are in `data/outputs/fulton/`.
 - **Headcount: no method beat "no change"** over six months (average error 1.60 against 1.62 for drift, 1.67 for damped ETS), on the county and its 11 larger
   departments. This matches the federal result. The 80% ranges held 81.9% of actual values.
 
+## Real data: US federal employee survey
+
+`python -m pa fevs` measures engagement the official way and checks it against OPM's published scores. Definitions and limits: [data-card-fevs.md](data-card-fevs.md).
+Numbers are in `data/outputs/fevs/`.
+
+| Weighted share | 2023 | 2024 |
+|---|---|---|
+| Engagement | 71.7% | 73.0% |
+| Satisfaction | 63.8% | 65.4% |
+| Looking for another job within a year | 25.0% | 24.4% |
+| of which outside the federal government | 4.5% | 4.1% |
+
+**What goes with looking for another job** (2024, share looking among people who rate the topic low and high):
+
+| Topic | Rated low | Rated high |
+|---|---|---|
+| Senior leaders | 50.2% | 13.7% |
+| Direct supervisor | 54.5% | 18.5% |
+| Pay | 42.2% | 16.1% |
+| Workload | 40.0% | 18.2% |
+
+**Can the answers show who is looking?** Trained on 584,923 answers from 2023, tested on 632,298 from 2024:
+
+| Model | PR-AUC | ROC-AUC |
+|---|---|---|
+| Guessing | 0.219 | 0.500 |
+| Time in government only | 0.246 | 0.566 |
+| Logistic regression, all inputs | 0.485 | 0.770 |
+| **LightGBM (used)** | 0.501 | 0.782 |
+
+- Of the 10% ranked highest, 60% were looking, against 22% of everyone. Predicted over actual is 0.99.
+- **Fairness.** The model never sees gender, age or race. It expects somewhat too few people under 40 (0.93) and too few Black employees (0.92) to be looking, and
+  somewhat too many Asian employees (1.10).
+- This describes who is looking at the time of the survey. It is not a forecast of who leaves.
+
+## Real data: US federal job announcements
+
+`python -m pa usajobs` follows 1,145,766 announcements to their outcome. Definitions and limits: [data-card-usajobs.md](data-card-usajobs.md). Numbers are in
+`data/outputs/usajobs/`.
+
+| Closed 5 July 2022 to 4 July 2023 | Result |
+|---|---|
+| Announcements | 323,914 |
+| Typical (median) applications, days open | 13, 14 |
+| At least one selection | 54.5% |
+| With 1 to 4, 10 to 24, 50 to 99 applications | 35%, 62%, 70% |
+
+The share fell from about 60% in 2020 to 54% in the second quarter of 2023, while typical applications fell from 23 to 13.
+
+**Can we tell which announcements will fail?** Trained on 644,479 announcements up to 4 July 2022, tested on 311,229 of the year after, all with at least one application:
+
+| Model | PR-AUC | ROC-AUC |
+|---|---|---|
+| Guessing | 0.567 | 0.500 |
+| Number of applications only | 0.661 | 0.642 |
+| Logistic regression, all inputs | 0.692 | 0.666 |
+| **LightGBM (used)** | 0.726 | 0.701 |
+
+- The gain over the number of applications alone is 0.053 to 0.111 (95% range, drawing whole bureaus).
+- Of the 10% ranked least likely to succeed, 79% ended with nobody selected, against 43% of all. Predicted over actual is 0.97.
+
 ## Limitations of the results
 
-1. **LightGBM gave no measurable gain over logistic regression**, so the simpler, easier-to-explain model is used.
+1. **For resignations, LightGBM gave no measurable gain over logistic regression**, so the simpler, easier-to-explain model is used.
 2. **Age disparity in who gets flagged.** Tenure and first-year effects correlate with age, so a
    "top 10% at risk" list would almost never include people over 45 (recall 10.6% vs 30.5%). This is
    one reason outputs stay team-level and are framed as team conversations, not individual targeting.

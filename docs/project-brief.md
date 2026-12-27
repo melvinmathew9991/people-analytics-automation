@@ -105,6 +105,7 @@ Results are for seed 42 unless stated; sources are in `data/outputs/`.
 | F21 | Real-data tracks: OPM workforce, Montgomery County pay, Marin County attrition | 9 |
 | F22 | Check of which findings hold on other seeds; backtest of the team bands | 10 |
 | F23 | Real-data track: Fulton County positions and separations | 11 |
+| F24 | Real-data tracks: federal employee survey and job announcements; dashboard led by real data | 19 |
 
 Status by sprint is in the [project plan](project-plan.md).
 

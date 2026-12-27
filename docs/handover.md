@@ -59,10 +59,10 @@ The GitHub run needs none: its computer is deleted afterwards.
 |---|---|---|
 | Run finished | Exit code | 0. Code 2 means a data-quality check failed |
 | Data quality | `data/outputs/dq_report.json` | `passed` is true, 9 of 9 checks |
-| Headcount and attrition | Dashboard, Overview | In line with last month; explain any jump |
+| Headcount and attrition | Dashboard, Product demo, KPIs | In line with last month; explain any jump |
 | Model against baseline | `data/outputs/attrition_metrics.json` | Chosen model above tenure-only |
-| Fairness | Dashboard, Model evidence | Read the gaps with their intervals |
-| Drift | Dashboard, Data quality | No input above its limit; expected over observed exits between 0.8 and 1.25 |
+| Fairness | Dashboard, Product demo, Checks | Read the gaps with their intervals |
+| Drift | Dashboard, Product demo, Checks | No input above its limit; expected over observed exits between 0.8 and 1.25 |
 | Alerts | `data/outputs/alerts.json` | Each one reviewed by the unit's HR business partner |
 
 ## When something fails
@@ -92,8 +92,7 @@ The GitHub run needs none: its computer is deleted afterwards.
 ## Open items
 
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
-- Monthly workflow: not yet run on GitHub.
-- Dashboard and API: not yet deployed.
+- API: not yet deployed. The dashboard runs on Streamlit Community Cloud and updates when `main` changes.
 - With real data the repository must be private, because alerts become GitHub issues that name teams.
 - No time-to-promotion analysis or time-to-hire alert.
 

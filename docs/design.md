@@ -75,13 +75,12 @@ Requests, responses and status codes are in the [low-level design](low-level-des
 
 ## 7. As built
 
-- Not built from the design above: a Mobility & learning page (internal fill rate is on Overview and the promotion gap on
-  Model evidence); filters other than business unit; the pack's written headline and PDF file.
-- Streamlit has eight tabs: Overview, Attrition risk, Hiring, Pay equity, Workforce plan, Model
-  evidence, Data quality, Real data (OPM, Montgomery, Marin and Fulton County aggregates; the
-  business-unit filter does not apply there). Business-unit filter only; no person-level filter exists. Suppression is
-  applied before outputs are written (`src/pa/suppress.py`), so the app
-  shows only what those files hold (rule: [data governance](data-governance.md#5-suppression-rule)).
+- Not built from the design above: a Mobility & learning page (internal fill rate and the promotion gap are in
+  the product demo); filters other than business unit; the pack's written headline and PDF file.
+- Streamlit opens on real data: Overview, Workforce, Attrition, Engagement, Hiring (announcements and vacancies), Pay equity, and Sources and checks. Each page names its
+  source. The simulated company has one tab, Product demo, with a notice above its inner tabs (KPIs, Attrition, Hiring, Pay equity, Workforce plan, Checks) and the
+  business-unit filter; no person-level filter exists. Model statistics sit in sections "for analysts" that open on a click. Suppression is applied before outputs are
+  written (`src/pa/suppress.py`), so the app shows only what those files hold (rule: [data governance](data-governance.md#5-suppression-rule)).
 - The HRBP pack is one HTML page per business unit plus a company page: KPI tiles with year-on-year
   change and 24-month sparklines, alerts, team attrition outlook, headcount forecast, pay-equity
   flags. Print to PDF from the browser.

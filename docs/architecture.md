@@ -6,7 +6,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
 ## 1. System context and data flow
 
 ```
- HRIS · ATS · LMS · performance · survey · payroll          OPM · Montgomery, Marin and Fulton County
+ HRIS · ATS · LMS · performance · survey · payroll          OPM · GSA · Montgomery, Marin, Fulton
         (simulated exports today)                                    (public data portals)
                      │                                                         │
                      ▼                                                         ▼
@@ -42,6 +42,8 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
    pa mcg    Montgomery County salaries  → pay-equity method
    pa marin  Marin County employee rows  → attrition model, fairness check
    pa fulton Fulton County weekly posts  → vacancies, time to refill, exits, department outlook
+   pa fevs   federal employee survey        → engagement, who is looking for another job
+   pa usajobs federal job announcements     → applications, selections, which announcements fail
 ```
 
 ## 2. Components
@@ -70,8 +72,9 @@ All code is in `src/pa/`.
 | `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |
 | `targets.py` | Success targets against ten seeds that were never used in development |
 | `stability.py` | Re-runs the pipeline on several seeds and compares the findings |
-| `opm/`, `mcg.py`, `marin.py`, `fulton.py` | Real-data tracks |
-| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `fulton`, `stability` |
+| `opm/`, `mcg.py`, `marin.py`, `fulton.py`, `fevs.py`, `usajobs.py` | Real-data tracks |
+| `download.py`, `models/holdout.py` | Large downloads that resume; training on one period and testing on a later one |
+| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `fulton`, `fevs`, `usajobs`, `stability` |
 | `app/streamlit_app.py` | Dashboard; reads `data/outputs/` only |
 
 ## 3. Workflows

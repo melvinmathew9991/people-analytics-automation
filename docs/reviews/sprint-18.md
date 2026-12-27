@@ -9,8 +9,8 @@
 | Drift checks demonstrated | Four planted changes to the inputs and three kinds of worse model each raise the right alert; a normal run raises none | `tests/test_operations.py` |
 | Predictions compared with actual exits | A run six months later finds the earlier predictions and compares them | Same; full-size result below |
 | Rollback demonstrated | Every file is back, by hash, and forward again. A damaged copy is refused and changes nothing | Same; repeated at full size |
-| Monthly workflow passes on GitHub | **Open**, waits for approval | – |
-| Dashboard is reachable | **Open**, waits for approval | – |
+| Monthly workflow passes on GitHub | Passed on 27 December 2026: months to November 2026, 9 of 9 data checks, no drift, 9 issues opened | [run 52118530435](https://github.com/melvinmathew9991/people-analytics-automation/actions/runs/52118530435) |
+| Dashboard is reachable | Deployed to Streamlit Community Cloud on 27 December 2026; the live page is still to be checked | Deployment log |
 
 ## How the limits were chosen
 
