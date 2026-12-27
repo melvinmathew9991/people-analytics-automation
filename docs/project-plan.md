@@ -171,7 +171,7 @@ Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rel
 
 ### Sprint 18: Operations
 
-**Status:** the first run on GitHub passed and the dashboard is deployed; the live page is still to be checked. See the [review note](reviews/sprint-18.md).
+**Status:** done. See the [review note](reviews/sprint-18.md).
 
 Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 

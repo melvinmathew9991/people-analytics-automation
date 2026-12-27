@@ -44,7 +44,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | D11 | Fulton County track | Totals reconcile to the county's own monthly metrics; data card written | 11 | Done |
 | D12 | Power BI report | Every card equals the SQL value for the same filter | 13 | Open |
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Done |
-| D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Open |
+| D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Done |
 | D16 | Real data first | Survey scores match the published ones; both new models are tested on a later period; the simulated company is confined to one labelled tab | 19 | Done |
 | D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 20 | Open |
 

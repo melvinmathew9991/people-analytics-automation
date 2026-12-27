@@ -5,6 +5,8 @@
 How public employers hire, keep and pay people, from real public records: a dashboard, three models tested on later data, and a monthly pipeline that
 turns HR system exports into KPIs, team attrition risk, pay-equity checks, forecasts, a report pack, alerts and Power BI extracts.
 
+**[Open the live dashboard](https://people-analytics-automation.streamlit.app/)**
+
 Independent project by Melvin Mathew. Started 14 October 2026. Not affiliated with the organisations whose data it uses.
 
 **About the data.** The findings come from six real public sources, all US government employers. The monthly pipeline itself runs on a simulated 7,700-person company,
