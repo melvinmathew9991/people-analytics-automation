@@ -77,7 +77,7 @@ All code is in `src/pa/`.
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| CI (`ci.yml`) | Pull request, push to `main`; scans also every Monday | Four jobs: lint, strict types and tests (failing under 90% coverage) · secret, dependency and code scans · setup from a fresh checkout on Windows and Linux · API image built and every endpoint tested |
+| CI (`ci.yml`) | Pull request, push to `main`; scans also every Monday | Four jobs: lint, strict types and tests (failing under 90% coverage) · secret, dependency and code scans · setup from a fresh checkout on Windows and Linux · API image built, every endpoint tested and a load test |
 | Monthly pack (`monthly.yml`) | 2nd of each month, or by hand | Full pipeline in a fresh folder → alerts as issues → HRBP pack and extracts uploaded; on failure only the data-quality report |
 
 ## 4. Tools and why
@@ -142,7 +142,7 @@ the monthly workflow has not run there yet.
 | Embedding store | None | None needed: no text or language model | – |
 | Training | Every run, settings in `config/settings.toml`; the model is chosen on validation data, separate from test data | Same | Done in 16 |
 | Model registry | Saved model and JSON manifest per run in `data/runs/`, with hashes of data, model, settings and results | Same | Done in 16 |
-| Serving | Batch: results are files, read by the dashboard and API | Same, with a smaller API image | 15, 17 |
+| Serving | Batch: results are files, read by the dashboard and API | Same | Done in 15 and 17 |
 | Monitoring | Quality checks and alerts | Data drift, calibration and performance drift, compared with the reference run | 18 |
 | Feedback loop | None | Predicted exits are compared with actual exits six months later, by team; the result decides whether to retrain | 18 |
 | Rollback | None | Previous published results and model are kept and can be restored with one command | 18 |

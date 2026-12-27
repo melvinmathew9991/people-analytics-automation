@@ -62,7 +62,7 @@ No accuracy target: these results are already published. They must reproduce exa
 | Measure | Target | Measured 26 December 2026 |
 |---|---|---|
 | Full run | Under 5 minutes on a laptop | 51 seconds |
-| API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | About 0.2 s for single requests |
+| API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | 31 ms (27 December, [load test](reviews/sprint-17.md#load-test)) |
 | API availability | No target until it is hosted | Not deployed |
 | Test coverage of `src/` | At least 90% | 98% |
 | Dependency advisories with a fix available | 0 | 0 |

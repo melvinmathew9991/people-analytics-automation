@@ -43,6 +43,9 @@ offer counts only once the person has joined. With `--skip-models`, results are 
 | Exit code 1 | A step failed; the log names it. The previous results are still published |
 | "close programs that have files in it open" | Windows could not replace a results folder. Close Power BI, Excel or the dashboard, then run again |
 | API returns 503 | No published results were found, or their quality report is missing. Run the pipeline |
+| API returns 503 on `/ready` only | The body names the failed check: no key set, or a results file missing or unreadable |
+| API returns 429 | More than 120 requests a minute from one address. Raise `PA_RATE_LIMIT`, or set `FORWARDED_ALLOW_IPS` if the API is behind a proxy |
+| API returns 500 | Search the log for the `X-Request-ID` of the response |
 | Dashboard shows a data-quality error | Same cause. Do not use the figures until a run passes |
 | Run stops on a leakage error | One feature predicts exits too well. Check that it holds no information from after the snapshot date |
 | Blank cells | Hidden because fewer than 10 people are involved. Blank does not mean zero |

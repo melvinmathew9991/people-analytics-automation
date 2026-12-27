@@ -95,6 +95,9 @@ The time limits are proposals for the target organisation. It would replace them
 
 Locally this is one user's folder permissions. A real deployment needs separate storage and accounts for each role.
 
+The API audit log holds the network address of each caller, which can be personal data of the person asking. It is needed to see who read what. The API
+writes it to the console only, so whoever hosts it must set who can read it and when it is deleted.
+
 ## 8. Lineage
 
 ```
