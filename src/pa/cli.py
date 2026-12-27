@@ -14,10 +14,11 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
-from pa import config
+from pa import config, logs
 
 if TYPE_CHECKING:
     from pa.alerts import Alert
@@ -88,6 +89,8 @@ def run(
 ) -> dict[str, Any]:
     from pa import alerts, generator, ingest, manifest, publish, retention, warehouse
 
+    started = datetime.now(UTC)
+    logs.run_id.set(manifest.run_id(started))
     paths.make()
     publish.recover(paths.outputs, paths.powerbi)  # first, in case the last run was cut off while publishing
     manifest.settle(paths.runs, paths.outputs)
@@ -97,7 +100,7 @@ def run(
         truth = _step("generate")(generator.generate)(sim, config.Planted(), paths.raw)
         summary["generate"] = {"months": len(truth["monthly"]), "defects_injected": truth["defects"]}
     present = [n for n in ingest.SCHEMAS if (paths.raw / n).exists()]  # ingestion reports a missing one
-    about = manifest.describe(sim, manifest.hashes(paths.raw, present))
+    about = manifest.describe(sim, manifest.hashes(paths.raw, present), started)
     summary["ingest"] = {
         k: v for k, v in _step("ingest")(ingest.run)(paths.raw, paths.clean, paths.restricted, key).items() if k != "issues"
     }
@@ -272,6 +275,7 @@ def run_stability(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pa", description="People analytics pipeline")
+    parser.add_argument("--json-logs", action="store_true", help="one JSON object per log line; goes before the command")
     sub = parser.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the monthly pipeline")
     r.add_argument("--base", type=Path, help="write all data under this folder instead of ./data")
@@ -309,7 +313,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--jobs", type=int, default=3, help="runs at the same time (each needs about 2 GB of memory)")
     s.add_argument("--employees", type=int, default=config.SimConfig.n_initial)
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    if args.json_logs:
+        logging.basicConfig(level=logging.INFO, handlers=[logs.json_handler()])
+    else:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 
     if args.cmd == "opm":
         return run_opm(args)

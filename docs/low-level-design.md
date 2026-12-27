@@ -80,11 +80,13 @@ from other commands (`opm/`, `mcg/`, `marin/`, `fulton/`, `stability.json`) and 
 
 ## 5. API
 
-Read-only. Data endpoints need the header `X-API-Key`.
+Read-only. Data endpoints need the header `X-API-Key`. Every response is built from a typed model in `api.py`, so a field that is not declared there
+cannot be served.
 
 | Request | Response |
 |---|---|
 | `GET /health` (open) | `{"status": "ok", "data_quality_passed": true, "synthetic_data": true}` |
+| `GET /ready` (open) | `{"ready": true, "run_id", "checks": {"api_key_set", "kpis", "attrition_risk"}}`; 503 if a check is false |
 | `GET /kpis` | Catalogue: `{"headcount": {"label", "definition", "unit", "better", "owner", "grain"}, …}` |
 | `GET /kpis/{business_unit}` | `{"business_unit", "month", "kpis": [{"kpi", "value", "value_last_year", "change"}]}` |
 | `GET /attrition-risk/{business_unit}` | `{"business_unit", "grain": "team", "teams": [{"org_unit", "headcount", "expected_exits_6m", "expected_rate_6m", "band", "top_drivers", "as_of"}]}` |
@@ -95,15 +97,23 @@ Read-only. Data endpoints need the header `X-API-Key`.
 |---|---|
 | 401 | Key missing or wrong |
 | 404 | Unknown business unit |
+| 429 | Too many requests from one address in this minute; `Retry-After` gives the seconds to wait |
+| 500 | Unexpected error. The body says no more; the log holds the detail under the request ID |
 | 503 | No API key set on the server, the published results carry no passed quality report, or a file has not been produced |
 
-**Sprint 17:** typed response models, 429 for too many requests, `GET /ready`, and one audit log line per data request.
+`/health` says the process is up, so a host restarts the container when it fails. `/ready` says data requests will be answered, so a host sends
+traffic only while it passes.
+
+- **Rate limit.** 120 requests a minute from one address (`PA_RATE_LIMIT`), counted before the key is checked. The two probes are not limited. Counts are
+  held in memory: each copy of the server counts alone. Behind a proxy, set uvicorn's `FORWARDED_ALLOW_IPS` to the proxy's address, or all callers share one limit.
+- **Headers.** `X-Request-ID`, `Cache-Control: no-store`, `X-Content-Type-Options`, `Content-Security-Policy` and `Referrer-Policy` on every response.
+- **Documentation page.** `/docs` and `/openapi.json` are closed unless `PA_API_DOCS=1`.
 
 ## 6. Configuration
 
 | Setting | Where |
 |---|---|
-| Secrets and output folder | Environment: `PA_HMAC_KEY`, `PA_API_KEY`, `PA_OUTPUTS` |
+| Secrets and output folder | Environment: `PA_HMAC_KEY`, `PA_API_KEY`, `PA_OUTPUTS`, `PA_RATE_LIMIT`, `PA_API_DOCS` |
 | Run options | Command line: `--base`, `--seed`, `--employees`, `--through`, `--skip-models` and others |
 | Company structure, planted effects, minimum group size | `config.py` |
 | KPI definitions | `kpis.yaml` |
@@ -126,4 +136,15 @@ Downloads retry with growing waits and are written to a temporary file first, so
 
 ## 8. Logging
 
-Standard Python logging to the console: time, level, step and duration. No personal data is logged. **Sprint 17** adds JSON logs with a run ID, and the API audit log.
+Standard Python logging to the console: time, level, step and duration. No employee data is logged. `python -m pa --json-logs run`
+writes one JSON object per line instead, with the run ID that is also in the manifest.
+
+The API always logs JSON. Each data request, also a refused one, adds one audit line:
+
+```json
+{"time": "…", "level": "INFO", "logger": "pa.api", "message": "data request", "request_id": "…", "client": "10.0.0.5", "method": "GET",
+ "route": "/kpis/{business_unit}", "business_unit": "Sales", "status": 200, "duration_ms": 7.1, "published_run": "20261226T114211Z"}
+```
+
+The key, the query and the path as typed are never logged, because a caller could put a name in them. A business unit is logged only once it is known to exist.
+The logs go to the console; the host keeps them.

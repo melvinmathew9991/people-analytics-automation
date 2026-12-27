@@ -155,6 +155,8 @@ Branch `sprint-13-powerbi`. **Goal:** The same numbers are available in Power BI
 
 ### Sprint 17: Serving
 
+**Status:** done. See the [review note](reviews/sprint-17.md).
+
 Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rely on.
 
 - **User stories:** As an integrating system, I get typed responses and clear errors. As a security lead, I can see who asked for what and when.

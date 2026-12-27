@@ -84,7 +84,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
 python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 161 tests, about 2 minutes, no network needed
+pytest                                  # 217 tests, about 2 minutes, no network needed
 ```
 
 The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random
@@ -101,9 +101,10 @@ key, so its pseudonyms do not match those of other runs.
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
 | `python -m pa marin` | Marin County attrition (about 6 MB) |
 | `python -m pa fulton` | Fulton County vacancies and separations (about 60 MB download, 3 MB kept, 1 minute) |
-| `uvicorn pa.api:app` | Team-level API |
+| `uvicorn pa.api:app` | Team-level API. Set `PA_API_DOCS=1` to open its `/docs` page |
+| `python scripts/load_test.py` | Load test of the API with 10 clients at once, about 15 seconds |
 | `python scripts/check.py` | Every check CI runs: lint, types, secrets, dependencies, code, tests |
-| `python scripts/check_image.py` | Builds the API image and tests every endpoint (needs Docker) |
+| `python scripts/check_image.py` | Builds the API image, tests every endpoint and runs the load test (needs Docker) |
 
 The report pack opens from `data/outputs/reports/index.html`.
 
