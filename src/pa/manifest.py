@@ -58,11 +58,15 @@ def code_version() -> dict[str, Any]:
     return {"commit": _git("rev-parse", "HEAD"), "uncommitted_changes": None if changes is None else bool(changes)}
 
 
+def run_id(started: datetime) -> str:
+    return started.strftime("%Y%m%dT%H%M%SZ")
+
+
 def describe(sim: SimConfig | None, inputs: dict[str, str], now: datetime | None = None) -> dict[str, Any]:
     """The part of the manifest known before any result: when, which code, which settings, which data."""
     started = now or datetime.now(UTC)
     return {
-        "run_id": started.strftime("%Y%m%dT%H%M%SZ"),
+        "run_id": run_id(started),
         "started": started.isoformat(timespec="seconds"),
         "code": code_version(),
         "simulation": asdict(sim) if sim else None,  # None: the exports were supplied, not simulated

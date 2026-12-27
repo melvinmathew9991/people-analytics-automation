@@ -11,4 +11,4 @@ RUN useradd --create-home appuser
 USER appuser
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ['PORT']}/health\", timeout=4)"]
-CMD ["sh", "-c", "exec uvicorn pa.api:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "exec uvicorn pa.api:app --host 0.0.0.0 --port ${PORT} --no-server-header"]
