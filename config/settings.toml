@@ -6,7 +6,7 @@ min_cell = 10                      # smallest group that may be shown; the code 
 [retention]
 raw_days = 30                      # raw exports are deleted after a successful run; this is the limit if none succeeds
 rejected_days = 30                 # rows refused at ingestion
-model_months = 24                  # saved models and run manifests
+model_months = 24                  # run folders: manifest, saved model and a copy of the published files
 
 [quality]
 compa_low = 0.4                    # pay over the range midpoint; outside this band points to a wrong unit or currency,
@@ -46,6 +46,14 @@ horizon = 6                        # months ahead
 first_origin = 36                  # months of history before the first scored backtest forecast
 first_calibration_origin = 24      # earlier backtest forecasts, used only to set the width of the first ranges
 interval_level = 0.80
+
+[monitoring]
+psi_limit = 0.10                   # change of an input against the same month a year ago (population stability index)
+calibration_low = 0.80             # expected over observed exits; outside this range in two snapshots running, stop using the model
+calibration_high = 1.25
+
+[monitoring.reviewed_psi_limits]
+months_since_promo = 0.35          # grows with the length of the history: up to 0.23 a year with nothing wrong
 
 [alerts]
 attrition_rise = 0.02              # 12-month voluntary attrition up this much on a year ago (2 points)

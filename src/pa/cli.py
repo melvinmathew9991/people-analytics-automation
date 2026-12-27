@@ -87,13 +87,30 @@ def run(
     key: bytes | None = None,
     keep_raw: bool = False,
 ) -> dict[str, Any]:
+    from pa import retention
+
+    try:
+        return _run(paths, sim, generate, models, create_issues, key, keep_raw)
+    finally:  # after a failed run too, so files past their limit do not wait for a run that succeeds
+        retention.purge(paths.raw, paths.restricted, paths.runs)
+
+
+def _run(
+    paths: Paths,
+    sim: config.SimConfig | None,
+    generate: bool,
+    models: bool,
+    create_issues: bool,
+    key: bytes | None,
+    keep_raw: bool,
+) -> dict[str, Any]:
     from pa import alerts, generator, ingest, manifest, publish, retention, warehouse
 
     started = datetime.now(UTC)
     logs.run_id.set(manifest.run_id(started))
     paths.make()
     publish.recover(paths.outputs, paths.powerbi)  # first, in case the last run was cut off while publishing
-    manifest.settle(paths.runs, paths.outputs)
+    manifest.settle(paths.runs, paths.outputs, paths.powerbi)
     sim = (sim or config.SimConfig()) if generate else None
     summary: dict[str, Any] = {}
     if sim:
@@ -109,16 +126,15 @@ def run(
     summary["quality_passed"] = True
     with publish.staged(paths.outputs, paths.powerbi, keep=NOT_FROM_THIS_RUN) as (outputs, extracts):
         new = replace(paths, outputs=outputs, powerbi=extracts)
-        found = build_results(new, models, summary, manifest.pending(paths.runs, about["run_id"]))
+        found = build_results(new, models, summary, manifest.pending(paths.runs, about["run_id"]), about["simulation"])
         about["model"] = summary.pop("saved_model", None)
         about |= {"outputs": manifest.hashes(outputs), "powerbi": manifest.hashes(extracts)}
         (outputs / manifest.NAME).write_text(json.dumps(about, indent=2))
     summary["run_id"] = about["run_id"]
     manifest.pending(paths.runs, about["run_id"]).mkdir(exist_ok=True)  # a run without models still keeps its manifest
-    manifest.settle(paths.runs, paths.outputs)
+    manifest.settle(paths.runs, paths.outputs, paths.powerbi)
     if not keep_raw:
         summary["raw_files_deleted"] = len(retention.delete_raw(paths.raw))
-    retention.purge(paths.raw, paths.restricted, paths.runs)
     if paths.failed.exists():
         shutil.rmtree(paths.failed)  # the failure it describes is over
     if create_issues:
@@ -137,7 +153,9 @@ def check_quality(paths: Paths, create_issues: bool) -> None:
         raise PipelineError(f"data-quality checks failed: {failed}; nothing published, see {paths.failed}")
 
 
-def build_results(paths: Paths, models: bool, summary: dict[str, Any], run_folder: Path) -> list[Alert]:
+def build_results(
+    paths: Paths, models: bool, summary: dict[str, Any], run_folder: Path, simulation: dict[str, Any] | None
+) -> list[Alert]:
     from pa import alerts, hiring, kpis, powerbi
     from pa.reports import hrbp_pack
 
@@ -145,7 +163,7 @@ def build_results(paths: Paths, models: bool, summary: dict[str, Any], run_folde
     _step("kpis")(kpis.run)(paths.warehouse, paths.outputs)
     _step("hiring")(hiring.run)(paths.warehouse, paths.outputs)
     if models:
-        summary["models"], summary["saved_model"] = run_models(paths, run_folder)
+        summary["models"], summary["saved_model"] = run_models(paths, run_folder, simulation)
     summary["powerbi"] = _step("powerbi export")(powerbi.export)(paths.warehouse, paths.outputs, paths.powerbi)
     found = _step("alerts")(alerts.run)(paths.outputs)
     summary["alerts"] = len(found)
@@ -153,9 +171,9 @@ def build_results(paths: Paths, models: bool, summary: dict[str, Any], run_folde
     return found
 
 
-def run_models(paths: Paths, run_folder: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_models(paths: Paths, run_folder: Path, simulation: dict[str, Any] | None) -> tuple[dict[str, Any], dict[str, Any]]:
     from pa import manifest
-    from pa.models import attrition, fairness, forecast, mobility, pay_equity, survival
+    from pa.models import attrition, fairness, forecast, mobility, monitor, pay_equity, survival
     from pa.models.common import FEATURES, protected, snapshot_frame
 
     out, db = paths.outputs, paths.warehouse
@@ -169,6 +187,7 @@ def run_models(paths: Paths, run_folder: Path) -> tuple[dict[str, Any], dict[str
     pay = _step("pay equity")(pay_equity.run)(prot, db, out)
     mob = _step("mobility")(mobility.run)(prot, db, out)
     fc = _step("forecast")(forecast.run)(db, out)
+    watch = _step("monitoring")(monitor.run)(df, res.test, paths.runs, simulation, out)
     m = res.metrics
     summary = {
         "attrition_chosen": m["chosen_model"],
@@ -178,6 +197,7 @@ def run_models(paths: Paths, run_folder: Path) -> tuple[dict[str, Any], dict[str
         "pay_flagged": pay["flagged"],
         "promotion_gap_ci_covers": mob["ci_covers_planted"],
         "forecast_best": fc["best_model"],
+        "inputs_drifted": [f["feature"] for f in watch["inputs"]["features"] if f["drifted"]],
     }
     return summary, saved
 
@@ -250,6 +270,23 @@ def run_verify(args: argparse.Namespace) -> int:
     return 1 if found["changed"] else 0
 
 
+def run_rollback(args: argparse.Namespace) -> int:
+    from pa import manifest, rollback
+
+    paths = Paths.under(args.base) if args.base else Paths()
+    if args.list:
+        print(json.dumps(rollback.available(paths.runs), indent=2))
+        return 0
+    try:
+        done = rollback.rollback(paths.outputs, paths.powerbi, paths.runs, NOT_FROM_THIS_RUN, args.to, args.reason)
+        changed = manifest.verify(paths.outputs, paths.powerbi, paths.runs)["changed"]
+    except (rollback.RollbackError, manifest.ManifestError) as exc:
+        log.error("%s", exc)
+        return 1
+    print(json.dumps(done | {"changed": changed}, indent=2))
+    return 1 if changed else 0
+
+
 def run_purge(args: argparse.Namespace) -> int:
     from pa import retention
 
@@ -307,6 +344,11 @@ def main(argv: list[str] | None = None) -> int:
     pu = sub.add_parser("purge", help="delete raw exports, refused rows and saved runs that are past their time limit")
     pu.add_argument("--base", type=Path, help="folder a run was written to instead of ./data")
     pu.add_argument("--dry-run", action="store_true", help="list what would be deleted")
+    ro = sub.add_parser("rollback", help="publish the results of an earlier run again, all of them or none")
+    ro.add_argument("--base", type=Path, help="folder a run was written to instead of ./data")
+    ro.add_argument("--to", metavar="RUN_ID", help="the run to go back to (default: the one before the live run)")
+    ro.add_argument("--reason", default="", help="why, for the record in data/runs/rollbacks.jsonl")
+    ro.add_argument("--list", action="store_true", help="list the runs that can be restored")
     s = sub.add_parser("stability", help="re-run the synthetic pipeline on several seeds and compare the findings")
     s.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2, 3, 4, 5, 6])
     s.add_argument("--targets", action="store_true", help="run the ten seeds of docs/success-metrics.md and report each target")
@@ -330,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_stability(args)
     if args.cmd == "verify":
         return run_verify(args)
+    if args.cmd == "rollback":
+        return run_rollback(args)
     if args.cmd == "purge":
         return run_purge(args)
 
