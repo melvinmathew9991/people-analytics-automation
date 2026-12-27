@@ -1,0 +1,183 @@
+{
+  "source": "Source: U.S. General Services Administration, Federal Hiring Assessments and Selection Outcome Dataset (https://catalog.data.gov/dataset/federal-hiring-assessments-and-selection-outcome-dataset), announcements as of 31 December 2023; analysed and aggregated by this project.",
+  "as_of": "2023-12-31",
+  "settle_days": 180,
+  "rows": {
+    "rows": 1161779,
+    "same_announcement_again": 0,
+    "no_or_impossible_dates": 180,
+    "still_open": 13796,
+    "applications_not_given": 2037,
+    "outcome_not_given": 0,
+    "used": 1145766
+  },
+  "last_settled_year": {
+    "from": "2022-07-05",
+    "to": "2023-07-04",
+    "announcements": 323914,
+    "applications": 11292004,
+    "median_applications": 13.0,
+    "median_days_open": 14.0,
+    "selection_rate": 0.5449
+  },
+  "model": {
+    "label": "at least one selection recorded, among announcements with at least one application",
+    "train_closed": [
+      "2019-10-02",
+      "2022-07-04"
+    ],
+    "test_closed": [
+      "2022-07-05",
+      "2023-07-04"
+    ],
+    "train_rows": 644479,
+    "test_rows": 311229,
+    "train_prevalence": 0.5965,
+    "test_prevalence": 0.5671,
+    "features": [
+      "grade_low",
+      "days_open",
+      "limited",
+      "log_applications",
+      "month_closed",
+      "agency",
+      "family",
+      "open_to",
+      "appointment",
+      "assessment"
+    ],
+    "simple_features": [
+      "log_applications"
+    ],
+    "models": {
+      "base_rate": {
+        "pr_auc": 0.5671,
+        "roc_auc": 0.5,
+        "brier": 0.2464,
+        "recall_at_capacity": null,
+        "precision_at_capacity": null
+      },
+      "simple_logistic": {
+        "pr_auc": 0.6606,
+        "roc_auc": 0.6418,
+        "brier": 0.2316,
+        "recall_at_capacity": 0.1201,
+        "precision_at_capacity": 0.6809
+      },
+      "all_features_logistic": {
+        "pr_auc": 0.6923,
+        "roc_auc": 0.6657,
+        "brier": 0.2255,
+        "recall_at_capacity": 0.132,
+        "precision_at_capacity": 0.7488
+      },
+      "lightgbm": {
+        "pr_auc": 0.7261,
+        "roc_auc": 0.7005,
+        "brier": 0.2149,
+        "recall_at_capacity": 0.1399,
+        "precision_at_capacity": 0.7935
+      }
+    },
+    "pr_auc_ci": {
+      "simple_logistic": [
+        0.6364,
+        0.6771
+      ],
+      "all_features_logistic": [
+        0.6708,
+        0.7194
+      ],
+      "lightgbm": [
+        0.7058,
+        0.7592
+      ]
+    },
+    "chosen_model": "lightgbm",
+    "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on a validation part of the training period has a 95% CI above zero",
+    "validation_lightgbm_minus_logistic_pr_auc_ci": [
+      0.0236,
+      0.0385
+    ],
+    "chosen_minus_simple_pr_auc_ci": [
+      0.0528,
+      0.111
+    ],
+    "calibration_ratio": 0.969,
+    "calibration_by_decile": [
+      {
+        "decile": 0,
+        "mean_predicted": 0.20626730489286696,
+        "observed": 0.20791697458471228,
+        "n": 31123
+      },
+      {
+        "decile": 1,
+        "mean_predicted": 0.3440359345574528,
+        "observed": 0.3640715869292806,
+        "n": 31123
+      },
+      {
+        "decile": 2,
+        "mean_predicted": 0.4324634799635114,
+        "observed": 0.45255920059120264,
+        "n": 31123
+      },
+      {
+        "decile": 3,
+        "mean_predicted": 0.4996450929241802,
+        "observed": 0.5250289165916977,
+        "n": 31124
+      },
+      {
+        "decile": 4,
+        "mean_predicted": 0.5533215313778713,
+        "observed": 0.5763583202133471,
+        "n": 31123
+      },
+      {
+        "decile": 5,
+        "mean_predicted": 0.6007334768026171,
+        "observed": 0.6255583046817261,
+        "n": 31121
+      },
+      {
+        "decile": 6,
+        "mean_predicted": 0.6444561871049682,
+        "observed": 0.6698904347267294,
+        "n": 31123
+      },
+      {
+        "decile": 7,
+        "mean_predicted": 0.6871938342379917,
+        "observed": 0.7099987148181468,
+        "n": 31124
+      },
+      {
+        "decile": 8,
+        "mean_predicted": 0.7313507765797711,
+        "observed": 0.7462566673092988,
+        "n": 31122
+      },
+      {
+        "decile": 9,
+        "mean_predicted": 0.794369534581898,
+        "observed": 0.7934646402981718,
+        "n": 31123
+      }
+    ],
+    "leakage_gini": {
+      "grade_low": 0.0238,
+      "days_open": 0.0757,
+      "limited": 0.0027,
+      "log_applications": 0.2614,
+      "month_closed": 0.0068,
+      "agency": 0.1029,
+      "family": 0.1347,
+      "open_to": 0.1002,
+      "appointment": 0.0159,
+      "assessment": 0.0216
+    },
+    "leakage_reviewed_limits": {}
+  }
+}

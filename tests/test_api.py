@@ -224,10 +224,12 @@ def test_pipeline_lines_carry_the_run_id() -> None:
     token = logs.run_id.set("20261227T000000Z")
     try:
         line = json.loads(logs.JsonFormatter().format(record))
+        logs.run_id.set(None)  # an earlier test in this process may have run the pipeline
+        outside_a_run = json.loads(logs.JsonFormatter().format(record))
     finally:
         logs.run_id.reset(token)
     assert line["run_id"] == "20261227T000000Z" and line["message"] == "kpis done"
-    assert "run_id" not in json.loads(logs.JsonFormatter().format(record))
+    assert "run_id" not in outside_a_run
 
 
 # ---------------------------------------------------------------- load test script
