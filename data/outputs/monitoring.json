@@ -1,0 +1,142 @@
+{
+  "inputs": {
+    "month": "2026-09",
+    "compared_with": "2025-09",
+    "features": [
+      {
+        "feature": "compa_ratio",
+        "psi": 0.0062,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "tenure_months",
+        "psi": 0.01,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "months_since_promo",
+        "psi": 0.0505,
+        "limit": 0.35,
+        "drifted": false
+      },
+      {
+        "feature": "manager_changed_6m",
+        "psi": 0.0,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "engagement_score",
+        "psi": 0.0042,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "engagement_age_months",
+        "psi": 0.0009,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "rating",
+        "psi": 0.0009,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "training_12m",
+        "psi": 0.0014,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "job_level",
+        "psi": 0.0021,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "job_family",
+        "psi": 0.0004,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "country",
+        "psi": 0.0003,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "business_unit",
+        "psi": 0.0007,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "org_unit",
+        "psi": 0.002,
+        "limit": 0.1,
+        "drifted": false
+      },
+      {
+        "feature": "hire_source",
+        "psi": 0.0154,
+        "limit": 0.1,
+        "drifted": false
+      }
+    ]
+  },
+  "model": {
+    "snapshots": [
+      {
+        "month": "2025-04",
+        "people": 8036,
+        "expected_exits": 452.8,
+        "observed_exits": 465,
+        "expected_over_observed": 0.974,
+        "roc_auc": 0.6384
+      },
+      {
+        "month": "2025-07",
+        "people": 8058,
+        "expected_exits": 484.4,
+        "observed_exits": 489,
+        "expected_over_observed": 0.991,
+        "roc_auc": 0.6439
+      },
+      {
+        "month": "2025-10",
+        "people": 8082,
+        "expected_exits": 514.6,
+        "observed_exits": 550,
+        "expected_over_observed": 0.936,
+        "roc_auc": 0.6351
+      },
+      {
+        "month": "2026-01",
+        "people": 8107,
+        "expected_exits": 483.6,
+        "observed_exits": 493,
+        "expected_over_observed": 0.981,
+        "roc_auc": 0.6408
+      }
+    ],
+    "calibration_limits": [
+      0.8,
+      1.25
+    ],
+    "calibration_drifted": false,
+    "calibration_drifted_twice": false,
+    "ranking_reference": 0.6402,
+    "ranking_ci": [
+      0.6138,
+      0.6623
+    ],
+    "ranking_drifted": false
+  },
+  "predictions": null,
+  "next_comparison": "2027-03"
+}

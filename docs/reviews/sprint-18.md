@@ -45,7 +45,8 @@ Three of 48 teams landed outside the range chance allows; two or three are expec
 
 ## Published figures
 
-No change: with the new code, all 40 published files of the reference run are identical. `monitoring.json` is new and joins them with the next published run.
+No change: with the new code, all 40 published files of the reference run are identical. `monitoring.json` is new.
+The reference run was published again on 27 December 2026 to include it.
 
 ## Choices
 
