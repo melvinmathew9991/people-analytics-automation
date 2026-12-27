@@ -1264,7 +1264,8 @@ def demo_view() -> None:
             rng = f["intervals"]
             st.caption(
                 f"The shaded range should hold {rng['level']:.0%} of the time. In past tests it held for {rng['coverage']:.0%} of unit "
-                f"figures and {rng['company_coverage']:.0%} of company figures."
+                f"figures and {rng['company_coverage']:.0%} of company figures. The simulated company refills every exit, so its total hardly varies: "
+                "expect a much wider range at a real employer."
             )
             with st.expander("For analysts: forecast methods compared"):
                 st.write(f"Used: **{METHODS[f['published_model']]}**, the method with the lowest average error.")

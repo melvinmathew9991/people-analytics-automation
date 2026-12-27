@@ -257,7 +257,8 @@ CI covers the planted gap in 30 of 30 categories.
 **Forecast** (6-month horizon, 19 origins × 6 units): mean MASE drift 2.25, damped ETS 2.26,
 naive 2.35, seasonal naive 4.44. The best one, drift, is published. No model reaches MASE < 1:
 at this horizon, headcount is close to a random walk. The 80% ranges held 73.5% of the actual values in the backtest, less well five and six
-months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%.
+months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%. It is narrow, 8 people either way at six months, because the
+simulator refills every exit; a real employer would vary far more.
 
 ### Which findings hold on other seeds
 
