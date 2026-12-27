@@ -114,7 +114,7 @@ data/outputs/ + warehouse ─► data/powerbi/        data/outputs/ ─► dashb
 
 Each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes. `pa verify` compares the
 published files with it. After a failed run the raw exports stay for a rerun. Every run, also a failed one, deletes
-files past their limit. If runs stop altogether, a scheduled `pa purge` does it ([handover guide](handover.md#deletion-on-time)).
+files past their limit. If runs stop altogether, a scheduled `pa purge` does it ([runbook](runbook.md#9-deletion-on-time)).
 
 ## 9. Rights of the people in the data
 

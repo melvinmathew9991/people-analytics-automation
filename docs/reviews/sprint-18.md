@@ -59,4 +59,4 @@ The reference run was published again on 27 December 2026 to include it.
 - The input check sees sudden change, not slow change over years, and misses small shifts such as engagement down 0.15. That one has its own KPI alert.
 - On GitHub each run starts on a new computer. It can only compare the reference run's predictions, from March 2027. A host that keeps `data/runs/` compares every month.
 - Runs from before this sprint kept no copy and cannot be restored.
-- A daily `pa purge` is described in the [handover guide](../handover.md#deletion-on-time) but not set up on any computer.
+- A daily `pa purge` is described in the [runbook](../runbook.md#9-deletion-on-time) but not set up on any computer.

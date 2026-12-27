@@ -203,6 +203,8 @@ Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data f
 
 ### Sprint 20: Handover
 
+**Status:** in progress. The [runbook](runbook.md) is written. Set-up, a monthly run, a failed run, checks, rollback, dashboard and API were tried in a fresh copy on Windows; Linux and a clean machine are still to do.
+
 Branch `sprint-20-handover`. **Goal:** Another team could take over.
 
 - **User stories:** As an operator, I can complete a run from the runbook alone.

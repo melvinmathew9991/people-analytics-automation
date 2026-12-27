@@ -138,7 +138,7 @@ Power BI report file and the handover. See [docs/project-plan.md](docs/project-p
 
 ## Report a problem
 
-Check [known errors and fixes](docs/handover.md#when-something-fails), then open an issue: there are forms for errors, wrong figures and change
+Check [known errors and fixes](docs/runbook.md#4-when-something-fails), then open an issue: there are forms for errors, wrong figures and change
 requests. Report security or privacy problems privately, as described in the [security policy](.github/SECURITY.md).
 
 ## Documents
@@ -152,7 +152,8 @@ requests. Report security or privacy problems privately, as described in the [se
 | [Architecture](docs/architecture.md) · [Low-level design](docs/low-level-design.md) · [Design](docs/design.md) | How it is built; schemas and API; what each output shows |
 | [Data governance](docs/data-governance.md) · [Security](docs/security.md) | Data inventory, suppression, retention, law; threats and controls |
 | [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
-| [Handover guide](docs/handover.md) | Monthly operation, checks, troubleshooting |
+| [Runbook](docs/runbook.md) | Set-up, monthly run, checks, troubleshooting, rollback |
+| [Handover guide](docs/handover.md) | What a new owner takes over, using real data, open items |
 | [Model card](docs/model-card.md) · [DPIA](docs/dpia.md) | Attrition model use and limits; data protection assessment |
 | Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md), [Fulton](docs/data-card-fulton.md), [employee survey](docs/data-card-fevs.md), [job announcements](docs/data-card-usajobs.md) | Sources, licences, definitions, known problems |
 | [Power BI guide](powerbi/README.md) · [Measures](powerbi/measures.md) | Building the Power BI report |
