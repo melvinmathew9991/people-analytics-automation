@@ -12,7 +12,8 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from pa import alerts, cli, config, fulton, kpis, marin, mcg, stability, warehouse
+from pa import alerts, cli, config, fevs, fulton, kpis, marin, mcg, stability, usajobs, warehouse
+from pa.models.leakage import LeakageError
 from pa.opm import analyse, source
 
 
@@ -30,6 +31,10 @@ def no_waiting(monkeypatch) -> None:
         (["mcg"], mcg, mcg.MCGError("offline"), 1),
         (["marin"], marin, marin.MarinError("offline"), 1),
         (["fulton"], fulton, fulton.FultonError("offline"), 1),
+        (["fevs"], fevs, fevs.FEVSError("offline"), 1),
+        (["fevs"], fevs, LeakageError("pay"), 2),
+        (["usajobs"], usajobs, usajobs.USAJobsError("offline"), 1),
+        (["usajobs"], usajobs, LeakageError("grade"), 2),
         (["stability"], stability, stability.StabilityError("seed 1 failed"), 1),
     ],
 )
@@ -48,8 +53,6 @@ def test_command_exit_codes(monkeypatch, capsys, argv, module, error, code) -> N
 
 
 def test_marin_leakage_stops_publication(monkeypatch) -> None:
-    from pa.models.leakage import LeakageError
-
     def fail(**k: object) -> None:
         raise LeakageError("tenure")
 

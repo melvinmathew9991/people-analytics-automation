@@ -171,7 +171,7 @@ Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rel
 
 ### Sprint 18: Operations
 
-**Status:** built; the first run on GitHub and the dashboard deployment wait for approval. See the [review note](reviews/sprint-18.md).
+**Status:** the first run on GitHub passed and the dashboard is deployed; the live page is still to be checked. See the [review note](reviews/sprint-18.md).
 
 Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 
@@ -186,15 +186,30 @@ Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 - **Test plan:** Planted drift must raise an alert; roll back and compare hashes; check the deployed page.
 - **Demo:** Live dashboard and a rollback.
 
-### Sprint 19: Handover
+### Sprint 19: Real data first
 
-Branch `sprint-19-handover`. **Goal:** Another team could take over.
+**Status:** built, in review. See the [review note](reviews/sprint-19.md).
+
+Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data first.
+
+- **User stories:** As a visitor, I see at once what is real. As an HR analyst, I can study engagement and hiring on real records.
+- **Tasks:**
+  - Federal employee survey: engagement, intention to leave, a model tested on the next survey
+  - Federal job announcements: applications, outcomes, a model tested on the next year
+  - Dashboard led by real data, the simulated company in one labelled tab
+- **Done when:** Deliverable D16 is met.
+- **Test plan:** Scores against the published ones; hand-worked examples; every page choice; phone and desktop screenshots.
+- **Demo:** Overview, Engagement and Hiring tabs.
+
+### Sprint 20: Handover
+
+Branch `sprint-20-handover`. **Goal:** Another team could take over.
 
 - **User stories:** As an operator, I can complete a run from the runbook alone.
 - **Tasks:**
   - Runbook
   - Final security scan and load test
-  - Case study with real figures and a note that the main data is simulated
+  - Case study built on the real-data findings, with a note on the simulated product demo
   - Complete the scope-of-work table with evidence
   - Version tag
 - **Done when:** Deliverable D15 is met.

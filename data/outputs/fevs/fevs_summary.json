@@ -1,0 +1,222 @@
+{
+  "source": "Source: U.S. Office of Personnel Management, Federal Employee Viewpoint Survey public release data files (https://www.opm.gov/fevs/public-data-file/); analysed and aggregated by this project.",
+  "latest_year": 2024,
+  "label": "considering leaving within a year for another job, inside or outside the federal government",
+  "overall": {
+    "2023": {
+      "answers": 625568,
+      "engagement": 71.7,
+      "leaders": 61.2,
+      "supervisors": 80.2,
+      "work_experience": 73.8,
+      "satisfaction": 63.8,
+      "staying": 62.5,
+      "other": 12.5,
+      "federal_job": 20.5,
+      "outside_job": 4.5,
+      "another_job": 25.0
+    },
+    "2024": {
+      "answers": 674207,
+      "engagement": 73.0,
+      "leaders": 62.7,
+      "supervisors": 81.3,
+      "work_experience": 74.9,
+      "satisfaction": 65.4,
+      "staying": 63.2,
+      "other": 12.4,
+      "federal_job": 20.3,
+      "outside_job": 4.1,
+      "another_job": 24.4
+    }
+  },
+  "against_opm": {
+    "engagement_2023": {
+      "opm": 72,
+      "this_project": 71.7
+    },
+    "satisfaction_2023": {
+      "opm": 64,
+      "this_project": 63.8
+    },
+    "engagement_2024": {
+      "opm": 73,
+      "this_project": 73.0
+    },
+    "satisfaction_2024": {
+      "opm": 65,
+      "this_project": 65.4
+    }
+  },
+  "no_answer_about_leaving_pct": 6.2,
+  "model": {
+    "trained_on": 2023,
+    "tested_on": 2024,
+    "train_rows": 584923,
+    "test_rows": 632298,
+    "train_prevalence": 0.2219,
+    "test_prevalence": 0.2193,
+    "features": [
+      "leaders",
+      "supervisor",
+      "use_of_talents",
+      "accomplishment",
+      "skill_development",
+      "workload",
+      "pay",
+      "recognition",
+      "involvement",
+      "information",
+      "tenure",
+      "role",
+      "agency"
+    ],
+    "simple_features": [
+      "tenure"
+    ],
+    "models": {
+      "base_rate": {
+        "pr_auc": 0.2193,
+        "roc_auc": 0.5,
+        "brier": 0.1712,
+        "recall_at_capacity": null,
+        "precision_at_capacity": null
+      },
+      "simple_logistic": {
+        "pr_auc": 0.2458,
+        "roc_auc": 0.5656,
+        "brier": 0.1691,
+        "recall_at_capacity": 0.1214,
+        "precision_at_capacity": 0.2662
+      },
+      "all_features_logistic": {
+        "pr_auc": 0.4852,
+        "roc_auc": 0.7699,
+        "brier": 0.1424,
+        "recall_at_capacity": 0.2686,
+        "precision_at_capacity": 0.5891
+      },
+      "lightgbm": {
+        "pr_auc": 0.5014,
+        "roc_auc": 0.7818,
+        "brier": 0.1395,
+        "recall_at_capacity": 0.2746,
+        "precision_at_capacity": 0.6022
+      }
+    },
+    "pr_auc_ci": {
+      "simple_logistic": [
+        0.2443,
+        0.2469
+      ],
+      "all_features_logistic": [
+        0.4825,
+        0.488
+      ],
+      "lightgbm": [
+        0.4985,
+        0.5045
+      ]
+    },
+    "chosen_model": "lightgbm",
+    "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on a validation part of the training period has a 95% CI above zero",
+    "validation_lightgbm_minus_logistic_pr_auc_ci": [
+      0.0137,
+      0.0184
+    ],
+    "chosen_minus_simple_pr_auc_ci": [
+      0.2534,
+      0.2578
+    ],
+    "calibration_ratio": 0.994,
+    "calibration_by_decile": [
+      {
+        "decile": 0,
+        "mean_predicted": 0.0334412307893437,
+        "observed": 0.03205604668448437,
+        "n": 63233
+      },
+      {
+        "decile": 1,
+        "mean_predicted": 0.05427918730732287,
+        "observed": 0.05352143862590349,
+        "n": 63227
+      },
+      {
+        "decile": 2,
+        "mean_predicted": 0.0742409355016007,
+        "observed": 0.07520045547279025,
+        "n": 63231
+      },
+      {
+        "decile": 3,
+        "mean_predicted": 0.09987247953182957,
+        "observed": 0.10158474093755931,
+        "n": 63228
+      },
+      {
+        "decile": 4,
+        "mean_predicted": 0.1336059515178368,
+        "observed": 0.13838367863356002,
+        "n": 63230
+      },
+      {
+        "decile": 5,
+        "mean_predicted": 0.1799859319623246,
+        "observed": 0.1845326585481575,
+        "n": 63230
+      },
+      {
+        "decile": 6,
+        "mean_predicted": 0.24184101898772026,
+        "observed": 0.2454728052001455,
+        "n": 63229
+      },
+      {
+        "decile": 7,
+        "mean_predicted": 0.3239055583790938,
+        "observed": 0.32432389688439034,
+        "n": 63230
+      },
+      {
+        "decile": 8,
+        "mean_predicted": 0.434935710228084,
+        "observed": 0.4356634508935632,
+        "n": 63230
+      },
+      {
+        "decile": 9,
+        "mean_predicted": 0.6028699327225436,
+        "observed": 0.6021983235805788,
+        "n": 63230
+      }
+    ],
+    "leakage_gini": {
+      "tenure": 0.1432,
+      "role": 0.0278,
+      "agency": 0.1387,
+      "leaders": 0.3954,
+      "supervisor": 0.3373,
+      "use_of_talents": 0.3946,
+      "accomplishment": 0.3543,
+      "skill_development": 0.3471,
+      "workload": 0.2897,
+      "pay": 0.3427,
+      "recognition": 0.3836,
+      "involvement": 0.3938,
+      "information": 0.3637
+    },
+    "leakage_reviewed_limits": {
+      "leaders": 0.45,
+      "supervisor": 0.45,
+      "use_of_talents": 0.45,
+      "accomplishment": 0.45,
+      "skill_development": 0.45,
+      "workload": 0.45,
+      "pay": 0.45,
+      "recognition": 0.45,
+      "involvement": 0.45,
+      "information": 0.45
+    }
+  }
+}

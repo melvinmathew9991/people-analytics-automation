@@ -27,7 +27,8 @@ log = logging.getLogger("pa")
 P = ParamSpec("P")
 R = TypeVar("R")
 # in the published folders but made by other commands or by hand: carried over when a run replaces the rest
-NOT_FROM_THIS_RUN = ("opm", "mcg", "marin", "fulton", "stability.json", "success_targets.json", "*.pbix", "*.pbit", "*.md")
+REAL_DATA = ("opm", "mcg", "marin", "fulton", "fevs", "usajobs")
+NOT_FROM_THIS_RUN = (*REAL_DATA, "stability.json", "success_targets.json", "*.pbix", "*.pbit", "*.md")
 
 
 @dataclass(frozen=True)
@@ -257,6 +258,38 @@ def run_fulton(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_fevs(args: argparse.Namespace) -> int:
+    from pa import fevs
+    from pa.models.leakage import LeakageError
+
+    try:
+        summary = fevs.run(download_first=not args.skip_download)
+    except LeakageError as exc:
+        log.error("Federal employee survey: %s; nothing published", exc)
+        return 2
+    except fevs.FEVSError as exc:
+        log.error("Federal employee survey source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+def run_usajobs(args: argparse.Namespace) -> int:
+    from pa import usajobs
+    from pa.models.leakage import LeakageError
+
+    try:
+        summary = usajobs.run(download_first=not args.skip_download)
+    except LeakageError as exc:
+        log.error("Federal job announcements: %s; nothing published", exc)
+        return 2
+    except usajobs.USAJobsError as exc:
+        log.error("Federal job announcements source error: %s", exc)
+        return 1
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def run_verify(args: argparse.Namespace) -> int:
     from pa import manifest
 
@@ -339,6 +372,10 @@ def main(argv: list[str] | None = None) -> int:
     fu.add_argument("--skip-download", action="store_true", help="use the cached files only")
     ma = sub.add_parser("marin", help="real-data attrition check: Marin County, CA employee records")
     ma.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
+    fe = sub.add_parser("fevs", help="real-data engagement and intention to leave: US federal employee survey")
+    fe.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
+    us = sub.add_parser("usajobs", help="real-data hiring: US federal job announcements and their outcome")
+    us.add_argument("--skip-download", action="store_true", help="use the cached files only; no network")
     v = sub.add_parser("verify", help="check the published files against their manifest and show where they came from")
     v.add_argument("--base", type=Path, help="folder a run was written to instead of ./data")
     pu = sub.add_parser("purge", help="delete raw exports, refused rows and saved runs that are past their time limit")
@@ -368,6 +405,10 @@ def main(argv: list[str] | None = None) -> int:
         return run_fulton(args)
     if args.cmd == "marin":
         return run_marin(args)
+    if args.cmd == "fevs":
+        return run_fevs(args)
+    if args.cmd == "usajobs":
+        return run_usajobs(args)
     if args.cmd == "stability":
         return run_stability(args)
     if args.cmd == "verify":

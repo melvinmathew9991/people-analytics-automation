@@ -2,15 +2,14 @@
 
 [![CI](https://github.com/melvinmathew9991/people-analytics-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/melvinmathew9991/people-analytics-automation/actions/workflows/ci.yml)
 
-A monthly people analytics pipeline. It takes raw HR system exports, checks them, builds a warehouse, and
-publishes KPIs, team attrition risk, pay-equity checks and headcount forecasts as a dashboard, a report pack for
-HR business partners, alerts and Power BI extracts.
+How public employers hire, keep and pay people, from real public records: a dashboard, three models tested on later data, and a monthly pipeline that
+turns HR system exports into KPIs, team attrition risk, pay-equity checks, forecasts, a report pack, alerts and Power BI extracts.
 
-Independent project by Melvin Mathew. Started 14 October 2026.
+Independent project by Melvin Mathew. Started 14 October 2026. Not affiliated with the organisations whose data it uses.
 
-**About the data.** The main pipeline runs on a simulated 7,700-person company, because complete HR records from
-a real employer are rarely public. Its results show whether the methods recover effects planted in the data, not how accurate they would be at a
-real company. Three separate tracks run the same methods on real public records from US government employers.
+**About the data.** The findings come from six real public sources, all US government employers. The monthly pipeline itself runs on a simulated 7,700-person company,
+because no employer publishes pay, managers, engagement, hiring and exits for the same people. That part is labelled as a product demo: it shows whether the methods
+recover effects planted in the data, not how accurate they would be at a real company.
 
 ## Questions it answers
 
@@ -26,23 +25,32 @@ real company. Three separate tracks run the same methods on real public records 
 
 ## Main results
 
+**Real data**
+
 | Data | Finding |
 |---|---|
-| Simulated company | The attrition model beats a tenure-only model: PR-AUC 0.103 against 0.090 (gain +0.013, CI +0.006 to +0.022). The base rate is 0.062 |
-| Simulated company | All three planted pay gaps are flagged on 11 of 17 simulated companies. One company had a false flag |
+| US federal employee survey, 674,207 answers in 2024 | Half of those who rate senior leaders low are looking for another job, against 14% of those who rate them high. A model trained on 2023 answers and tested on 2024 has a PR-AUC of 0.50 against 0.22 for guessing |
+| US federal job announcements, 323,914 in the latest settled year | 46% end with nobody selected. A model trained on earlier announcements beats the number of applications alone: PR-AUC 0.73 against 0.66 (gain CI +0.05 to +0.11) |
 | US federal workforce, about 2 million people | Quit rate falls from 18.8% in the first year of service to 1.0% after 20 years. On average, no model forecast headcount better than assuming no change |
 | Montgomery County, MD, about 10,000 people a year | Women are paid 1.70% less in the same grade and department (2025, CI 0.89 to 2.51), but the gap disappears when division is used instead of department |
 | Marin County, CA, 2017–2019 | The attrition model has twice the base rate's PR-AUC (0.092 against 0.046), but no clear gain over tenure alone |
 | Fulton County, GA, about 4,200 filled posts | Half of vacated posts are refilled within 119 days. A department's past resignations help predict its next six months; no forecast beat assuming no change |
 
+**Simulated company (product demo)**
+
+| Check | Finding |
+|---|---|
+| Attrition model | The attrition model beats a tenure-only model: PR-AUC 0.103 against 0.090 (gain +0.013, CI +0.006 to +0.022). The base rate is 0.062 |
+| Pay gaps | All three planted pay gaps are flagged on 11 of 17 simulated companies. One company had a false flag |
+
 Full tables, intervals and checks are in [docs/results.md](docs/results.md).
 
 **Limits to know before using it**
 
-- Attrition predictions are modest. Even among the 10% of people rated most at risk, most do not leave.
+- Resignation predictions are modest. Even among the 10% of people rated most at risk, most do not leave.
 - A "high" team band is a reason to look closer. On average the model overstates the risk of those teams by about 15%.
 - Younger staff are flagged far more often than older staff, which is one reason no individual score is stored or shown.
-- The four real datasets used here have no engagement scores or hiring funnel, so those parts are tested on simulated data only.
+- The real sources are different employers and dates, so they are never combined. Saying you may leave is not leaving, and the hiring data ends in 2023 and has no interviews or offers.
 
 ## How it works
 
@@ -84,7 +92,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
 python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 237 tests, about 2 minutes, no network needed
+pytest                                  # 272 tests, about 2 minutes, no network needed
 ```
 
 The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random
@@ -102,6 +110,8 @@ key, so its pseudonyms do not match those of other runs.
 | `python -m pa mcg` | Montgomery County pay equity (about 2 MB) |
 | `python -m pa marin` | Marin County attrition (about 6 MB) |
 | `python -m pa fulton` | Fulton County vacancies and separations (about 60 MB download, 3 MB kept, 1 minute) |
+| `python -m pa fevs` | US federal employee survey: engagement and intention to leave (about 50 MB, 4 minutes) |
+| `python -m pa usajobs` | US federal job announcements and their outcome (about 260 MB) |
 | `uvicorn pa.api:app` | Team-level API. Set `PA_API_DOCS=1` to open its `/docs` page |
 | `python scripts/load_test.py` | Load test of the API with 10 clients at once, about 15 seconds |
 | `python scripts/check.py` | Every check CI runs: lint, types, secrets, dependencies, code, tests |
@@ -122,7 +132,7 @@ The report pack opens from `data/outputs/reports/index.html`.
 
 The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. CI builds and tests the API's Docker image.
 An audit in December 2026 found four critical gaps, fixed in sprint 14; the other findings are in the [risk register](docs/risk-register.md). Still open: the
-Power BI report file, the first monthly run on GitHub, and deployment. See [docs/project-plan.md](docs/project-plan.md).
+Power BI report file and the handover. See [docs/project-plan.md](docs/project-plan.md).
 
 ## Report a problem
 
@@ -142,6 +152,6 @@ requests. Report security or privacy problems privately, as described in the [se
 | [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
 | [Handover guide](docs/handover.md) | Monthly operation, checks, troubleshooting |
 | [Model card](docs/model-card.md) · [DPIA](docs/dpia.md) | Attrition model use and limits; data protection assessment |
-| Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md), [Fulton](docs/data-card-fulton.md) | Sources, licences, definitions, known problems |
+| Data cards: [simulated](docs/data-card-synthetic.md), [OPM](docs/data-card-opm.md), [Montgomery](docs/data-card-montgomery.md), [Marin](docs/data-card-marin.md), [Fulton](docs/data-card-fulton.md), [employee survey](docs/data-card-fevs.md), [job announcements](docs/data-card-usajobs.md) | Sources, licences, definitions, known problems |
 | [Power BI guide](powerbi/README.md) · [Measures](powerbi/measures.md) | Building the Power BI report |
 | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) | Engineering standards; release history |

@@ -14,7 +14,7 @@ is ready to be measured. Small test runs on seed 7 (1,500 employees) do not coun
 | Time from export to report pack | Under 5 minutes | Run log |
 | Metric definitions | One per KPI; dashboard, pack, API and Power BI agree | Reconciliation test; Power BI by hand |
 | Wrong data published | None: a failed check or step publishes nothing | Failure tests |
-| Handover | Another person completes a run from the runbook alone | Walkthrough in sprint 19 |
+| Handover | Another person completes a run from the runbook alone | Walkthrough in sprint 20 |
 
 These measure the product. Effects on real attrition or pay cannot be measured without a real employer.
 

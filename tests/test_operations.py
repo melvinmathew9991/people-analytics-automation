@@ -171,12 +171,14 @@ def test_only_the_same_company_is_compared(pipeline, tmp_path) -> None:
 
 
 def test_the_dashboard_shows_all_three_checks(pipeline, later, monkeypatch) -> None:
-    for paths, text in ((pipeline[0], "can be checked in 2027-03"), (later[0], "teams landed outside the range")):
+    for paths, text in ((pipeline[0], "can be checked in March 2027"), (later[0], "teams landed outside the range")):
         at = _app(monkeypatch, paths.outputs)
         assert not at.exception
-        page = [m.value for m in at.tabs[6].markdown]
+        demo = next(t for t in at.tabs if t.label == "Product demo")
+        checks = next(t for t in demo.tabs if t.label == "Checks")
+        page = [m.value for m in checks.markdown]
         assert any(text in m for m in page), page
-        assert {"Has the data changed?", "Does the attrition model still hold?"} <= {s.value for s in at.tabs[6].subheader}
+        assert {"Has the data changed?", "Does the attrition model still hold?"} <= {e.label for e in checks.expander}
 
 
 def test_the_monthly_workflow_hands_over_files_the_check_can_read(tmp_path) -> None:

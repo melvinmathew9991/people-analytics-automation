@@ -43,7 +43,8 @@ Turn the working analytics pipeline into a product another team could install, r
 | D12 | Power BI report | Every card equals the SQL value for the same filter | 13 | Open |
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Done |
 | D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Open |
-| D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 19 | Open |
+| D16 | Real data first | Survey scores match the published ones; both new models are tested on a later period; the simulated company is confined to one labelled tab | 19 | Built, in review |
+| D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 20 | Open |
 
 ## 5. Milestones
 
@@ -52,7 +53,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | M1 Safe to publish | 12, 14 | Are the critical gaps closed? The repository becomes public here |
 | M2 Repeatable | 15, 16 | Can someone else rebuild it and get the same results? |
 | M3 Complete | 11, 13, 17 | Are all outputs built and tested? |
-| M4 Handed over | 18, 19 | Can another team run it from the runbook alone? |
+| M4 Handed over | 18, 19, 20 | Can another team run it from the runbook alone? |
 
 ## 6. Assumptions
 
