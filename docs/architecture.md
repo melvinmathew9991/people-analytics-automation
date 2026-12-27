@@ -60,6 +60,7 @@ All code is in `src/pa/`.
 | `publish.py` | Swaps a finished run into place; restores the previous results if anything fails |
 | `models/attrition.py` | Quarterly snapshots, time split with embargo, baselines, model choice, team bands and their backtest |
 | `models/survival.py` | Discrete-time hazard, Cox with time-varying covariates, Kaplan-Meier retention |
+| `models/monitor.py` | Drift of inputs and model; earlier predictions against actual exits |
 | `models/fairness.py` | Flag rate, recall and calibration by group with bootstrap intervals; proxy check |
 | `models/leakage.py` | Single-feature Gini screen that stops the run |
 | `models/pay_equity.py` | Raw and adjusted gap per job category; 5% flag |
@@ -143,9 +144,9 @@ the monthly workflow has not run there yet.
 | Training | Every run, settings in `config/settings.toml`; the model is chosen on validation data, separate from test data | Same | Done in 16 |
 | Model registry | Saved model and JSON manifest per run in `data/runs/`, with hashes of data, model, settings and results | Same | Done in 16 |
 | Serving | Batch: results are files, read by the dashboard and API | Same | Done in 15 and 17 |
-| Monitoring | Quality checks and alerts | Data drift, calibration and performance drift, compared with the reference run | 18 |
-| Feedback loop | None | Predicted exits are compared with actual exits six months later, by team; the result decides whether to retrain | 18 |
-| Rollback | None | Previous published results and model are kept and can be restored with one command | 18 |
+| Monitoring | Quality checks; drift of inputs, calibration and ranking on every run, with alerts | Same | Done in 18 |
+| Feedback loop | Published predictions are compared with actual exits six months later, by risk band, because team counts are too small to show | Same; the model owner decides on changes | Done in 18 |
+| Rollback | Every run keeps its published files and model; `pa rollback` restores them | Same | Done in 18 |
 
 **Model versions: JSON manifest or MLflow?** The manifest was chosen. There is one model a month and one user, so a tracking server adds upkeep and
 no answer the manifest lacks. MLflow becomes worthwhile with several models or people.

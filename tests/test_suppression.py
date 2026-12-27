@@ -23,6 +23,7 @@ NOT_PEOPLE = {
     "team_periods", "driver_signs_right", "driver_cis_covering", "grades_ci_excludes_zero", "grades", "grades_reported",
     "grades_suppressed", "ets_beats_naive_units", "units", "origins", "ambiguous_series", "failing_rows", "suppressed", "reported",
     "fit_snapshots", "validation_snapshots", "pay_covered", "pay_reported", "vacant", "series",
+    "teams", "teams_compared", "teams_outside_range",
 }  # fmt: skip
 # published rate -> the published number of people it is a share of
 RATES = {

@@ -105,6 +105,8 @@ def evaluate(out: Path = OUTPUTS) -> list[Alert]:
                 )
             )
 
+    alerts += _drift(_read_json(out / "monitoring.json") or {})
+
     pay = _read_json(out / "pay_equity.json")
     if pay:
         for cat in pay.get("flagged", []):
@@ -117,6 +119,63 @@ def evaluate(out: Path = OUTPUTS) -> list[Alert]:
                     "is required under the EU Pay Transparency Directive unless it is justified.",
                 )
             )
+    return alerts
+
+
+def _drift(found: dict[str, Any]) -> list[Alert]:
+    """Alerts for whoever owns the data or the model, from the figures of ``models/monitor.py``."""
+    if not found:
+        return []
+    alerts, inputs, model, past = [], found["inputs"], found["model"], found["predictions"]
+    for f in inputs["features"]:
+        if f["drifted"]:
+            alerts.append(
+                Alert(
+                    "input_drift",
+                    "medium",
+                    f["feature"],
+                    f"{f['feature']} is distributed differently in {inputs['month']} than in {inputs['compared_with']}: stability index "
+                    f"{f['psi']:.2f}, limit {f['limit']:.2f}. Check the source system before using this month's model results.",
+                )
+            )
+    low, high = model["calibration_limits"]
+    if model["calibration_drifted"]:
+        last = model["snapshots"][-1]
+        twice = model["calibration_drifted_twice"]
+        alerts.append(
+            Alert(
+                "model_calibration",
+                "high" if twice else "medium",
+                "attrition model",
+                f"The model expected {last['expected_over_observed']:.2f} times the exits seen in the six months after {last['month']} "
+                f"(allowed: {low:g} to {high:g})."
+                + (
+                    " The snapshot before was outside as well: stop using the team bands until the model is reviewed."
+                    if twice
+                    else ""
+                ),
+            )
+        )
+    if model["ranking_drifted"]:
+        alerts.append(
+            Alert(
+                "model_ranking",
+                "medium",
+                "attrition model",
+                f"The model ranks leavers worse than before: ROC-AUC at most {model['ranking_ci'][1]:.3f} on the latest snapshot, "
+                f"{model['ranking_reference']:.3f} on the earlier ones. Review the features before relying on the team bands.",
+            )
+        )
+    if past and past["drifted"]:
+        alerts.append(
+            Alert(
+                "predictions_missed",
+                "high",
+                "attrition model",
+                f"The team risk published for {past['made_for']} expected {past['expected_exits']:.0f} exits by {past['until']}; "
+                f"{past['observed_exits']} people left. Decide whether to change or stop using the model.",
+            )
+        )
     return alerts
 
 

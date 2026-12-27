@@ -171,6 +171,8 @@ Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rel
 
 ### Sprint 18: Operations
 
+**Status:** built; the first run on GitHub and the dashboard deployment wait for approval. See the [review note](reviews/sprint-18.md).
+
 Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 
 - **User stories:** As a data owner, I am told when data or the model drifts. As an operator, I can restore last month's results.

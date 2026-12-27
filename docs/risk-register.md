@@ -13,7 +13,7 @@ Severity combines likelihood and impact.
 | A4 | The monthly run always simulates October 2021 to September 2026 | Critical | Data engineer | Closed: `--through latest`; the reference run is unchanged | 14 |
 | A5 | Changing the secret key slightly changes model results (LightGBM PR-AUC 0.1026 or 0.1028) | High | Data scientist | Closed: rows follow a fixed order without the key; two keys give identical files, tested | 16 |
 | A6 | The model is chosen and reported on the same test data | High | Data scientist | Closed: chosen on validation snapshots 30 to 36, reported on test snapshots from 42 | 16 |
-| A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Manifest, saved models and `pa verify` built in 16; monitoring and rollback open | 16, 18 |
+| A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Closed: manifest, saved models and `pa verify` in 16; drift checks, comparison with actual exits and `pa rollback` in 18 | 16, 18 |
 | A8 | No rate limit or audit log on the API | High | Security | Closed: 120 requests a minute per address, and an audit line for every data request; both tested | 17 |
 | A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Closed: raw files go after a successful run, refused rows at the next intake; `pa purge` for the rest | 16 |
 | A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Closed: payroll has its own calendar and errors; the check allows 0.5% or 3 people | 16 |

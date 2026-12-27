@@ -1,8 +1,8 @@
 {
-  "run_id": "20261226T114211Z",
-  "started": "2026-12-26T11:42:11+00:00",
+  "run_id": "20261227T125958Z",
+  "started": "2026-12-27T12:59:58+00:00",
   "code": {
-    "commit": "0cfb02654a5a3ae0ab1ad3f29dd04f0c360488e1",
+    "commit": "e688a955f074d297de7b21facff6b3ef240a7005",
     "uncommitted_changes": false
   },
   "simulation": {
@@ -61,6 +61,14 @@
       "first_origin": 36,
       "first_calibration_origin": 24,
       "interval_level": 0.8
+    },
+    "monitoring": {
+      "psi_limit": 0.1,
+      "calibration_low": 0.8,
+      "calibration_high": 1.25,
+      "reviewed_psi_limits": {
+        "months_since_promo": 0.35
+      }
     },
     "alerts": {
       "attrition_rise": 0.02,
@@ -151,6 +159,7 @@
     "headcount_history.parquet": "bd4dd41149a7cc86f01fb1601c4817c414bc768ec7ec4efe2af75f80add167f9",
     "kpi_unit_month.parquet": "5895049a0b1d8053dfd3fabb49bda12fa7620b2f3e88f131b612aefd541627be",
     "mobility.json": "ea62d78a7ec1a019b01bc1367b06626ea7164f934af418858e9697f8b2262807",
+    "monitoring.json": "ac04f8e91f83632191e6df5c36c46f54a81f75ac2fec3e98a53a5ea77a933b2b",
     "pay_equity.json": "d4be18a27d94c7e2e4e35aa7ff8fad83f6fd6e7b9762af4831bf0958096b4e38",
     "pay_equity.parquet": "b7ea90a535ccb3f7dfe3a58249ff188296ddd42cd9ffdb00c5b3292ca69ee16f",
     "promotion_rates.parquet": "311fda364ac62e3f4bfdb17a6ce7a7294fac5c4c4b25bc9c7a3167498b8f3934",

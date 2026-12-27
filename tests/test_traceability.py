@@ -113,7 +113,7 @@ def test_run_folders_follow_what_is_published(tmp_path) -> None:
     for run_id in ("20260101T000000Z", "20260201T000000Z"):  # the second run crashed before it published
         manifest.pending(runs, run_id).mkdir(parents=True)
     (outputs / manifest.NAME).write_text('{"run_id": "20260101T000000Z"}')
-    manifest.settle(runs, outputs)
+    manifest.settle(runs, outputs, tmp_path / "powerbi")
     assert [p.name for p in runs.iterdir()] == ["20260101T000000Z"]
     assert (runs / "20260101T000000Z" / manifest.NAME).exists()
 

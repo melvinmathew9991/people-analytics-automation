@@ -1,6 +1,6 @@
 """Run manifest: which data, code, settings and model produced the published figures.
 
-Each run that publishes gets a folder ``data/runs/<run id>/`` with its manifest and saved model. The manifest is also
+Each run that publishes gets a folder ``data/runs/<run id>/`` with its manifest, saved model and a copy of what it published. The manifest is also
 published with the results. It holds hashes and settings, never a row about a person and never the secret key.
 """
 
@@ -24,6 +24,7 @@ from pa.config import ROOT, SETTINGS, SimConfig
 
 NAME = "manifest.json"
 MODEL = "attrition_model.joblib"
+PUBLISHED = "published"  # copy of the published files in the run folder, for ``pa rollback``
 CODE = ("src", "sql", "config", "requirements.lock")  # what decides the results
 PACKAGES = ("duckdb", "lifelines", "lightgbm", "numpy", "pandas", "pyarrow", "scikit-learn", "scipy", "shap", "statsmodels")
 
@@ -103,12 +104,18 @@ def pending(runs: Path, run_id: str) -> Path:
     return runs / f".{run_id}"
 
 
-def settle(runs: Path, outputs: Path) -> None:
-    """Keep the folder of the run that is published now; drop those of runs that never got that far."""
+def settle(runs: Path, outputs: Path, powerbi: Path) -> None:
+    """Keep the folder of the run that is published now, with a copy of its files; drop those of runs that never got that far."""
     manifest = outputs / NAME
-    live = json.loads(manifest.read_text())["run_id"] if manifest.exists() else None
+    about = json.loads(manifest.read_text()) if manifest.exists() else {}
+    live = about.get("run_id")
     for folder in runs.glob(".*T*Z"):
         if folder.name == f".{live}":
+            for source, group in ((outputs, "outputs"), (powerbi, "powerbi")):
+                for name in about.get(group, {}):
+                    copy = folder / PUBLISHED / group / name
+                    copy.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source / name, copy)
             shutil.copy2(manifest, folder / NAME)
             folder.rename(runs / str(live))
         else:

@@ -648,6 +648,33 @@ with tabs[6]:
         st.dataframe(
             pd.DataFrame(dq["checks"]).drop(columns=["detail"], errors="ignore"), use_container_width=True, hide_index=True
         )
+    watch = js("monitoring.json")
+    if watch:
+        inputs, model, past = watch["inputs"], watch["model"], watch["predictions"]
+        st.subheader("Has the data changed?")
+        st.caption(
+            f"Each model input in {inputs['month']} against {inputs['compared_with']}. The stability index is 0 when nothing changed; "
+            "above its limit an alert is raised."
+        )
+        st.dataframe(
+            pd.DataFrame(inputs["features"]).sort_values("psi", ascending=False), use_container_width=True, hide_index=True
+        )
+        st.subheader("Does the attrition model still hold?")
+        low, high = model["calibration_limits"]
+        st.caption(f"Expected and observed exits in the six months after each month. Allowed ratio: {low:g} to {high:g}.")
+        st.dataframe(pd.DataFrame(model["snapshots"]), use_container_width=True, hide_index=True)
+        st.subheader("Did earlier predictions come true?")
+        if past:
+            st.caption(f"Published for {past['made_for']}, compared with voluntary exits up to {past['until']}.")
+            st.dataframe(
+                pd.DataFrame(past["bands"]).T.rename_axis("band").reset_index(), use_container_width=True, hide_index=True
+            )
+            st.write(
+                f"{past['teams_outside_range']} of {past['teams_compared']} teams landed outside the range chance allows; "
+                "about 1 in 20 is expected."
+            )
+        else:
+            st.write(f"The first predictions can be checked in {watch['next_comparison']}, once six months have passed.")
 
 with tabs[7]:
     st.info(

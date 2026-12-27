@@ -26,6 +26,13 @@ jobs:
       - run: pip install --require-hashes -r requirements.lock
       - name: Ensure alert label exists
         run: gh label create people-analytics-alert --color B60205 --force
+      - name: Hand over the reference run's team risk, to compare with what happened since
+        run: |
+          run_id=$(python -c "import json; print(json.load(open('data/outputs/manifest.json'))['run_id'])")
+          folder="$RUNNER_TEMP/run/data/runs/$run_id"
+          mkdir -p "$folder/published/outputs"
+          cp data/outputs/manifest.json "$folder/"
+          cp data/outputs/attrition_team_risk.parquet "$folder/published/outputs/"
       - name: Run pipeline up to the latest full month (publishes everything or nothing)
         # a fresh folder, so the outputs committed to the repo can never be uploaded as this month's
         run: PYTHONPATH=src python -m pa run --through latest --create-issues --base "$RUNNER_TEMP/run"
@@ -37,6 +44,7 @@ jobs:
             ${{ runner.temp }}/run/data/outputs/reports/
             ${{ runner.temp }}/run/data/outputs/*.json
             ${{ runner.temp }}/run/data/powerbi/
+            ${{ runner.temp }}/run/data/runs/
           retention-days: 90
       - name: Upload the data-quality report if the run failed
         if: failure()
