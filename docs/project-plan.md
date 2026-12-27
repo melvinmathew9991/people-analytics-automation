@@ -171,7 +171,7 @@ Branch `sprint-17-serving`. **Goal:** The API is ready for another system to rel
 
 ### Sprint 18: Operations
 
-**Status:** the first run on GitHub passed and the dashboard is deployed; the live page is still to be checked. See the [review note](reviews/sprint-18.md).
+**Status:** done. See the [review note](reviews/sprint-18.md).
 
 Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 
@@ -188,7 +188,7 @@ Branch `sprint-18-operations`. **Goal:** It runs, is watched and can be undone.
 
 ### Sprint 19: Real data first
 
-**Status:** built, in review. See the [review note](reviews/sprint-19.md).
+**Status:** done. See the [review note](reviews/sprint-19.md).
 
 Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data first.
 
@@ -202,6 +202,9 @@ Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data f
 - **Demo:** Overview, Engagement and Hiring tabs.
 
 ### Sprint 20: Handover
+
+**Status:** in progress. The [runbook](runbook.md) is written. Set-up, a monthly run, a failed run, checks, rollback, dashboard and API were tried in a fresh copy on Windows; Linux and a clean machine are still to do. The final
+security scan and load test passed. See the [review note](reviews/sprint-20.md).
 
 Branch `sprint-20-handover`. **Goal:** Another team could take over.
 

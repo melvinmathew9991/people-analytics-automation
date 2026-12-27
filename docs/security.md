@@ -1,6 +1,6 @@
 # Security
 
-Scope: the pipeline, dashboard, API, container and GitHub workflows. State as of 26 December 2026. This is a design review and a set of automated scans, not a
+Scope: the pipeline, dashboard, API, container and GitHub workflows. State as of 27 December 2026. This is a design review and a set of automated scans, not a
 penetration test.
 
 ## 1. What needs protecting
@@ -57,19 +57,19 @@ The OWASP Top 10 for LLM applications does not apply: the project uses no langua
 - One API key is enough for a single internal consumer. Several consumers would need a key each or single sign-on.
 - **Alerts become GitHub issues.** With real data the repository must be private, because issues name teams and their expected exit rates.
 
-## 6. Scan results, 26 December 2026
+## 6. Scan results, 27 December 2026
 
 | Scan | Result |
 |---|---|
-| Dependencies (`pip-audit`, both locks, repeated in sprint 14) | `pillow` 13.0.0 and `lightgbm` 4.7.0: 1 advisory each, neither with a fix. Assessed below |
-| Code (`bandit`, repeated in sprint 15) | 14 medium warnings reviewed. Fixed: paths are escaped, months are checked before they reach SQL, and downloads must use HTTPS. The rest are safe and carry a reason on the line. 7 low warnings about running fixed commands are switched off in `pyproject.toml` |
-| Secrets (`detect-secrets`, sprint 15) | None found. Runs on every commit and pull request; GitHub also blocks pushes that hold a known key type |
+| Dependencies (`pip-audit`, both locks, repeated in sprint 20) | `pillow` 13.0.0 and `lightgbm` 4.7.0: 1 advisory each, neither with a fix. Assessed below. The API's own packages have none |
+| Code (`bandit`, repeated in sprint 20) | 14 medium warnings reviewed. Fixed: paths are escaped, months are checked before they reach SQL, and downloads must use HTTPS. The rest are safe and carry a reason on the line. 7 low warnings about running fixed commands are switched off in `pyproject.toml` |
+| Secrets (`detect-secrets`, repeated in sprint 20) | None found, and no key file was ever committed. Runs on every commit and pull request; GitHub also blocks pushes that hold a known key type |
 
 **Advisories without a fix**
 
 | Package | Advisory | Why it does not affect this project | Look again |
 |---|---|---|---|
-| `lightgbm` 4.7.0 | CVE-2026-92786: a crafted model file can write outside its memory during SHAP prediction | No model file is ever loaded: each run trains its own model in memory | Sprint 16, when models are saved. Load only files whose hash is in the run manifest |
+| `lightgbm` 4.7.0 | CVE-2026-92786: a crafted model file can write outside its memory during SHAP prediction | Each run trains its own model and saves it, but no command loads one. `load_model`, used only in tests, refuses a file whose hash is not in the run's manifest. The manifest is not signed, so open run folders from a trusted source only | Before any command loads a saved model |
 | `pillow` 13.0.0 | CVE-2026-137940: a crafted image can crash an `ImageMath` division | Installed for Streamlit only. The project opens no image and never calls `ImageMath` | Each dependency scan |
 
 ## 7. Input validation

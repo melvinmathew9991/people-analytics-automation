@@ -5,6 +5,8 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
+- The dashboard says why the simulated company's headcount range is so narrow.
+- The handover guide covers ownership, real data and open items; its operating steps moved to the runbook.
 - The dashboard opens on real data. The simulated company has one labelled tab, Product demo. Plain names, alerts grouped by type, one dark theme, and model statistics in sections that open on a click.
 - The API's `/docs` page is closed unless `PA_API_DOCS=1`, and an address may send 120 requests a minute (`PA_RATE_LIMIT`).
 - The API logs JSON, with one audit line per data request.
@@ -19,6 +21,8 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
 
 ### Added
+- Runbook: set-up, monthly run, checks, troubleshooting, rollback, dashboard, API and keys.
+- Case study built on the real-data findings.
 - Monitoring on every run: drift of each model input, calibration and ranking of the model, and earlier predictions against actual exits. Alerts, a dashboard section and `monitoring.json`.
 - `python -m pa rollback`: publishes the results of an earlier run again, all of them or none. Every run now keeps a copy of what it published.
 - API: typed responses, `GET /ready`, security headers and a request ID on every response.

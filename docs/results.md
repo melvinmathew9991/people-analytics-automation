@@ -1,95 +1,16 @@
 # Results
 
 Full results behind the summary in the [README](../README.md). Every figure comes from a file in `data/outputs/`.
+Real data comes first; the simulated company behind the product demo is last.
 
-- [Simulated company](#simulated-company-seed-42-full-scale)
 - [US federal workforce](#real-data-us-federal-workforce-opm)
 - [Montgomery County pay equity](#real-data-pay-equity-at-montgomery-county-md)
 - [Marin County attrition](#real-data-attrition-at-marin-county-ca)
 - [Fulton County vacancies and exits](#real-data-vacancies-and-exits-at-fulton-county-ga)
 - [US federal employee survey](#real-data-us-federal-employee-survey)
 - [US federal job announcements](#real-data-us-federal-job-announcements)
+- [Simulated company](#simulated-company-seed-42-full-scale)
 - [Limitations of the results](#limitations-of-the-results)
-
-## Simulated company (seed 42, full scale)
-
-Produced by `python -m pa run` and stored in `data/outputs/`. The data is synthetic, so these figures show whether the
-methods recover effects that were planted in it. They do not measure accuracy on a real workforce.
-
-**Data and governance**
-- 14,281 workers, 482,474 employee-months, 196,055 applications. Warehouse reproduces the
-  generator's monthly headcount, hires and exits exactly for all 60 months (test).
-- `data/outputs/manifest.json` names the code, settings, input hashes, saved model and output hashes behind these figures. Two runs with
-  different secret keys give identical files (test).
-- All 9 DQ checks pass on clean data. With defects injected (`--defects`), the run fails five
-  checks covering all six planted defects (duplicate worker, termination before hire,
-  negative pay, out-of-range rating, orphan application, payroll mismatch) and publishes nothing.
-
-**Attrition (6-month voluntary exit, test prevalence 6.2%)** — time split with a six-month embargo,
-94k training and 32k test snapshot rows, 95% CIs by employee-cluster bootstrap.
-
-| Model | PR-AUC (95% CI) | ROC-AUC | Recall in top 10% |
-|---|---|---|---|
-| Base rate | 0.062 | 0.500 | – |
-| Tenure-only logistic | 0.090 (0.082–0.098) | 0.608 | 18.6% |
-| All-features logistic (**shipped**) | 0.103 (0.095–0.114) | 0.640 | 21.7% |
-| LightGBM | 0.104 (0.095–0.114) | 0.635 | 20.7% |
-
-The shipped logistic model beats tenure-only by +0.013 PR-AUC (CI +0.006 to +0.022). The model was chosen
-on validation snapshots 30 to 36, before any test figure was computed: LightGBM did worse there (0.097 against 0.104, gain CI −0.014
-to −0.001), so the simpler logistic model ships. On the test data the two tie (gain CI −0.006 to +0.005). Predictability is moderate by
-design: the generator includes unobserved individual and team effects and a noisy survey, as real
-data would. Largest single-feature Gini 0.21 (leakage limit 0.35).
-
-**Team risk bands** (the published output, checked on test snapshots 42 and 48): teams marked high lost 6.9% in six
-months against 5.8% for normal teams (1.19×, CI 1.04–1.43), but only 20% of high teams really had an exit rate 1.25×
-the company's, about the same as normal teams (21%). Predicted and observed team rates have a rank correlation of
-0.42 (CI 0.24–0.58), against 0.33 for ranking teams by their own past exit rate. Across seven seeds the bands do
-better: see [Which findings hold on other seeds](#which-findings-hold-on-other-seeds).
-
-**Driver recovery** (discrete-time hazard vs planted log-odds): all 10 terms have the right sign;
-the 95% CI covers the planted value for 7 of 10. Pay (0.70×) and engagement (0.69×) are attenuated,
-the expected result of omitted individual heterogeneity and a noisy, lagged survey. The referral
-first-year effect is recovered at 0.41× and its CI includes zero.
-
-**Fairness** (top-10% capacity): gender recall gap +0.6 pts (CI −3.3 to +5.1), flag-rate gap
-+2.5 pts (CI +1.5 to +3.5); women's exit rate is under-predicted on this seed
-(calibration 0.91) but not on others. Age: under-30s
-are flagged at 18.1% vs 1.4% for 45+, recall 30.5% vs 10.6%. Gender proxy AUC from model features:
-0.57. See [Limitations of the results](#limitations-of-the-results).
-
-**Pay equity**: 30 job categories, none suppressed. Exactly the three planted categories are
-flagged on this seed (Engineering L4 5.9%, Sales L3 8.2%, Sales L4 8.2% adjusted gap); no false flags; the 95%
-CI covers the planted gap in 30 of 30 categories.
-
-**Promotion gap**: women's log-odds −0.273 (CI −0.340 to −0.206) vs planted −0.30.
-
-**Forecast** (6-month horizon, 19 origins × 6 units): mean MASE drift 2.25, damped ETS 2.26,
-naive 2.35, seasonal naive 4.44. The best one, drift, is published. No model reaches MASE < 1:
-at this horizon, headcount is close to a random walk. The 80% ranges held 73.5% of the actual values in the backtest, less well five and six
-months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%.
-
-### Which findings hold on other seeds
-
-`python -m pa stability` re-runs the full pipeline on seeds 42 and 1–6, which were used during development (`data/outputs/stability.json`).
-`python -m pa stability --targets` does the same on seeds 7–16, kept unseen until the methods were final (`data/outputs/success_targets.json`).
-
-| Finding | Seeds 42, 1–6 | Seeds 7–16 (unseen) |
-|---|---|---|
-| Logistic chosen over LightGBM | 7 of 7 | 10 of 10 |
-| Beats tenure-only, interval above zero | 7 of 7 | 10 of 10 |
-| High-band teams lose more people than normal ones | 7 of 7, by 1.19× to 1.83×. Pooled: 7.7% vs 5.0% | 10 of 10, by 1.36× to 1.93×. Pooled: 8.0% vs 5.1% |
-| High-band risk is overstated | 2,090 exits predicted, 1,824 observed | 2,604 predicted, 2,360 observed |
-| All ten driver signs right; promotion gap CI covers the planted value | 7 of 7 | 10 of 10 |
-| All three planted pay gaps flagged | 4 of 7; the others each miss one | 7 of 10; the others each miss one |
-| Pay category flagged without a planted gap | None | One, on seed 15 |
-| 80% forecast ranges hold the actual value | 82%, 71% to 91% by seed | 82%, 72% to 86% by seed |
-| Best forecast method | Drift 3, naive 3, damped ETS 1 | Drift 8, damped ETS 2 |
-| Women who leave flagged more often than men who leave | CI above zero on 3 of 7 | CI above zero on 3 of 10 |
-| Women's exits, predicted over observed | 0.91 on seed 42, 1.06 to 1.16 on the others | 0.99 to 1.14 |
-
-The recall gap between under-30s and over-45s is hidden on 14 of the 17 seeds, because fewer than 10 people are behind one of the figures. Where it is
-shown, it is +20 to +27 points.
 
 ## Real data: US federal workforce (OPM)
 
@@ -279,6 +200,87 @@ The share fell from about 60% in 2020 to 54% in the second quarter of 2023, whil
 
 - The gain over the number of applications alone is 0.053 to 0.111 (95% range, drawing whole bureaus).
 - Of the 10% ranked least likely to succeed, 79% ended with nobody selected, against 43% of all. Predicted over actual is 0.97.
+
+## Simulated company (seed 42, full scale)
+
+Produced by `python -m pa run` and stored in `data/outputs/`. The data is synthetic, so these figures show whether the
+methods recover effects that were planted in it. They do not measure accuracy on a real workforce.
+
+**Data and governance**
+- 14,281 workers, 482,474 employee-months, 196,055 applications. Warehouse reproduces the
+  generator's monthly headcount, hires and exits exactly for all 60 months (test).
+- `data/outputs/manifest.json` names the code, settings, input hashes, saved model and output hashes behind these figures. Two runs with
+  different secret keys give identical files (test).
+- All 9 DQ checks pass on clean data. With defects injected (`--defects`), the run fails five
+  checks covering all six planted defects (duplicate worker, termination before hire,
+  negative pay, out-of-range rating, orphan application, payroll mismatch) and publishes nothing.
+
+**Attrition (6-month voluntary exit, test prevalence 6.2%)** — time split with a six-month embargo,
+94k training and 32k test snapshot rows, 95% CIs by employee-cluster bootstrap.
+
+| Model | PR-AUC (95% CI) | ROC-AUC | Recall in top 10% |
+|---|---|---|---|
+| Base rate | 0.062 | 0.500 | – |
+| Tenure-only logistic | 0.090 (0.082–0.098) | 0.608 | 18.6% |
+| All-features logistic (**shipped**) | 0.103 (0.095–0.114) | 0.640 | 21.7% |
+| LightGBM | 0.104 (0.095–0.114) | 0.635 | 20.7% |
+
+The shipped logistic model beats tenure-only by +0.013 PR-AUC (CI +0.006 to +0.022). The model was chosen
+on validation snapshots 30 to 36, before any test figure was computed: LightGBM did worse there (0.097 against 0.104, gain CI −0.014
+to −0.001), so the simpler logistic model ships. On the test data the two tie (gain CI −0.006 to +0.005). Predictability is moderate by
+design: the generator includes unobserved individual and team effects and a noisy survey, as real
+data would. Largest single-feature Gini 0.21 (leakage limit 0.35).
+
+**Team risk bands** (the published output, checked on test snapshots 42 and 48): teams marked high lost 6.9% in six
+months against 5.8% for normal teams (1.19×, CI 1.04–1.43), but only 20% of high teams really had an exit rate 1.25×
+the company's, about the same as normal teams (21%). Predicted and observed team rates have a rank correlation of
+0.42 (CI 0.24–0.58), against 0.33 for ranking teams by their own past exit rate. Across seven seeds the bands do
+better: see [Which findings hold on other seeds](#which-findings-hold-on-other-seeds).
+
+**Driver recovery** (discrete-time hazard vs planted log-odds): all 10 terms have the right sign;
+the 95% CI covers the planted value for 7 of 10. Pay (0.70×) and engagement (0.69×) are attenuated,
+the expected result of omitted individual heterogeneity and a noisy, lagged survey. The referral
+first-year effect is recovered at 0.41× and its CI includes zero.
+
+**Fairness** (top-10% capacity): gender recall gap +0.6 pts (CI −3.3 to +5.1), flag-rate gap
++2.5 pts (CI +1.5 to +3.5); women's exit rate is under-predicted on this seed
+(calibration 0.91) but not on others. Age: under-30s
+are flagged at 18.1% vs 1.4% for 45+, recall 30.5% vs 10.6%. Gender proxy AUC from model features:
+0.57. See [Limitations of the results](#limitations-of-the-results).
+
+**Pay equity**: 30 job categories, none suppressed. Exactly the three planted categories are
+flagged on this seed (Engineering L4 5.9%, Sales L3 8.2%, Sales L4 8.2% adjusted gap); no false flags; the 95%
+CI covers the planted gap in 30 of 30 categories.
+
+**Promotion gap**: women's log-odds −0.273 (CI −0.340 to −0.206) vs planted −0.30.
+
+**Forecast** (6-month horizon, 19 origins × 6 units): mean MASE drift 2.25, damped ETS 2.26,
+naive 2.35, seasonal naive 4.44. The best one, drift, is published. No model reaches MASE < 1:
+at this horizon, headcount is close to a random walk. The 80% ranges held 73.5% of the actual values in the backtest, less well five and six
+months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%. It is narrow, 8 people either way at six months, because the
+simulator refills every exit; a real employer would vary far more.
+
+### Which findings hold on other seeds
+
+`python -m pa stability` re-runs the full pipeline on seeds 42 and 1–6, which were used during development (`data/outputs/stability.json`).
+`python -m pa stability --targets` does the same on seeds 7–16, kept unseen until the methods were final (`data/outputs/success_targets.json`).
+
+| Finding | Seeds 42, 1–6 | Seeds 7–16 (unseen) |
+|---|---|---|
+| Logistic chosen over LightGBM | 7 of 7 | 10 of 10 |
+| Beats tenure-only, interval above zero | 7 of 7 | 10 of 10 |
+| High-band teams lose more people than normal ones | 7 of 7, by 1.19× to 1.83×. Pooled: 7.7% vs 5.0% | 10 of 10, by 1.36× to 1.93×. Pooled: 8.0% vs 5.1% |
+| High-band risk is overstated | 2,090 exits predicted, 1,824 observed | 2,604 predicted, 2,360 observed |
+| All ten driver signs right; promotion gap CI covers the planted value | 7 of 7 | 10 of 10 |
+| All three planted pay gaps flagged | 4 of 7; the others each miss one | 7 of 10; the others each miss one |
+| Pay category flagged without a planted gap | None | One, on seed 15 |
+| 80% forecast ranges hold the actual value | 82%, 71% to 91% by seed | 82%, 72% to 86% by seed |
+| Best forecast method | Drift 3, naive 3, damped ETS 1 | Drift 8, damped ETS 2 |
+| Women who leave flagged more often than men who leave | CI above zero on 3 of 7 | CI above zero on 3 of 10 |
+| Women's exits, predicted over observed | 0.91 on seed 42, 1.06 to 1.16 on the others | 0.99 to 1.14 |
+
+The recall gap between under-30s and over-45s is hidden on 14 of the 17 seeds, because fewer than 10 people are behind one of the figures. Where it is
+shown, it is +20 to +27 points.
 
 ## Limitations of the results
 

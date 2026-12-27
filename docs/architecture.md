@@ -7,7 +7,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
 
 ```
  HRIS · ATS · LMS · performance · survey · payroll          OPM · GSA · Montgomery, Marin, Fulton
-        (simulated exports today)                                    (public data portals)
+        (simulated exports today)                                   (real public records)
                      │                                                         │
                      ▼                                                         ▼
         ┌──────────────────────────  People Analytics pipeline  ──────────────────────────┐
@@ -127,7 +127,7 @@ the monthly workflow has not run there yet.
 
 | Plan | As built | Why |
 |---|---|---|
-| Synthetic data only | Three real public datasets added | Tests the methods outside the data they were designed on |
+| Synthetic data only | Six real public sources added; they lead the dashboard | Findings about real employers, and a test of the methods outside the data they were designed on |
 | Pydantic schemas | Column contracts as dataclasses | Same checks, one less dependency, whole files at a time |
 | `dim_protected` in the warehouse | Protected attributes never enter DuckDB | Keeps every mart free of protected data |
 | `fct_application_stage`, `fct_comp_change`, `fct_training` | `fct_application`, `fct_requisition`, `mart_unit_month`, `mart_source_quality`; pay and training are columns on `fct_employee_month` | Fewer tables to reconcile |
