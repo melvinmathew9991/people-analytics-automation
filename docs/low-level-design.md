@@ -1,6 +1,6 @@
 # Low-level design
 
-How the system works in detail, as built on 26 December 2026. Planned changes are marked with their sprint. The overview is in
+How the system works in detail, as built on 28 December 2026. The overview is in
 [architecture.md](architecture.md); screens and report content are in [design.md](design.md).
 
 ## 1. Pipeline steps
@@ -21,7 +21,7 @@ How the system works in detail, as built on 26 December 2026. Planned changes ar
 | alerts | `alerts.run` | outputs | `alerts.json`, optional GitHub issues | – |
 | report | `hrbp_pack.render` | outputs | `outputs/reports/*.html` | KPI table is missing |
 
-**Sprint 14:** all steps write to a staging folder, which replaces the live one only after the last step succeeds. Today each step writes directly to the live folder.
+From the KPI step on, results go to a staging folder, which replaces the live one only after the last step succeeds ([section 4](#4-published-files)).
 
 ## 2. Modules
 
@@ -38,7 +38,7 @@ Functions over classes; dataclasses hold settings and results.
 | `FileRef` | `opm.source` | One federal file and its version |
 | `Period` | `marin` | One county file's columns, features and test start |
 
-Shared by several tracks: `suppress.py`, `models/common.py` (snapshots, bootstrap), `models/leakage.py`, `pay_equity.gap_estimate`, `forecast.evaluate`.
+Shared by several tracks: `suppress.py`, `models/common.py` (snapshots, bootstrap), `models/leakage.py`, `models/holdout.py`, `pay_equity.gap_estimate`, `forecast.evaluate`.
 
 ## 3. Database schema
 
@@ -66,7 +66,7 @@ Federal track, separate file `opm.duckdb`: `stg_opm_stock`, `stg_opm_flows`, `re
 **Publication** (`publish.py`). After the quality step, everything is written to `data/.outputs.staging` and `data/.powerbi.staging`. When all steps have
 succeeded, the live folders are renamed to `.previous` and the staging folders take their place. Any failure puts the previous folders back. A marker file
 lets the next run repair a swap cut off by a crash. For a fraction of a second during the swap a reader may find no file, and the API answers 503. Files
-from other commands (`opm/`, `mcg/`, `marin/`, `fulton/`, `stability.json`) and `.pbix`, `.pbit` and `.md` files are carried over; anything else placed by hand in
+from other commands (`opm/`, `mcg/`, `marin/`, `fulton/`, `fevs/`, `usajobs/`, `stability.json`, `success_targets.json`) and `.pbix`, `.pbit` and `.md` files are carried over; anything else placed by hand in
 `data/outputs` or `data/powerbi` is removed. The real-data commands publish the same way into their own folders. GitHub issues are opened only after the swap.
 
 | File in `data/outputs/` | One row per |
@@ -131,8 +131,7 @@ traffic only while it passes.
 | Run options | Command line: `--base`, `--seed`, `--employees`, `--through`, `--skip-models` and others |
 | Company structure, planted effects, minimum group size | `config.py` |
 | KPI definitions | `kpis.yaml` |
-| Model settings, split points, band limits, tolerances, time limits | `config/settings.toml`, copied into every manifest. A minimum group size under 10 is refused. Split points move on by three months for every three months added after September 2026 |
-| Alert thresholds | Constants in `alerts.py` |
+| Model settings, split points, band limits, tolerances, alert thresholds, time limits | `config/settings.toml`, copied into every manifest. A minimum group size under 10 is refused. Split points move on by three months for every three months added after September 2026 |
 
 Settings of the simulated company stay in `config.py`, because they describe the test data and not the product.
 
@@ -144,7 +143,7 @@ Each module raises its own error type naming the file, table or KPI at fault, fo
 |---|---|
 | 0 | Success |
 | 1 | Unexpected failure or unreachable source |
-| 2 | Quality or leakage check stopped publication. In `pa run` a leakage failure returns 1 today |
+| 2 | Quality or leakage check stopped publication. In `pa run` a leakage failure returns 1 |
 
 Downloads retry with growing waits and are written to a temporary file first, so an interrupted download is never used.
 

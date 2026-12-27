@@ -1,6 +1,6 @@
 # Sprint 20 review: handover
 
-27 December 2026 · Branch `sprint-20-handover` · In progress
+27 December 2026, updated 28 December · Branch `sprint-20-handover`, merged in pull request #23 · In progress
 
 **Goal:** another team could take over.
 
@@ -12,6 +12,8 @@
 | Full suite with the slow test | Passed | 271 tests in CI on Windows and Linux; the slow full-scale test on one laptop |
 | Case study | Written from the published results | [Case study](../case-study.md) |
 | Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI and the version tag are open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
+| Live dashboard after the merge | Every tab opens without errors at desktop and phone width; all 42 headline figures match a local run | Browser check, 28 December 2026 |
+| Documents | All reviewed; out-of-date statements corrected | [Changelog](../../CHANGELOG.md) |
 | Version tag | Open | |
 
 ## Load test

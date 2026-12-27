@@ -16,7 +16,7 @@ advice and would need review by the organisation's DPO and legal team.
 | Personal data | Job, org, pay, tenure, performance rating, training, survey score, hiring stage |
 | Special / sensitive | Gender, age (birth year) — used only for fairness and pay-equity analysis |
 | Legal basis (to be confirmed) | Legitimate interests for reporting; legal obligation for EU pay-transparency reporting; DPDP Act 2023 (India) notice and lawful-use requirements |
-| Retention | Raw and clean person-level data: per HR retention policy; published outputs are aggregated |
+| Retention | Raw exports are deleted after a successful run, 30 days at most; cleaned data is overwritten by each run; run folders are kept 24 months and hold no person-level rows. The limits are proposals ([data governance](data-governance.md#6-retention-and-deletion)) |
 
 ## 2. Necessity and minimisation
 
@@ -36,7 +36,7 @@ advice and would need review by the organisation's DPO and legal team.
 | Model used to target individuals | Medium | High | No individual scores stored or served; model card states prohibited uses |
 | Unfair impact by gender or age | Medium | High | Fairness audit each run; recall, flag-rate and calibration gaps reported with CIs; age disparity documented |
 | Proxy discrimination | Medium | Medium | Proxy check (gender AUC from features 0.57); protected attributes excluded |
-| Data-quality errors drive wrong decisions | Medium | Medium | Schema contract, 9 DQ checks, reconciliation; run stops before publishing on failure; the API then serves no data and alerts are not rebuilt from older results |
+| Data-quality errors drive wrong decisions | Medium | Medium | Schema contract, 9 DQ checks, reconciliation; a failed run publishes nothing, and the dashboard and API keep the previous checked results; `pa rollback` restores an earlier run |
 | Leakage of key or raw data | Low | High | Key via environment/secret store; person-level folders gitignored; PII test in CI |
 | Function creep (performance or redundancy use) | Low | High | Purpose limitation in model card; access via API key; change requires a new assessment |
 

@@ -7,4 +7,4 @@
 
 Include what you found, how to reproduce it, and what it could expose. This is a one-person project, so no response time is promised.
 
-Known weaknesses and planned fixes are in [docs/security.md](../docs/security.md) and the [risk register](../docs/risk-register.md).
+Known weaknesses are in [docs/security.md](../docs/security.md) and the [risk register](../docs/risk-register.md).

@@ -92,7 +92,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 
 ```bash
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
-python -m pa run                        # full pipeline, about 1 minute
+python -m pa run                        # full pipeline, 1 to 3 minutes
 streamlit run app/streamlit_app.py      # dashboard
 pytest                                  # 272 tests, about 2 minutes, no network needed
 ```
@@ -132,9 +132,10 @@ The report pack opens from `data/outputs/reports/index.html`.
 
 ## Status
 
-The pipeline, dashboard, API and real-data tracks are built, and CI passes on GitHub. CI builds and tests the API's Docker image.
-An audit in December 2026 found four critical gaps, fixed in sprint 14; the other findings are in the [risk register](docs/risk-register.md). Still open: the
-Power BI report file and the handover. See [docs/project-plan.md](docs/project-plan.md).
+State on 28 December 2026: the pipeline, API and real-data tracks are built, the dashboard is live, and the monthly run has passed on GitHub. CI also builds and tests
+the API's Docker image, which is not deployed. All 13 audit findings are closed ([risk register](docs/risk-register.md)).
+
+Still open: the Power BI report file, a test of the runbook on Linux and a clean machine, and the version tag. See the [project plan](docs/project-plan.md).
 
 ## Report a problem
 
@@ -147,11 +148,11 @@ requests. Report security or privacy problems privately, as described in the [se
 |---|---|
 | [Project brief](docs/project-brief.md) | Problem, users, requirements, results so far |
 | [Scope of work](docs/sow.md) · [Success metrics](docs/success-metrics.md) | Deliverables and acceptance criteria; targets fixed in advance |
-| [Project plan](docs/project-plan.md) | Sprints, status, what is next |
+| [Project plan](docs/project-plan.md) | Status, sprints, what is still open |
 | [Results](docs/results.md) | All findings with intervals and limits |
 | [Architecture](docs/architecture.md) · [Low-level design](docs/low-level-design.md) · [Design](docs/design.md) | How it is built; schemas and API; what each output shows |
 | [Data governance](docs/data-governance.md) · [Security](docs/security.md) | Data inventory, suppression, retention, law; threats and controls |
-| [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; open findings and risks |
+| [Responsible AI](docs/responsible-ai.md) · [Risk register](docs/risk-register.md) | Fairness, permitted use, oversight; audit findings and risks |
 | [Case study](docs/case-study.md) | The question, findings, what could be predicted, limits: two pages |
 | [Runbook](docs/runbook.md) | Set-up, monthly run, checks, troubleshooting, rollback |
 | [Handover guide](docs/handover.md) | What a new owner takes over, using real data, open items |

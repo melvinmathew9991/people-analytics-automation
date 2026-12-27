@@ -86,6 +86,7 @@ Requests, responses and status codes are in the [low-level design](low-level-des
   flags. Print to PDF from the browser.
 - Power BI reads aggregated CSV extracts (`data/powerbi/`): team headcount by month, team exits by 12-month
   period, and business-unit rates from the KPI table; the pay-equity page uses the aggregated
-  pay-equity table, not a protected-attribute dimension. Measures: `powerbi/measures.md`.
+  pay-equity table, not a protected-attribute dimension. Measures: `powerbi/measures.md`. The report file itself is not built yet.
 - Alerts implemented: data-quality failure, rolling attrition up ≥ 2 pts year on year, engagement
-  down ≥ 0.15, team in the "high" band, pay category ≥ 5% adjusted gap. Time-to-hire alert not built.
+  down ≥ 0.15, team in the "high" band, pay category ≥ 5% adjusted gap, a drifting input, weaker calibration or ranking of the model,
+  and earlier predictions that missed. Time-to-hire alert not built.

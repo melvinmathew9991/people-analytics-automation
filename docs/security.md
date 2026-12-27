@@ -1,6 +1,6 @@
 # Security
 
-Scope: the pipeline, dashboard, API, container and GitHub workflows. State as of 27 December 2026. This is a design review and a set of automated scans, not a
+Scope: the pipeline, dashboard, API, container and GitHub workflows. State as of 28 December 2026. This is a design review and a set of automated scans, not a
 penetration test.
 
 ## 1. What needs protecting
