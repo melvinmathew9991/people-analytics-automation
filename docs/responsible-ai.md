@@ -46,6 +46,7 @@ The code supports this: individual scores exist only in memory, and no output, r
 | Every quarter | Model owner | Reviews fairness gaps, calibration and drift; decides whether to retrain or stop |
 
 Stop using the model if calibration leaves the range 0.8 to 1.25 for two quarters, or if anyone is found using it for individual decisions.
+Every run checks the calibration rule and raises a high alert when it is met.
 
 ## 6. EU AI Act
 

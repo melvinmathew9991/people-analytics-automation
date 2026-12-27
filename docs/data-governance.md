@@ -78,7 +78,7 @@ from a total and the other groups. Zero is shown. The code is in `src/pa/suppres
 | Raw exports | Delete after a successful run, 30 days at most | Built: a successful run deletes them (`--keep-raw` turns this off); `pa purge` applies the 30 days |
 | Rejected rows | Delete once corrected, 30 days at most | Built: the next intake replaces them; `pa purge` applies the 30 days |
 | Cleaned tables, warehouse, protected table | Current run and the one before | Overwritten each run; no history kept |
-| Saved models and manifests | 24 months; they hold no person-level rows | Built: every run and `pa purge` delete older ones |
+| Run folders: model, manifest, copy of the published files | 24 months; they hold no person-level rows | Built: every run and `pa purge` delete older ones |
 | Published aggregates | Per HR policy | In git history |
 
 The time limits are proposals for the target organisation. It would replace them with its own HR retention policy.
@@ -108,7 +108,8 @@ data/outputs/ + warehouse ─► data/powerbi/        data/outputs/ ─► dashb
 ```
 
 Each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes. `pa verify` compares the
-published files with it. After a failed run the raw exports stay for a rerun, so `pa purge` must be scheduled (sprint 18).
+published files with it. After a failed run the raw exports stay for a rerun. Every run, also a failed one, deletes
+files past their limit. If runs stop altogether, a scheduled `pa purge` does it ([handover guide](handover.md#deletion-on-time)).
 
 ## 9. Rights of the people in the data
 

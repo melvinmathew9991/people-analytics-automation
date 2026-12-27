@@ -26,11 +26,11 @@ penetration test.
 | Threat | Example here | Control today | Gap and sprint |
 |---|---|---|---|
 | Spoofing | Someone calls the API as a valid user | API key, compared in constant time | One shared key, no per-user identity (accepted; see section 5) |
-| Tampering | A changed input or output file goes unnoticed | Contract and reconciliation checks | No file hashes: 16 |
+| Tampering | A changed input or output file goes unnoticed | Contract and reconciliation checks; hashes of inputs, results and model in the manifest, checked by `pa verify` and before a rollback | The manifest is not signed: someone who can change the files can change it too |
 | Repudiation | No record of who read what | Audit log: address, route, unit, status and published run for every data request | The shared key does not say which person asked |
-| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion | Raw files are never deleted: 16 |
+| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion; raw files deleted after a successful run | After a failed run they stay for up to 30 days |
 | Denial of service | Flood of API requests | Rate limit per address | A flood from many addresses must be stopped by the host |
-| Elevation of privilege | Code escapes the container | Non-root user, read-only endpoints | Image carries unused packages: 15 |
+| Elevation of privilege | Code escapes the container | Non-root user, read-only endpoints | Operating-system packages in the image are not scanned |
 
 ## 4. OWASP Top 10 (2025)
 
@@ -38,14 +38,14 @@ penetration test.
 |---|---|
 | A01 Broken access control | All data endpoints need the key. `/health` and `/ready` are open and hold no data |
 | A02 Security misconfiguration | With no key set, the API refuses data requests. Security headers on every response; `/docs` is closed unless switched on |
-| A03 Software supply chain failures | Versions and hashes are pinned. No scanning, and Actions are pinned to tags, not commits: 15 |
+| A03 Software supply chain failures | Versions and hashes are pinned. Packages are scanned on every pull request and every Monday; Actions are pinned to commits |
 | A04 Cryptographic failures | Pseudonyms use HMAC-SHA256. HTTPS must come from the host; the container serves plain HTTP |
 | A05 Injection | API inputs are matched against known business units and never reach SQL. SQL text is built only from project constants, paths and command options |
 | A06 Insecure design | Aggregates only; no endpoint returns a person |
 | A07 Authentication failures | Shared key with no expiry. Wrong keys count towards the rate limit |
-| A08 Software or data integrity failures | A failed run can leave mixed results: 14. Manifest with hashes: 16 |
-| A09 Logging and alerting failures | JSON run logs and an API audit log. Nothing watches them yet: 18 |
-| A10 Mishandling of exceptional conditions | Failed quality checks stop publication. Failures after that step do not: 14 |
+| A08 Software or data integrity failures | A run publishes everything or nothing; the manifest holds a hash of every file |
+| A09 Logging and alerting failures | JSON run logs and an API audit log. Quality failures and drift raise alerts. Nothing watches the API log until it is hosted |
+| A10 Mishandling of exceptional conditions | Failed quality checks stop publication. So does a failure in any later step |
 
 The OWASP Top 10 for LLM applications does not apply: the project uses no language model.
 

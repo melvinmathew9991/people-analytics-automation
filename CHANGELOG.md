@@ -7,6 +7,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ### Changed
 - The API's `/docs` page is closed unless `PA_API_DOCS=1`, and an address may send 120 requests a minute (`PA_RATE_LIMIT`).
 - The API logs JSON, with one audit line per data request.
+- Files past their time limit are deleted after a failed run too.
 - The attrition model is chosen on validation snapshots; the test period only reports. The choice on the reference run is the same.
 - The headcount forecast publishes the method with the lowest backtest error (drift on the reference run, damped ETS before), with 80% ranges.
 - A successful run deletes the raw exports; `--keep-raw` keeps them. Nationality is no longer collected, and unexpected columns stop at ingestion.
@@ -17,6 +18,8 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
 
 ### Added
+- Monitoring on every run: drift of each model input, calibration and ranking of the model, and earlier predictions against actual exits. Alerts, a dashboard section and `monitoring.json`.
+- `python -m pa rollback`: publishes the results of an earlier run again, all of them or none. Every run now keeps a copy of what it published.
 - API: typed responses, `GET /ready`, security headers and a request ID on every response.
 - `python -m pa --json-logs run`: one JSON object per log line, with the run ID.
 - `python scripts/load_test.py`: load test with 10 clients at once, also run against the API image in CI.

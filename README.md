@@ -84,7 +84,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
 python -m pa run                        # full pipeline, about 1 minute
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 217 tests, about 2 minutes, no network needed
+pytest                                  # 237 tests, about 2 minutes, no network needed
 ```
 
 The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random
@@ -95,6 +95,7 @@ key, so its pseudonyms do not match those of other runs.
 | `python -m pa run --employees 1500` | Small run, about 30 seconds |
 | `python -m pa run --through latest` | Covers every month up to the latest full one, as the monthly workflow does |
 | `python -m pa verify` | Checks the published files against their manifest: which data, code, settings and model made them |
+| `python -m pa rollback` | Publishes the results of the run before again; `--list` and `--to` choose another |
 | `python -m pa purge` | Deletes raw exports, refused rows and saved runs that are past their time limit |
 | `python -m pa stability` | Repeats the pipeline on seven seeds, about 5 minutes. With `--targets`: the ten seeds of the [success metrics](docs/success-metrics.md) |
 | `python -m pa opm` | US federal workforce (about 3 GB and 1 hour the first time) |

@@ -16,6 +16,7 @@ How the system works in detail, as built on 26 December 2026. Planned changes ar
 | kpis | `kpis.run` | warehouse, `kpis.yaml` | `kpi_unit_month.parquet` | A KPI definition or query is wrong |
 | hiring | `hiring.run` | warehouse | funnel and source-quality tables | – |
 | models | `cli.run_models` | warehouse, protected table | attrition, fairness, survival, pay, mobility, forecast files | A feature passes the leakage limit |
+| monitoring | `models.monitor.run` | snapshots, test scores, `data/runs/` | `monitoring.json` | A copy of earlier predictions was changed |
 | powerbi | `powerbi.export` | warehouse, outputs | `powerbi/*.csv` | An output holds person-level rows |
 | alerts | `alerts.run` | outputs | `alerts.json`, optional GitHub issues | – |
 | report | `hrbp_pack.render` | outputs | `outputs/reports/*.html` | KPI table is missing |
@@ -76,7 +77,20 @@ from other commands (`opm/`, `mcg/`, `marin/`, `fulton/`, `stability.json`) and 
 | `headcount_forecast.parquet`, `headcount_history.parquet` | Business unit and month |
 | `funnel_by_source.parquet`, `source_quality.parquet`, `retention_by_source.parquet` | Hiring source |
 | `fairness_groups.parquet`, `promotion_rates.parquet`, `survival_recovery.parquet`, `attrition_importance.parquet` | Group, cycle and gender, driver, feature |
+| `monitoring.json` | Drift of each input, model check per test snapshot, earlier predictions against actual exits |
 | `*.json` | Metrics, quality report, alerts, seed comparison |
+
+**Rollback** (`rollback.py`). Each run keeps a copy of what it published in `data/runs/<run id>/published/`. `pa rollback` checks the copy against that run's
+manifest, publishes it like a new run and adds a line to `data/runs/rollbacks.jsonl`. Results of the real-data commands stay as they are.
+
+**Monitoring** (`models/monitor.py`). Limits are in `config/settings.toml`.
+
+| Check | Compares | Alert |
+|---|---|---|
+| Inputs | Each model feature with the same month a year ago, by population stability index | `input_drift` above 0.10; 0.35 for time since promotion, which grows with the history |
+| Calibration | Expected with observed exits on each test snapshot | `model_calibration` outside 0.8 to 1.25; high severity, stop using the bands, if two snapshots running are outside |
+| Ranking | ROC-AUC of the latest test snapshot with the earlier ones | `model_ranking` when its 95% interval lies below them |
+| Predictions | Team risk published at least six months ago with the exits since, by risk band | `predictions_missed` outside 0.8 to 1.25 |
 
 ## 5. API
 
