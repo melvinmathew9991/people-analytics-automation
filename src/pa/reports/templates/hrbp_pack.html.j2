@@ -45,7 +45,7 @@
   <nav>{% for u in units %}<a href="{{ u.file }}" class="{{ 'on' if u.name == unit_title else '' }}">{{ u.name }}</a>{% endfor %}</nav>
   <h1>{{ unit_title }} – monthly people pack</h1>
   <p class="sub">As of {{ as_of }} · data quality: {% if dq.passed %}<span class="good">all checks passed</span>{% elif dq %}<span class="bad">checks failed – do not circulate</span>{% else %}not run{% endif %}</p>
-  <div class="banner">Synthetic data. Every number in this pack comes from a simulated company built to test the pipeline; it describes no real organisation or person.</div>
+  {% if simulated %}<div class="banner">Synthetic data. Every number in this pack comes from a simulated company built to test the pipeline; it describes no real organisation or person.</div>{% endif %}
 </header>
 
 <h2>Key indicators</h2>

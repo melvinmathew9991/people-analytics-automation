@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pa import cli, config, ingest, manifest, retention, targets
-from pa.models import attrition, forecast, leakage
+from pa import api, cli, config, generator, ingest, lock, manifest, retention, targets
+from pa.models import attrition, forecast, leakage, mobility, pay_equity, survival
 from pa.models.common import FEATURES, snapshot_frame
 
 
@@ -28,7 +28,7 @@ def other_key(pipeline, tmp_path_factory):
     first, _ = pipeline
     paths = cli.Paths.under(tmp_path_factory.mktemp("other_key"))
     paths.make()
-    for name in ingest.SCHEMAS:
+    for name in (*ingest.SCHEMAS, generator.TRUTH):
         shutil.copy2(first.raw / name, paths.raw / name)
     cli.run(paths, generate=False, key=b"a-completely-different-key")
     return paths
@@ -273,6 +273,53 @@ def test_purge_deletes_only_what_is_past_its_limit(tmp_path) -> None:
     assert retention.purge(raw, restricted, runs, now) == listed
     assert {p.name for p in ages if not p.exists()} == {"hris_workers.csv", "quarantine_perf_reviews.csv"}
     assert {p.name for p in runs.iterdir()} == {"20250101T000000Z", "keepTmeZ"}
+
+
+def test_real_exports_are_never_overwritten_and_only_deleted_on_request(pipeline, monkeypatch, tmp_path) -> None:
+    """Exports count as real if this program did not write them, or if someone changed them since."""
+    done, _ = pipeline
+    paths = cli.Paths.under(tmp_path)
+    shutil.copytree(done.raw, paths.raw)
+    present = list(ingest.SCHEMAS)
+    assert generator.simulation(paths.raw, present) == generator.simulation(done.raw, present) != None  # noqa: E711
+    fx = paths.raw / "fx_rates.csv"
+    fx.write_text(fx.read_text() + "CHF,1.05\n")
+    assert generator.simulation(paths.raw, present) is None
+    past = (datetime.now(UTC) - timedelta(days=config.SETTINGS["retention"]["raw_days"] + 1)).timestamp()
+    os.utime(fx, (past, past))
+    before = manifest.hashes(paths.raw)
+    assert cli.main(["run", "--base", str(tmp_path)]) == 2
+    assert manifest.hashes(paths.raw) == before and not paths.outputs.exists()  # not even the one past its limit is gone
+
+    summary = cli.run(paths, generate=False, models=False, key=b"k")
+    assert manifest.hashes(paths.raw) == before and "raw_files_deleted" not in summary
+    assert _manifest(paths)["simulation"] is None
+    assert "Synthetic data" not in (paths.outputs / "reports" / "all.html").read_text(encoding="utf-8")
+    monkeypatch.setenv("PA_OUTPUTS", str(paths.outputs))
+    assert api.health().synthetic_data is False
+    assert cli.run(paths, generate=False, models=False, key=b"k", delete_raw=True)["raw_files_deleted"] == len(present)
+
+
+def test_real_data_gets_no_comparison_with_planted_effects(pipeline, tmp_path) -> None:
+    paths, _ = pipeline
+    prot = pd.read_parquet(paths.restricted / "protected.parquet")
+    found = {"pay": pay_equity.run(prot, paths.warehouse, tmp_path), "mobility": mobility.run(prot, paths.warehouse, tmp_path)}
+    found["survival"] = survival.run(paths.warehouse, tmp_path)
+    assert "planted" not in json.dumps(found) and "planted" not in "".join(p.read_text() for p in tmp_path.glob("*.json"))
+    for f in tmp_path.glob("*.parquet"):
+        assert not [c for c in pd.read_parquet(f).columns if "planted" in c], f.name
+    published = json.loads((paths.outputs / "pay_equity.json").read_text())
+    assert found["pay"]["flagged"] == published["flagged"] and published["planted_flag_categories"]
+
+
+def test_a_second_run_in_the_same_folder_is_refused(tmp_path) -> None:
+    folder = cli.Paths.under(tmp_path).warehouse.parent
+    with lock.only_one(folder):
+        for command in ("run", "rollback"):
+            assert cli.main([command, "--base", str(tmp_path)]) == 1
+        assert not (tmp_path / "data" / "raw").exists()
+    with lock.only_one(folder):  # free again
+        pass
 
 
 def test_purge_command(tmp_path, capsys) -> None:

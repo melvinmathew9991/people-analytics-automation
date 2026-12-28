@@ -71,25 +71,26 @@ def person_months(db: Path = WAREHOUSE) -> pd.DataFrame:
 
 
 def recover(df: pd.DataFrame, planted: Planted | None = None) -> pd.DataFrame:
-    """Discrete-time hazard: compare each estimated coefficient with the value the generator planted."""
-    planted = planted or Planted()
+    """Discrete-time hazard: each driver's coefficient, next to the value the generator planted if there is one."""
     cols = list(TERMS.values()) + ["engagement_missing"]
     X = pd.concat([df[cols], pd.get_dummies(df["country"], prefix="c", drop_first=True, dtype=int)], axis=1)
     fit = sm.Logit(df["event"], sm.add_constant(X.astype(float))).fit(disp=False, maxiter=200)
     ci = fit.conf_int()
     rows = []
     for name, col in TERMS.items():
+        est, lo, hi = float(fit.params[col]), float(ci.loc[col, 0]), float(ci.loc[col, 1])
+        found = {"estimate": round(est, 3), "ci_low": round(lo, 3), "ci_high": round(hi, 3)}
+        if planted is None:
+            rows.append({"term": name, **found})
+            continue
         truth = float(getattr(planted, name))
-        est = float(fit.params[col])
         rows.append(
             {
                 "term": name,
                 "planted": truth,
-                "estimate": round(est, 3),
-                "ci_low": round(float(ci.loc[col, 0]), 3),
-                "ci_high": round(float(ci.loc[col, 1]), 3),
+                **found,
                 "same_sign": bool(np.sign(est) == np.sign(truth)),
-                "ci_covers_planted": bool(ci.loc[col, 0] <= truth <= ci.loc[col, 1]),
+                "ci_covers_planted": bool(lo <= truth <= hi),
                 "ratio_to_planted": round(est / truth, 2),
             }
         )
@@ -151,9 +152,9 @@ def km_by_source(db: Path = WAREHOUSE) -> pd.DataFrame:
     return suppress(out, "hires", ["hires", *curves]).drop(columns="suppressed")
 
 
-def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
+def run(db: Path = WAREHOUSE, out: Path = OUTPUTS, planted: Planted | None = None) -> dict[str, Any]:
     df = person_months(db)
-    rec = recover(df)
+    rec = recover(df, planted)
     cx = cox(df)
     km = km_by_source(db)
     rec.to_parquet(out / "survival_recovery.parquet", index=False)

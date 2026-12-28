@@ -234,7 +234,7 @@ def test_a_damaged_or_unknown_copy_changes_nothing(later, tmp_path) -> None:
 def test_a_failed_run_still_deletes_what_is_past_its_limit(tmp_path) -> None:
     paths = cli.Paths.under(tmp_path)
     paths.make()
-    old, new = paths.raw / "hris_workers.csv", paths.raw / "fx_rates.csv"
+    old, new = paths.restricted / "quarantine_a.csv", paths.raw / "fx_rates.csv"
     for f in (old, new):
         f.write_text("not a valid export")
     past = (datetime.now(UTC) - timedelta(days=config.SETTINGS["retention"]["raw_days"] + 1)).timestamp()

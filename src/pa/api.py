@@ -45,7 +45,7 @@ HEADERS = {
 class Health(BaseModel):
     status: Literal["ok"]
     data_quality_passed: bool | None
-    synthetic_data: bool
+    synthetic_data: bool | None  # null: the published run has no manifest that says so
 
 
 class Ready(BaseModel):
@@ -142,12 +142,22 @@ def _readable(name: str, read: Callable[[str, float], pd.DataFrame] = _parquet) 
         return False
 
 
+def _manifest(key: str) -> Any:
+    return json.loads((outputs_dir() / "manifest.json").read_text())[key]
+
+
 def _published_run() -> str | None:
     try:
-        found = json.loads((outputs_dir() / "manifest.json").read_text())["run_id"]
+        return str(_manifest("run_id"))
     except (OSError, ValueError, KeyError):
         return None
-    return str(found)
+
+
+def _simulated() -> bool | None:
+    try:
+        return _manifest("simulation") is not None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def _clean(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -170,7 +180,7 @@ data = APIRouter(dependencies=[Depends(require_key)], responses=ERRORS)
 @probes.get("/health")
 def health() -> Health:
     """The process is up. A host restarts the container when this fails."""
-    return Health(status="ok", data_quality_passed=data_quality(), synthetic_data=True)
+    return Health(status="ok", data_quality_passed=data_quality(), synthetic_data=_simulated())
 
 
 @probes.get("/ready", responses={503: {"model": Ready, "description": "Not ready; the failed check is false"}})
@@ -261,7 +271,7 @@ def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
     app = FastAPI(
         title="People Analytics API",
         version="1.1.0",
-        description="Aggregated, synthetic-data people metrics. Team level only.",
+        description="Aggregated people metrics. Team level only.",
         docs_url=DOCS[0] if show_docs else None,
         redoc_url=None,
         openapi_url=DOCS[1] if show_docs else None,
