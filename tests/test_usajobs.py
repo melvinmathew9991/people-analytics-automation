@@ -7,11 +7,12 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.metrics import average_precision_score
 
 from pa import usajobs
 from pa.config import OUTPUTS
 from pa.download import DownloadError
-from pa.models import holdout
+from pa.models import common, holdout
 
 
 def day(text: str) -> str:
@@ -130,10 +131,25 @@ def test_source_problems_stop_the_run(monkeypatch, tmp_path) -> None:
 # ---------------------------------------------------------------- the shared train-then-test comparison
 def test_resamples_repeat_exactly_and_keep_groups_together() -> None:
     groups = np.array(["a", "a", "b", "b", "b"])
-    whole = holdout.bootstrap(groups, 5, lambda i: np.array([np.sum(i < 2) % 2, np.sum(i >= 2) % 3]))
+    whole = common.bootstrap(groups, 5, lambda times: [np.ptp(times[:2]), np.ptp(times[2:])])
     assert not whole.any()  # a group is drawn as a whole or not at all
-    a, b = (holdout.bootstrap(None, 50, lambda i: np.array([i.mean()])) for _ in range(2))
+    a, b = (common.bootstrap(None, 50, lambda times: times @ np.arange(50)) for _ in range(2))
     assert np.array_equal(a, b) and a.std() > 0
+
+
+def test_the_fast_pr_auc_equals_scikit_learn() -> None:
+    """Also with equal scores, and with every row repeated as often as it was drawn."""
+    rng = np.random.default_rng(1)
+    y, p = rng.integers(0, 2, 400), rng.random(400).round(1)
+    fast = common.pr_auc(y, p)
+    for _ in range(20):
+        times = np.bincount(rng.integers(0, 400, 400), minlength=400)
+        rows = np.repeat(np.arange(400), times)
+        assert np.isclose(fast(times), average_precision_score(y[rows], p[rows]), rtol=1e-12)
+    groups = rng.integers(0, 60, 400)
+    slow = common.cluster_bootstrap(groups, lambda i: average_precision_score(y[i], p[i]))
+    assert np.allclose(common.pr_auc_ci(groups, y, p), slow, rtol=1e-12)
+    assert common.pr_auc_ci(groups, y, p, p) == (0.0, 0.0)
 
 
 def test_protected_attributes_and_leaks_are_refused() -> None:

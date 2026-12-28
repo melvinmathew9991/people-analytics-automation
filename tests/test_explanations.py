@@ -38,7 +38,7 @@ def test_contributions_add_up_to_the_score(frames, kind) -> None:
 def test_pipeline_works_if_lightgbm_is_chosen(frames, monkeypatch, tmp_path) -> None:
     """The rule picks LightGBM when its gain is clearly above zero, which has not happened on real runs so far."""
     df, _, test, latest = frames
-    monkeypatch.setattr(attrition, "cluster_bootstrap", lambda *a, **k: (0.01, 0.02))
+    monkeypatch.setattr(attrition, "pr_auc_ci", lambda *a, **k: (0.01, 0.02))
     res = attrition.train_and_evaluate(df)
     assert res.metrics["chosen_model"] == "lightgbm"
     assert len(res.test) == len(test) and res.test["p"].between(0, 1).all()
