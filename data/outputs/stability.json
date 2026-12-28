@@ -126,9 +126,9 @@
       "promotion_gap": -0.273,
       "promotion_ci_covers": true,
       "forecast_best": "drift",
-      "forecast_published": "drift",
-      "forecast_coverage": 0.735,
-      "forecast_company_coverage": 0.851
+      "forecast_published": "naive",
+      "forecast_coverage": 0.751,
+      "forecast_company_coverage": 0.833
     },
     {
       "seed": 1,
@@ -577,9 +577,9 @@
       "promotion_gap": -0.36,
       "promotion_ci_covers": true,
       "forecast_best": "drift",
-      "forecast_published": "drift",
-      "forecast_coverage": 0.706,
-      "forecast_company_coverage": 0.825
+      "forecast_published": "naive",
+      "forecast_coverage": 0.719,
+      "forecast_company_coverage": 0.798
     },
     {
       "seed": 6,

@@ -14,7 +14,16 @@
     "seasonal_naive": 3.648
   },
   "best_model": "drift",
-  "published_model": "drift",
+  "published_model": "naive",
+  "selection": {
+    "rule": "no change unless the best other method's MASE is lower with a 95% CI below zero",
+    "compared": "drift",
+    "mase_minus_naive": -0.097,
+    "mase_minus_naive_ci": [
+      -0.293,
+      0.028
+    ]
+  },
   "by_business_unit": {
     "Finance": {
       "drift": 2.026,
@@ -55,62 +64,62 @@
   },
   "intervals": {
     "level": 0.8,
-    "coverage": 0.735,
+    "coverage": 0.751,
     "forecasts_checked": 684,
     "coverage_by_step": {
-      "1": 0.754,
+      "1": 0.798,
       "2": 0.763,
-      "3": 0.781,
-      "4": 0.737,
-      "5": 0.693,
-      "6": 0.684
+      "3": 0.763,
+      "4": 0.763,
+      "5": 0.728,
+      "6": 0.693
     },
     "coverage_by_unit": {
-      "Finance": 0.781,
-      "Language Services": 0.728,
-      "Operations": 0.921,
-      "People": 0.605,
-      "Sales": 0.763,
-      "Technology": 0.614
+      "Finance": 0.833,
+      "Language Services": 0.684,
+      "Operations": 0.789,
+      "People": 0.658,
+      "Sales": 0.895,
+      "Technology": 0.649
     },
-    "company_coverage": 0.851
+    "company_coverage": 0.833
   },
   "company": [
     {
       "month": "2026-10-01",
-      "forecast_headcount": 8168,
-      "forecast_low": 8165,
+      "forecast_headcount": 8160,
+      "forecast_low": 8150,
       "forecast_high": 8170
     },
     {
       "month": "2026-11-01",
-      "forecast_headcount": 8175,
-      "forecast_low": 8171,
-      "forecast_high": 8180
+      "forecast_headcount": 8160,
+      "forecast_low": 8143,
+      "forecast_high": 8177
     },
     {
       "month": "2026-12-01",
-      "forecast_headcount": 8183,
-      "forecast_low": 8177,
-      "forecast_high": 8189
+      "forecast_headcount": 8160,
+      "forecast_low": 8135,
+      "forecast_high": 8185
     },
     {
       "month": "2027-01-01",
-      "forecast_headcount": 8191,
-      "forecast_low": 8183,
-      "forecast_high": 8198
+      "forecast_headcount": 8160,
+      "forecast_low": 8127,
+      "forecast_high": 8193
     },
     {
       "month": "2027-02-01",
-      "forecast_headcount": 8198,
-      "forecast_low": 8190,
-      "forecast_high": 8206
+      "forecast_headcount": 8160,
+      "forecast_low": 8120,
+      "forecast_high": 8200
     },
     {
       "month": "2027-03-01",
-      "forecast_headcount": 8206,
-      "forecast_low": 8198,
-      "forecast_high": 8214
+      "forecast_headcount": 8160,
+      "forecast_low": 8112,
+      "forecast_high": 8208
     }
   ]
 }
