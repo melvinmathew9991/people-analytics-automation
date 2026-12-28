@@ -81,7 +81,7 @@ Built with Python, DuckDB (SQL), pandas, scikit-learn, LightGBM, statsmodels, li
 
 ## Run it
 
-You need git and any Python from 3.9. One command, the same on Windows and Linux, sets everything up and runs the tests (about 5 to 10 minutes, mostly
+You need git and any Python from 3.9 (on Ubuntu or Debian: `sudo apt install git python3-venv libgomp1`). One command, the same on Windows and Linux, sets everything up and runs the tests (about 5 to 10 minutes, mostly
 downloads):
 
 ```bash
@@ -135,12 +135,17 @@ The report pack opens from `data/outputs/reports/index.html`.
 State on 28 December 2026: the pipeline, API and real-data tracks are built, the dashboard is live, and the monthly run has passed on GitHub. CI also builds and tests
 the API's Docker image, which is not deployed. All 13 audit findings are closed ([risk register](docs/risk-register.md)).
 
-Still open: the Power BI report file, a test of the runbook on Linux and a clean machine, and the version tag. See the [project plan](docs/project-plan.md).
+Still open: the Power BI report file, and the runbook followed by another person on their own computer. See the [project plan](docs/project-plan.md).
 
 ## Report a problem
 
 Check [known errors and fixes](docs/runbook.md#4-when-something-fails), then open an issue: there are forms for errors, wrong figures and change
 requests. Report security or privacy problems privately, as described in the [security policy](.github/SECURITY.md).
+
+## Licence
+
+The code and documents are under the [MIT licence](LICENSE), © 2026 Melvin Mathew. It does not cover the source data, which keeps the terms of its publisher: Marin County
+ODbL 1.0, Fulton County CC BY 4.0, both with attribution; Montgomery County states none. All terms are in [data governance](docs/data-governance.md#1-sources-and-licences).
 
 ## Documents
 

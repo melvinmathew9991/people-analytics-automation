@@ -46,7 +46,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | D13 | Hardened API | Typed responses, rate limit, audit log and readiness check are tested; meets the latency target | 17 | Done | [Review](reviews/sprint-17.md); `tests/test_api.py`; [load test](reviews/sprint-20.md#load-test) |
 | D14 | Operations | The monthly workflow passes on GitHub; drift checks and rollback are demonstrated; dashboard is reachable | 18 | Done | [Review](reviews/sprint-18.md); [live dashboard](https://people-analytics-automation.streamlit.app/) |
 | D16 | Real data first | Survey scores match the published ones; both new models are tested on a later period; the simulated company is confined to one labelled tab | 19 | Done | [Review](reviews/sprint-19.md); [data card](data-card-fevs.md); `tests/test_app.py` |
-| D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 20 | Open | [Review](reviews/sprint-20.md); [runbook](runbook.md); [case study](case-study.md). Version tag to do |
+| D15 | Handover | Runbook, case study and this table completed with evidence; version tagged | 20 | Open | [Review](reviews/sprint-20.md); [runbook](runbook.md); [case study](case-study.md). Version `v1.0.0`. Another person has yet to follow the runbook |
 
 ## 5. Milestones
 
@@ -55,7 +55,7 @@ Turn the working analytics pipeline into a product another team could install, r
 | M1 Safe to publish | 12, 14 | Are the critical gaps closed? The repository becomes public here | Reached |
 | M2 Repeatable | 15, 16 | Can someone else rebuild it and get the same results? | Reached |
 | M3 Complete | 11, 13, 17 | Are all outputs built and tested? | Open: Power BI |
-| M4 Handed over | 18, 19, 20 | Can another team run it from the runbook alone? | Open: clean machine and version tag |
+| M4 Handed over | 18, 19, 20 | Can another team run it from the runbook alone? | Open: another person has yet to follow the runbook |
 
 ## 6. Assumptions
 

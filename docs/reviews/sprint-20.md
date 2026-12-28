@@ -6,16 +6,30 @@
 
 | D15 | Result | Evidence |
 |---|---|---|
-| Runbook | Written. Tried in a fresh copy on Windows; Linux and a clean machine still to do | [Runbook](../runbook.md) |
+| Runbook | Written. Followed in a fresh copy on Windows and in a new Ubuntu container (below); not yet by another person | [Runbook](../runbook.md) |
 | Security scan | No new finding. Two known advisories, both without a fix and assessed | [Security](../security.md#6-scan-results-27-december-2026) |
 | Load test | 95th percentile 25 ms in the container; target under 500 ms | Below |
 | Full suite with the slow test | Passed | 271 tests in CI on Windows and Linux; the slow full-scale test on one laptop |
 | Case study | Written from the published results | [Case study](../case-study.md) |
-| Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI and the version tag are open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
+| Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI is open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
 | Live dashboard after the merge | Every tab opens without errors at desktop and phone width; all 42 headline figures match a local run | Browser check, 28 December 2026 |
 | Documents | All reviewed; out-of-date statements corrected | [Changelog](../../CHANGELOG.md) |
 | Audit of 28 December | Five findings fixed, plus four smaller ones | Below |
-| Version tag | Open | |
+| Version tag | `v1.0.0`, on the merge of this update | [Changelog](../../CHANGELOG.md) |
+
+## Runbook on Linux
+
+28 December 2026, new Ubuntu 24.04 container, ordinary user, commit `5596491`.
+
+| Step | Result |
+|---|---|
+| Set-up | Stopped: `python3-venv` was missing, then `libgomp1`, which LightGBM needs. Both are now in the runbook. With them, 276 tests passed |
+| Monthly run, `verify`, checks | Passed: 9 of 9 quality checks, 41 files intact |
+| Payroll file cut short | The run failed with exit code 2 and the earlier results stayed; corrected, it passed |
+| Run without `--skip-generate` over a changed export | Refused, nothing overwritten |
+| Rollback, `purge`, scheduled clean-up command | Passed |
+| Dashboard and API | Dashboard server up; five addresses answered as documented, 401 without a key; 95th percentile 26 ms |
+| Reference run | Same values as the published results |
 
 ## Load test
 
@@ -44,7 +58,7 @@ A full run with another secret key gave all 41 published files again, byte for b
 | Every resample was sorted again | Sorted once: a full run took 86 seconds instead of 202 on one laptop, with other work running both times |
 | Two runs could use one folder | The second stops |
 
-Still open: a licence, and splitting the dashboard into one file per tab with type checks.
+Still open: splitting the dashboard into one file per tab with type checks.
 
 ## Company forecast range
 
