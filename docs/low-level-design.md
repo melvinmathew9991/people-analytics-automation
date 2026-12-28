@@ -99,7 +99,7 @@ cannot be served.
 
 | Request | Response |
 |---|---|
-| `GET /health` (open) | `{"status": "ok", "data_quality_passed": true, "synthetic_data": true}` |
+| `GET /health` (open) | `{"status": "ok", "data_quality_passed": true, "synthetic_data": true}`. `synthetic_data` comes from the manifest: false for supplied exports, null without a manifest |
 | `GET /ready` (open) | `{"ready": true, "run_id", "checks": {"api_key_set", "kpis", "attrition_risk"}}`; 503 if a check is false |
 | `GET /kpis` | Catalogue: `{"headcount": {"label", "definition", "unit", "better", "owner", "grain"}, …}` |
 | `GET /kpis/{business_unit}` | `{"business_unit", "month", "kpis": [{"kpi", "value", "value_last_year", "change"}]}` |

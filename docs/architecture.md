@@ -68,7 +68,7 @@ All code is in `src/pa/`.
 | `models/leakage.py` | Single-feature Gini screen that stops the run |
 | `models/pay_equity.py` | Raw and adjusted gap per job category; 5% flag |
 | `models/mobility.py` | Promotion gap, internal fill rate, transfers |
-| `models/forecast.py` | Naive, seasonal naive, drift and damped ETS; the one with the lowest backtest error is published, with 80% ranges |
+| `models/forecast.py` | Naive, seasonal naive, drift and damped ETS; "no change" is published unless another one is clearly better, with 80% ranges |
 | `rollback.py`, `logs.py` | Publishes an earlier run again; JSON logs with a run or request ID |
 | `reports/`, `alerts.py`, `powerbi.py`, `api.py` | HRBP pack, rule-based alerts, Power BI extracts, team-level API |
 | `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |

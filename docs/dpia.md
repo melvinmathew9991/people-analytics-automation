@@ -16,7 +16,7 @@ advice and would need review by the organisation's DPO and legal team.
 | Personal data | Job, org, pay, tenure, performance rating, training, survey score, hiring stage |
 | Special / sensitive | Gender, age (birth year) — used only for fairness and pay-equity analysis |
 | Legal basis (to be confirmed) | Legitimate interests for reporting; legal obligation for EU pay-transparency reporting; DPDP Act 2023 (India) notice and lawful-use requirements |
-| Retention | Raw exports are deleted after a successful run, 30 days at most; cleaned data is overwritten by each run; run folders are kept 24 months and hold no person-level rows. The limits are proposals ([data governance](data-governance.md#6-retention-and-deletion)) |
+| Retention | Raw exports: 30 days at most. Supplied exports are deleted with `--delete-raw` or a scheduled `pa purge`, which must be set up before real data is used; cleaned data is overwritten by each run; run folders are kept 24 months and hold no person-level rows. The limits are proposals ([data governance](data-governance.md#6-retention-and-deletion)) |
 
 ## 2. Necessity and minimisation
 

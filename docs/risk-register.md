@@ -39,4 +39,4 @@ All 13 are closed.
 | R10 | Compliance | The output is used against an individual | Low | High | No individual scores exist; prohibited uses stated; human oversight |
 | R11 | Compliance | Documents are read as legal advice or certification | Medium | High | "Designed to align with" wording; list of points for a lawyer |
 | R12 | Compliance | Montgomery County data has no stated licence | Low | Medium | Aggregates only; attribution; check terms before wider reuse |
-| R13 | Data | `pa run` without `--skip-generate` writes simulated files over real exports in `data/raw/` | Medium | High | Stated in the [runbook](runbook.md#on-a-computer) and handover guide; the exports would have to be taken again. No check in the code yet |
+| R13 | Data | Supplied exports with names and IDs stay in `data/raw/` too long, because a run no longer deletes them unasked | Medium | High | `--delete-raw`; scheduled `pa purge`; a warning on every run after 30 days. The earlier risk, simulated files written over real exports, is closed: the run stops |

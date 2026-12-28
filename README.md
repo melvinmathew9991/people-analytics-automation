@@ -32,7 +32,7 @@ recover effects planted in the data, not how accurate they would be at a real co
 | Data | Finding |
 |---|---|
 | US federal employee survey, 674,207 answers in 2024 | Half of those who rate senior leaders low are looking for another job, against 14% of those who rate them high. A model trained on 2023 answers and tested on 2024 has a PR-AUC of 0.50 against 0.22 for guessing |
-| US federal job announcements, 323,914 in the latest settled year | 46% end with nobody selected. A model trained on earlier announcements beats the number of applications alone: PR-AUC 0.73 against 0.66 (gain CI +0.05 to +0.11) |
+| US federal job announcements, 323,914 in the latest settled year | 46% end with nobody selected. A model trained on earlier announcements predicts which ones end in a selection better than the number of applications alone: PR-AUC 0.73 against 0.66, and 0.57 for guessing (gain CI +0.05 to +0.10) |
 | US federal workforce, about 2 million people | Quit rate falls from 18.8% in the first year of service to 1.0% after 20 years. On average, no model forecast headcount better than assuming no change |
 | Montgomery County, MD, about 10,000 people a year | Women are paid 1.70% less in the same grade and department (2025, CI 0.89 to 2.51), but the gap disappears when division is used instead of department |
 | Marin County, CA, 2017–2019 | The attrition model has twice the base rate's PR-AUC (0.092 against 0.046), but no clear gain over tenure alone |
@@ -94,7 +94,7 @@ It finds or downloads Python 3.13, installs the locked packages into `.venv`, cr
 source .venv/bin/activate               # Windows: .venv\Scripts\activate (Git Bash: source .venv/Scripts/activate)
 python -m pa run                        # full pipeline, 1 to 3 minutes
 streamlit run app/streamlit_app.py      # dashboard
-pytest                                  # 272 tests, about 2 minutes, no network needed
+pytest                                  # 277 tests, about 2 minutes, no network needed
 ```
 
 The pipeline and API read their keys from the environment. In Bash, load them with `set -a; . ./.env; set +a`. Without `PA_HMAC_KEY` a run uses a random

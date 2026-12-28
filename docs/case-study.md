@@ -72,7 +72,7 @@ one labelled tab of the dashboard. It shows that the methods find effects plante
 - **Checked:** nine data checks; if one fails, nothing is published and last month's figures stay.
 - **Private:** names and IDs are removed on loading, groups under 10 people are hidden, and results are per team.
 - **Watched:** alerts when data or the model drifts, and one command to go back to an earlier month.
-- **Tested:** 272 automated tests. The method was also run on ten simulated companies it had not seen: the model beat length of service on all ten.
+- **Tested:** 277 automated tests. The method was also run on ten simulated companies it had not seen: the model beat length of service on all ten.
   All three planted pay gaps were found on seven; the other three each missed one,
   and one company had a false flag.
 

@@ -80,7 +80,7 @@ from a total and the other groups. Zero is shown. The code is in `src/pa/suppres
 
 | Data | Proposed limit | Status |
 |---|---|---|
-| Raw exports | Delete after a successful run, 30 days at most | Built: a successful run deletes them (`--keep-raw` turns this off); `pa purge` applies the 30 days |
+| Raw exports | Delete after a successful run, 30 days at most | Simulated: a successful run deletes them (`--keep-raw` turns this off). Supplied: deleted only on request, with `--delete-raw` or `pa purge`; a run warns when they pass 30 days |
 | Rejected rows | Delete once corrected, 30 days at most | Built: the next intake replaces them; `pa purge` applies the 30 days |
 | Cleaned tables, warehouse, protected table | Current run and the one before | Overwritten each run; no history kept |
 | Run folders: model, manifest, copy of the published files | 24 months; they hold no person-level rows | Built: every run and `pa purge` delete older ones |
@@ -114,7 +114,7 @@ data/outputs/ + warehouse ─► data/powerbi/        data/outputs/ ─► dashb
 
 Each run also writes a manifest: input hashes, code commit, settings, package versions, model file and output hashes. `pa verify` compares the
 published files with it. After a failed run the raw exports stay for a rerun. Every run, also a failed one, deletes
-files past their limit. If runs stop altogether, a scheduled `pa purge` does it ([runbook](runbook.md#9-deletion-on-time)).
+files past their limit, except exports that were supplied: for those it warns. If runs stop altogether, a scheduled `pa purge` does it ([runbook](runbook.md#9-deletion-on-time)).
 
 ## 9. Rights of the people in the data
 

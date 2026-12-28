@@ -68,7 +68,7 @@ Results are for the simulated company (seed 42) unless stated; sources are in `d
 | Leakage screen | Passes; a leaky feature makes it fail | Highest Gini 0.21 against a limit of 0.35; negative control fails | Yes |
 | Fairness | Recall and flag-rate gaps with CIs; no protected feature | Reported; age gap is large on every seed | Yes |
 | Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 11 of 17 seeds; one false flag | Partly |
-| Forecast | MASE < 1 against seasonal naive | The published model (drift on seed 42) has about half the error of seasonal naive: 2.25 against 4.44 on the one-step naive scale | Yes |
+| Forecast | MASE < 1 against seasonal naive | The published method (no change on seed 42) has about half the error of seasonal naive: 2.35 against 4.44 on the one-step naive scale | Yes |
 | Privacy | No direct identifier in any output; no cell under 10 people | Tested on every published file | Yes |
 | Tests / coverage | ≥ 90% of `src/`, CI green | 98%; CI passes on GitHub | Yes |
 | Cost | $0 | $0 | Yes |

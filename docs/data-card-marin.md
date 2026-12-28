@@ -21,7 +21,8 @@ No attempt is made to identify anyone or to link the records to another source.
 ## Method
 
 `python -m pa marin` (`src/pa/marin.py`) uses the synthetic track's attrition method: same estimators and
-hyperparameters (nothing tuned on this data), a time split, and the same model-selection rule.
+hyperparameters (nothing tuned on this data), a time split, and the same model-selection rule. The model is chosen on the last training year (2016 and 2023), before any test figure exists;
+until 28 December 2026 it was chosen on the test years. The choice, logistic regression, is the same.
 
 - **Label:** voluntary exit, not retirement, in the 12 months after a year-end snapshot (the synthetic
   track uses six months; this data is yearly).
