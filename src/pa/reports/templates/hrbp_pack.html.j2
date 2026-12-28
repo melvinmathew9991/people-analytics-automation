@@ -81,7 +81,7 @@
 {% if forecast %}<div class="scroll"><table><tr>{% for f in forecast %}<th class="num">{{ f.month }}</th>{% endfor %}</tr>
 <tr>{% for f in forecast %}<td class="num">{{ f.value }}</td>{% endfor %}</tr>
 <tr>{% for f in forecast %}<td class="num">{{ f.range }}</td>{% endfor %}</tr></table></div>
-<p class="note">The second row is an {{ '%.0f' % (100 * fc_eval.intervals.level) }}% range. Method: {{ fc_eval.published_model.replace('_', ' ') }}, which had the lowest error when tested on past months. In that test the range held {{ '%.0f' % (100 * fc_eval.intervals.coverage) }}% of the actual values. It is a planning baseline, not a commitment.</p>
+<p class="note">The second row is an {{ '%.0f' % (100 * fc_eval.intervals.level) }}% range. Method: {{ fc_eval.published_model.replace('_', ' ') }}, {% if fc_eval.published_model == 'naive' %}which means no change: no other method was clearly better when tested on past months.{% else %}which was clearly better than assuming no change when tested on past months.{% endif %} In that test the range held {{ '%.0f' % (100 * fc_eval.intervals.coverage) }}% of the actual values. It is a planning baseline, not a commitment.</p>
 {% else %}<p class="note">Forecast not available.</p>{% endif %}
 
 <h2>Pay equity (company-wide categories)</h2>

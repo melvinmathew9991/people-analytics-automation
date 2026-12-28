@@ -1,6 +1,7 @@
 """Headcount forecast per business unit and for the company, with ranges.
 
-Four simple methods are compared in a rolling-origin backtest, and the one with the lowest mean error (MASE) is published.
+Four simple methods are compared in a rolling-origin backtest. "No change" (naive) is published unless the best of the others has
+a clearly lower error (MASE): the same idea as for the attrition model, where the simpler one stays unless the gain is clear.
 Ranges come from the size of that method's own past errors at each step ahead, so no error distribution is assumed. In the
 backtest each range uses only errors already known at that point, so the published coverage is a fair test of the ranges.
 """
@@ -83,6 +84,27 @@ def scores(bt: pd.DataFrame) -> pd.DataFrame:
     return out[[*keys, "mase"]]
 
 
+def choose(ev: pd.DataFrame, seed: int = 0) -> tuple[str, dict[str, Any]]:
+    """No change, unless the best other method's error is lower with a 95% interval below zero.
+
+    Forecasts made in neighbouring months overlap, so the interval draws blocks of ``HORIZON`` months in a row, for all units together.
+    """
+    by_origin = ev.pivot_table(index="origin", columns="model", values="mase", aggfunc="mean")
+    rival = str(by_origin.drop(columns="naive").mean().idxmin())
+    diff = (by_origin[rival] - by_origin["naive"]).to_numpy()
+    n, block = len(diff), min(HORIZON, len(diff))
+    starts = np.random.default_rng(seed).integers(0, n - block + 1, (2000, math.ceil(n / block)))
+    picks = (starts[:, :, None] + np.arange(block)).reshape(2000, -1)[:, :n]
+    lo, hi = np.percentile(diff[picks].mean(axis=1), [2.5, 97.5])
+    evidence = {
+        "rule": "no change unless the best other method's MASE is lower with a 95% CI below zero",
+        "compared": rival,
+        "mase_minus_naive": round(float(diff.mean()), 3),
+        "mase_minus_naive_ci": [round(float(lo), 3), round(float(hi), 3)],
+    }
+    return rival if hi < 0 else "naive", evidence
+
+
 def company(bt: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
     """The same backtest for the sum of the unit forecasts. Unit ranges cannot be added up, so the company needs its own."""
     total = df.groupby("month")["headcount"].sum().sort_index().to_numpy(dtype=float)
@@ -138,7 +160,7 @@ def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
     bt = backtest(df, CALIBRATION_ORIGIN)
     ev = scores(bt[bt["origin"] >= FIRST_ORIGIN])
     means = ev.groupby("model")["mase"].agg(["mean", "median"]).sort_values("mean")
-    chosen = str(means.index[0])
+    chosen, evidence = choose(ev)
     summary = means.round(3)
     by_bu = ev.pivot_table(index="business_unit", columns="model", values="mase", aggfunc="mean").round(3)
 
@@ -155,8 +177,9 @@ def run(db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
         "origins": int(ev["origin"].nunique()),
         "mean_mase": summary["mean"].to_dict(),
         "median_mase": summary["median"].to_dict(),
-        "best_model": chosen,
+        "best_model": str(means.index[0]),
         "published_model": chosen,
+        "selection": evidence,
         "by_business_unit": by_bu.to_dict("index"),
         "intervals": {
             "level": LEVEL,

@@ -142,10 +142,28 @@ def test_a_leaking_feature_stops_the_run() -> None:
 
 
 # ---------------------------------------------------------------- forecast
-def test_the_best_tested_forecast_is_published_with_ranges(pipeline) -> None:
+def _errors(gap: list[float]) -> pd.DataFrame:
+    """Backtest errors where drift differs from no change by ``gap`` at each origin, and the other methods are worse."""
+    level = {"naive": [2.0] * len(gap), "drift": [2.0 + g for g in gap], "ets_damped": [3.0] * len(gap)}
+    return pd.DataFrame(
+        [{"business_unit": "A", "origin": o, "model": m, "mase": v} for m, x in level.items() for o, v in enumerate(x)]
+    )
+
+
+def test_no_change_is_forecast_unless_another_method_is_clearly_better() -> None:
+    chosen, why = forecast.choose(_errors([-0.5, -0.4] * 10))
+    assert chosen == "drift" and why["compared"] == "drift" and why["mase_minus_naive_ci"][1] < 0
+    chosen, why = forecast.choose(_errors([-0.9] * 6 + [0.6] * 7 + [-0.3] * 7))  # lower on average, but only in some periods
+    assert chosen == "naive" and why["mase_minus_naive"] < 0 < why["mase_minus_naive_ci"][1]
+    assert forecast.choose(_errors([0.2] * 20))[0] == "naive"
+    assert forecast.choose(_errors([-0.2] * 3))[0] == "drift"  # fewer origins than one block
+
+
+def test_the_chosen_forecast_is_published_with_ranges(pipeline) -> None:
     paths, _ = pipeline
     f = json.loads((paths.outputs / "forecast.json").read_text())
-    assert f["published_model"] == min(f["mean_mase"], key=f["mean_mase"].get)
+    assert f["best_model"] == min(f["mean_mase"], key=f["mean_mase"].get)
+    assert f["published_model"] == (f["selection"]["compared"] if f["selection"]["mase_minus_naive_ci"][1] < 0 else "naive")
     fc = pd.read_parquet(paths.outputs / "headcount_forecast.parquet")
     assert (fc["forecast_low"] <= fc["forecast_headcount"]).all() and (fc["forecast_headcount"] <= fc["forecast_high"]).all()
     history = pd.read_parquet(paths.outputs / "headcount_history.parquet")
@@ -273,8 +291,6 @@ def _good(seed: int) -> dict:
         "pay_covered": 28,
         "pay_reported": 30,
         "highest_gini": 0.2,
-        "forecast_published": "drift",
-        "forecast_best": "drift",
         "forecast_coverage": 0.8,
         "gender_recall_gap": [0.01, -0.02, 0.04],
     }
@@ -282,15 +298,14 @@ def _good(seed: int) -> dict:
 
 def test_targets_are_reported_as_met_or_missed() -> None:
     good = [_good(s) for s in targets.SEEDS]
-    assert len(good) == 10 and [t["met"] for t in targets.check(good)] == [True] * 7 + [None]
+    assert len(good) == 10 and [t["met"] for t in targets.check(good)] == [True] * 6 + [None]
     worse = {
         0: {"chosen_minus_tenure": [-0.01, 0.02]},
         1: {"team_validation": {"high_over_normal": None}},
         2: {"pay_flagged": ["Finance|1"]},
         3: {"pay_covered": 20},
         4: {"highest_gini": 0.36},
-        5: {"forecast_published": "ets_damped"},
-        6: {"forecast_coverage": 0.6},
+        5: {"forecast_coverage": 0.6},
     }
     for i, change in worse.items():
         met = [t["met"] for t in targets.check([{**r, **change} for r in good])]
