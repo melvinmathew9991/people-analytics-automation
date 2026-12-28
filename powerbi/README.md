@@ -52,5 +52,6 @@ Every page carries a text box: "Synthetic data. No real organisation or person."
 
 - Voluntary Attrition 12M for the company in the latest month equals the `All` row of
   `voluntary_attrition_12m` in `fct_kpi.csv`.
+- The headcount forecast is a flat line for every unit: the reference run publishes "no change". That is not an error.
 - No visual shows a group or a count under 10 people (the extracts are already blank there).
 - Save screenshots of the three pages to `powerbi/screenshots/` for the README.

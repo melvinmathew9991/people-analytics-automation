@@ -62,11 +62,11 @@ No accuracy target: these results are already published. They must reproduce exa
 
 ## Service and engineering measures
 
-| Measure | Target | Measured 26 and 27 December 2026 |
+| Measure | Target | Measured 26 to 28 December 2026 |
 |---|---|---|
 | Full run | Under 5 minutes on a laptop | 51 seconds; about 3 minutes with other work on the same laptop |
 | API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | 31 ms on a laptop, 25 ms in CI ([load test](reviews/sprint-20.md#load-test)) |
 | API availability | No target until it is hosted | Not deployed |
-| Test coverage of `src/` | At least 90% | 98% |
+| Test coverage of `src/` | At least 90% | 99% |
 | Dependency advisories with a fix available | 0 | 0 |
 | Cost | $0 | $0 |

@@ -70,7 +70,7 @@ Results are for the simulated company (seed 42) unless stated; sources are in `d
 | Pay equity | Planted gap within CI; categories above 5% flagged | 30 of 30 within CI; all three flagged on 11 of 17 seeds; one false flag | Partly |
 | Forecast | MASE < 1 against seasonal naive | The published method (no change on seed 42) has about half the error of seasonal naive: 2.35 against 4.44 on the one-step naive scale | Yes |
 | Privacy | No direct identifier in any output; no cell under 10 people | Tested on every published file | Yes |
-| Tests / coverage | ≥ 90% of `src/`, CI green | 98%; CI passes on GitHub | Yes |
+| Tests / coverage | ≥ 90% of `src/`, CI green | 99%; CI passes on GitHub | Yes |
 | Cost | $0 | $0 | Yes |
 
 ## 6. Assumptions and risks

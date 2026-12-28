@@ -9,7 +9,7 @@ How the system works in detail, as built on 28 December 2026. The overview is in
 
 | Step | Code | Reads | Writes | Stops the run when |
 |---|---|---|---|---|
-| generate | `generator.generate` | `SimConfig`, `Planted` | `raw/*.csv`, `ground_truth.json` | – |
+| generate | `generator.generate` | `SimConfig`, `Planted` | `raw/*.csv`, `ground_truth.json` with a hash of each file | `raw/` holds exports that were not simulated here; nothing is overwritten |
 | ingest | `ingest.run` | `raw/` | `clean/*.parquet`, `restricted/`, `ingest_report.json` | A file or column is missing, or an identifier gets through |
 | warehouse | `warehouse.build` | `clean/`, `sql/*.sql` | `people.duckdb` | Any SQL file fails; the old warehouse is kept |
 | quality | `quality.run` | warehouse, ingest report | `failed_run/dq_report.json`, copied to the outputs when it passes | Any of 9 checks fails |
@@ -92,6 +92,8 @@ manifest, publishes it like a new run and adds a line to `data/runs/rollbacks.js
 | Ranking | ROC-AUC of the latest test snapshot with the earlier ones | `model_ranking` when its 95% interval lies below them |
 | Predictions | Team risk published at least six months ago with the exits since, by risk band | `predictions_missed` outside 0.8 to 1.25 |
 
+**One at a time** (`lock.py`). A run or rollback holds a lock on `data/warehouse/run.lock`. The operating system releases it when the program ends, also after a crash.
+
 ## 5. API
 
 Read-only. Data endpoints need the header `X-API-Key`. Every response is built from a typed model in `api.py`, so a field that is not declared there
@@ -142,8 +144,8 @@ Each module raises its own error type naming the file, table or KPI at fault, fo
 | Exit code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | Unexpected failure or unreachable source |
-| 2 | Quality or leakage check stopped publication. In `pa run` a leakage failure returns 1 |
+| 1 | Unexpected failure, unreachable source, or another run is using the folder |
+| 2 | Quality or leakage check stopped publication, or a run would have written over supplied exports. In `pa run` a leakage failure returns 1 |
 
 Downloads retry with growing waits and are written to a temporary file first, so an interrupted download is never used.
 

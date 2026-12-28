@@ -249,7 +249,7 @@ are flagged at 18.1% vs 1.4% for 45+, recall 30.5% vs 10.6%. Gender proxy AUC fr
 0.57. See [Limitations of the results](#limitations-of-the-results).
 
 **Pay equity**: 30 job categories, none suppressed. Exactly the three planted categories are
-flagged on this seed (Engineering L4 5.9%, Sales L3 8.2%, Sales L4 8.2% adjusted gap); no false flags; the 95%
+flagged on this seed (Engineering L4 5.9%, Sales L3 8.2%, Sales L4 8.1% adjusted gap); no false flags; the 95%
 CI covers the planted gap in 30 of 30 categories.
 
 **Promotion gap**: women's log-odds −0.273 (CI −0.340 to −0.206) vs planted −0.30.

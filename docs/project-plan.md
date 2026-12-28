@@ -4,10 +4,10 @@ Owner: Melvin Mathew. The original plan comes first, then [the sprint log](#spri
 delivered, then [sprints 11 to 20](#sprints-11-to-20) in detail.
 Acceptance criteria are in the [scope of work](sow.md).
 
-**State on 28 December 2026.** Sprints 0 to 12 and 14 to 19 are done, apart from the Power BI report. Still open:
+**State on 28 December 2026.** Version `v1.0.0` is released. Sprints 0 to 12 and 14 to 20 are done. Still open:
 
 1. The Power BI report file (sprint 13).
-2. The runbook followed by another person on their own computer (sprint 20).
+2. The runbook followed by another person on their own computer (milestone M4).
 
 ## Original plan
 
@@ -71,7 +71,7 @@ saved models (16), drift checks and the live dashboard (18).
 | 17 Serving | Done | Typed API, rate limit, audit log, readiness check | API not deployed |
 | 18 Operations | Done | Drift checks, rollback, first monthly run on GitHub, live dashboard | — |
 | 19 Real data first | Done | Employee survey and job announcements; dashboard led by real data | — |
-| 20 Handover | In progress | Runbook, case study, final scans and load test, evidence per deliverable, runbook on Linux, licence, version `v1.0.0` | Runbook followed by another person |
+| 20 Handover | Done | Runbook, case study, final scans and load test, evidence per deliverable, runbook on Linux, licence, version `v1.0.0` | Runbook followed by another person |
 
 One modelling point to know: the attrition test is split by time, and intervals resample whole employees, but the
 same person can be in both training and test (88% of test rows). In a one-off check, holding those people out of training
@@ -226,8 +226,9 @@ Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data f
 
 ### Sprint 20: Handover
 
-**Status:** in progress. The [runbook](runbook.md) is written. Set-up, a monthly run, a failed run, checks, rollback, dashboard and API were tried in a fresh copy on Windows; Linux and a clean machine are still to do. The final
-security scan and load test passed. Merged in pull request #23 on 27 December 2026. See the [review note](reviews/sprint-20.md).
+**Status:** done, apart from one check. The [runbook](runbook.md) is written. Set-up, a monthly run, a failed run, checks, rollback, dashboard and API were tried in a fresh copy on Windows and in a new Ubuntu container; another person has yet to follow it. The final
+security scan and load test passed. An audit on 28 December led to nine fixes. Merged in pull requests #23 to #26 and
+tagged `v1.0.0` on 28 December 2026. See the [review note](reviews/sprint-20.md).
 
 Branch `sprint-20-handover`. **Goal:** Another team could take over.
 
@@ -242,4 +243,7 @@ Branch `sprint-20-handover`. **Goal:** Another team could take over.
 - **Test plan:** Full suite including the slow test; runbook followed on a clean machine.
 - **Demo:** Final walkthrough.
 
-**Backlog:** time-to-promotion, time-to-hire alert, a Mobility & learning page, more dashboard filters, a check that stops `pa run` from writing over real exports.
+**Backlog:** time-to-promotion, time-to-hire alert, a Mobility & learning page, more dashboard filters, deploying the API.
+
+**Not planned:** splitting the dashboard into several files with type checks, and removing repeated code in `cli.py`. Both only tidy working, tested code. They become worthwhile if the
+dashboard keeps growing or someone else takes over the code.

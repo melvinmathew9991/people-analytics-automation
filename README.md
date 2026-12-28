@@ -75,7 +75,7 @@ Built with Python, DuckDB (SQL), pandas, scikit-learn, LightGBM, statsmodels, li
 | Machine learning | Time-based split, baselines, leakage screen, SHAP, survival models: `src/pa/models/` |
 | Statistics | Pay-gap regression, bootstrap intervals, forecast backtests, checks on 17 seeds: [results](docs/results.md) |
 | Responsible AI and privacy | Fairness audit, pseudonyms, small-group rules: [responsible AI](docs/responsible-ai.md), [data governance](docs/data-governance.md) |
-| Software engineering | Strict types, 98% test coverage, security scans, CI on Windows and Linux, Docker, FastAPI: `tests/`, `scripts/`, `.github/workflows/` |
+| Software engineering | Strict types, 99% test coverage, security scans, CI on Windows and Linux, Docker, FastAPI: `tests/`, `scripts/`, `.github/workflows/` |
 | Reporting | Streamlit dashboard, HTML report pack, DAX measures: `app/`, `src/pa/reports/`, `powerbi/` |
 | Delivery | [Scope of work](docs/sow.md), [success metrics](docs/success-metrics.md), [sprint plan](docs/project-plan.md), [risk register](docs/risk-register.md) |
 
@@ -132,7 +132,7 @@ The report pack opens from `data/outputs/reports/index.html`.
 
 ## Status
 
-State on 28 December 2026: the pipeline, API and real-data tracks are built, the dashboard is live, and the monthly run has passed on GitHub. CI also builds and tests
+State on 28 December 2026: [version 1.0.0](CHANGELOG.md) is released. The pipeline, API and real-data tracks are built, the dashboard is live, and the monthly run has passed on GitHub. CI also builds and tests
 the API's Docker image, which is not deployed. All 13 audit findings are closed ([risk register](docs/risk-register.md)).
 
 Still open: the Power BI report file, and the runbook followed by another person on their own computer. See the [project plan](docs/project-plan.md).

@@ -28,7 +28,7 @@ penetration test.
 | Spoofing | Someone calls the API as a valid user | API key, compared in constant time | One shared key, no per-user identity (accepted; see section 5) |
 | Tampering | A changed input or output file goes unnoticed | Contract and reconciliation checks; hashes of inputs, results and model in the manifest, checked by `pa verify` and before a rollback | The manifest is not signed: someone who can change the files can change it too |
 | Repudiation | No record of who read what | Audit log: address, route, unit, status and published run for every data request | The shared key does not say which person asked |
-| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion; raw files deleted after a successful run | After a failed run they stay for up to 30 days |
+| Information disclosure | A small count identifies someone | Suppression; identifiers removed at ingestion; simulated raw files deleted after a successful run | Supplied exports stay until `--delete-raw` or `pa purge` deletes them ([R13](risk-register.md#ongoing-risks)) |
 | Denial of service | Flood of API requests | Rate limit per address | A flood from many addresses must be stopped by the host |
 | Elevation of privilege | Code escapes the container | Non-root user, read-only endpoints | Operating-system packages in the image are not scanned |
 

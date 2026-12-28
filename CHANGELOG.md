@@ -2,6 +2,14 @@
 
 Dates are the dates the work was committed. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+- Documents brought up to date with the release: status, run lock, exit codes and what happens to supplied exports.
+
+### Fixed
+- The results page gave the adjusted pay gap of Sales level 4 as 8.2%. It is 8.1%.
+
 ## 1.0.0: 28 December 2026
 
 ### Changed

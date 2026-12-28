@@ -17,7 +17,7 @@ All 13 are closed.
 | A6 | The model is chosen and reported on the same test data | High | Data scientist | Closed: chosen on validation snapshots 30 to 36, reported on test snapshots from 42 | 16 |
 | A7 | No saved models, run history, drift checks or rollback | High | ML engineer | Closed: manifest, saved models and `pa verify` in 16; drift checks, comparison with actual exits and `pa rollback` in 18 | 16, 18 |
 | A8 | No rate limit or audit log on the API | High | Security | Closed: 120 requests a minute per address, and an audit line for every data request; both tested | 17 |
-| A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Closed: raw files go after a successful run, refused rows at the next intake; `pa purge` for the rest | 16 |
+| A9 | Raw files and rejected rows keep identifiers with no deletion rule | High | Data protection officer | Closed: simulated raw files go after a successful run, refused rows at the next intake; `pa purge` for the rest. Supplied exports: see R13 | 16 |
 | A10 | Simulated payroll is derived from the same worker table it is checked against | Medium | Data engineer | Closed: payroll has its own calendar and errors; the check allows 0.5% or 3 people | 16 |
 | A11 | Local Python (3.11) differs from the locked version (3.13) | Medium | ML engineer | Closed: `scripts/setup.py` installs 3.13; seed 42 metrics match within 0.00002 | 15 |
 | A12 | The API image is 1.39 GB and carries every modelling library | Low | ML engineer | Closed: 562 MB, without modelling libraries; built and tested in CI | 15 |
