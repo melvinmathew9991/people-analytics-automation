@@ -28,5 +28,6 @@ What a new owner takes over, what to do before real data is used, and what is st
 - API: not deployed. The container image is built and tested in CI.
 - Runbook: followed in a fresh copy on Windows and in a new Ubuntu 24.04 container, not on a clean Windows machine and not by another person.
 - No time-to-promotion analysis or time-to-hire alert.
+- Dashboard code: one file of about 1,470 lines, tested but outside the strict type check. Split it if it keeps growing.
 
 Risks are in the [risk register](risk-register.md), and the order of work in the [project plan](project-plan.md).

@@ -44,7 +44,7 @@ Schemas, API and errors are in the [low-level design](low-level-design.md).
    pa marin  Marin County employee rows  → attrition model, fairness check
    pa fulton Fulton County weekly posts  → vacancies, time to refill, exits, department outlook
    pa fevs   federal employee survey        → engagement, who is looking for another job
-   pa usajobs federal job announcements     → applications, selections, which announcements fail
+   pa usajobs federal job announcements     → applications, which announcements end in a selection
 ```
 
 ## 2. Components
@@ -69,6 +69,7 @@ All code is in `src/pa/`.
 | `models/pay_equity.py` | Raw and adjusted gap per job category; 5% flag |
 | `models/mobility.py` | Promotion gap, internal fill rate, transfers |
 | `models/forecast.py` | Naive, seasonal naive, drift and damped ETS; "no change" is published unless another one is clearly better, with 80% ranges |
+| `lock.py` | Lets one run or rollback at a time use a data folder |
 | `rollback.py`, `logs.py` | Publishes an earlier run again; JSON logs with a run or request ID |
 | `reports/`, `alerts.py`, `powerbi.py`, `api.py` | HRBP pack, rule-based alerts, Power BI extracts, team-level API |
 | `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |

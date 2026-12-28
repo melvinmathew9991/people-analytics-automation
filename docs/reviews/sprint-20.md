@@ -1,6 +1,6 @@
 # Sprint 20 review: handover
 
-27 December 2026, updated 28 December · Branch `sprint-20-handover`, merged in pull request #23 · In progress
+27 December 2026, updated 28 December · Branch `sprint-20-handover`, merged in pull requests #23 to #26 · Done
 
 **Goal:** another team could take over.
 
@@ -9,13 +9,13 @@
 | Runbook | Written. Followed in a fresh copy on Windows and in a new Ubuntu container (below); not yet by another person | [Runbook](../runbook.md) |
 | Security scan | No new finding. Two known advisories, both without a fix and assessed | [Security](../security.md#6-scan-results-27-december-2026) |
 | Load test | 95th percentile 25 ms in the container; target under 500 ms | Below |
-| Full suite with the slow test | Passed | 271 tests in CI on Windows and Linux; the slow full-scale test on one laptop |
+| Full suite with the slow test | Passed | 276 tests in CI on Linux and, through setup, on Windows; the slow full-scale test on one laptop |
 | Case study | Written from the published results | [Case study](../case-study.md) |
 | Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI is open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
 | Live dashboard after the merge | Every tab opens without errors at desktop and phone width; all 42 headline figures match a local run | Browser check, 28 December 2026 |
 | Documents | All reviewed; out-of-date statements corrected | [Changelog](../../CHANGELOG.md) |
 | Audit of 28 December | Five findings fixed, plus four smaller ones | Below |
-| Version tag | `v1.0.0`, on the merge of this update | [Changelog](../../CHANGELOG.md) |
+| Version tag | `v1.0.0`, on commit `4964b82` | [Changelog](../../CHANGELOG.md) |
 
 ## Runbook on Linux
 
@@ -58,7 +58,12 @@ A full run with another secret key gave all 41 published files again, byte for b
 | Every resample was sorted again | Sorted once: a full run took 86 seconds instead of 202 on one laptop, with other work running both times |
 | Two runs could use one folder | The second stops |
 
-Still open: splitting the dashboard into one file per tab with type checks.
+Not planned: splitting the dashboard into one file per tab with type checks. It works and is tested, and a split would only tidy the code.
+
+## Still open
+
+- Another person follows the runbook on their own computer (milestone M4).
+- The Power BI report (sprint 13).
 
 ## Company forecast range
 
