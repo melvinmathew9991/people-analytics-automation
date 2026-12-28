@@ -20,7 +20,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 from pa.config import MIN_CELL, OUTPUTS, SETTINGS
-from pa.models.common import FEATURES, age_band, cluster_bootstrap
+from pa.models.common import FEATURES, age_band, bootstrap, interval
 from pa.suppress import is_small
 
 CAPACITY: float = SETTINGS["attrition"]["capacity"]
@@ -78,18 +78,20 @@ def gap_ci(scored: pd.DataFrame, group: str, a: str, b: str, metric: str) -> tup
     g = scored[group].to_numpy()
     y = scored["label"].to_numpy()
 
-    def value(idx: np.ndarray) -> float:
-        # index with idx itself: an employee drawn twice must count twice, or the interval comes out too narrow
-        f, gi = flag[idx], g[idx]
-        keep = np.ones(len(idx), dtype=bool) if metric == "flag_rate" else y[idx] == 1
+    keep = np.ones(len(g), dtype=bool) if metric == "flag_rate" else y == 1
+    in_a, in_b = keep & (g == a), keep & (g == b)
+
+    def value(times: np.ndarray) -> float:
+        """An employee drawn twice counts twice, or the interval would come out too narrow."""
 
         def m(mask: np.ndarray) -> float:
-            return float(f[mask].mean()) if mask.any() else np.nan
+            n = times[mask].sum()
+            return float(times[mask & flag].sum() / n) if n else np.nan
 
-        return m(keep & (gi == a)) - m(keep & (gi == b))
+        return m(in_a) - m(in_b)
 
-    point = value(np.arange(len(g)))
-    lo, hi = cluster_bootstrap(scored["pid"].to_numpy(), value, n=300)
+    point = value(np.ones(len(g), dtype=int))
+    lo, hi = interval(bootstrap(scored["pid"].to_numpy(), len(g), value))
     return point, lo, hi
 
 

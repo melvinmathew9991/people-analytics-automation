@@ -91,7 +91,7 @@ def gap_estimate(g: pd.DataFrame, controls: list[tuple[str, str]], pay_col: str)
 
 
 def analyse(pop: pd.DataFrame, protected: pd.DataFrame, planted: Planted | None = None) -> pd.DataFrame:
-    planted = planted or Planted()
+    """One row per category. ``planted`` adds the true gap to compare with; real data has none."""
     d = pop.merge(protected[["pid", "gender"]], on="pid", how="left")
     d["female"] = (d["gender"] == "Female").astype(int)
     d["log_pay"] = np.log(d["pay_eur"])
@@ -100,8 +100,10 @@ def analyse(pop: pd.DataFrame, protected: pd.DataFrame, planted: Planted | None 
     rows = []
     for cat, g in d.groupby("category"):
         n_f, n_m = int(g["female"].sum()), int((1 - g["female"]).sum())
-        truth = planted.pay_gap_planted.get(cat, planted.pay_gap_default)
-        base = {"category": cat, "n_female": n_f, "n_male": n_m, "planted_gap_pct": round(100 * (1 - np.exp(-truth)), 2)}
+        base = {"category": cat, "n_female": n_f, "n_male": n_m}
+        truth = None if planted is None else 1 - np.exp(-planted.pay_gap_planted.get(cat, planted.pay_gap_default))
+        if truth is not None:
+            base["planted_gap_pct"] = round(100 * truth, 2)
         if min(n_f, n_m) < MIN_CELL:
             rows.append({**base, "n_female": None, "n_male": None, "status": "suppressed"})
             continue
@@ -115,7 +117,7 @@ def analyse(pop: pd.DataFrame, protected: pd.DataFrame, planted: Planted | None 
                 "adjusted_gap_pct": round(100 * adj, 2),
                 "adjusted_ci_low_pct": round(100 * adj_lo, 2),
                 "adjusted_ci_high_pct": round(100 * adj_hi, 2),
-                "ci_covers_planted": bool(adj_lo <= 1 - np.exp(-truth) <= adj_hi),
+                **({} if truth is None else {"ci_covers_planted": bool(adj_lo <= truth <= adj_hi)}),
                 "p_value": round(est["p_value"], 4),
                 "se_type": est["se_type"],
             }
@@ -123,17 +125,22 @@ def analyse(pop: pd.DataFrame, protected: pd.DataFrame, planted: Planted | None 
     return pd.DataFrame(rows).astype({"n_female": "Int64", "n_male": "Int64"})
 
 
-def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
-    table = analyse(latest_population(db), protected)
+def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS, planted: Planted | None = None) -> dict[str, Any]:
+    table = analyse(latest_population(db), protected, planted)
     table.to_parquet(out / "pay_equity.parquet", index=False)
     reported = table[table["status"] != "suppressed"]
+    recovery = {}
+    if planted is not None:
+        recovery = {
+            "planted_flag_categories": sorted(k for k, v in planted.pay_gap_planted.items() if 1 - np.exp(-v) >= FLAG),
+            "ci_coverage_rate": round(float(reported["ci_covers_planted"].mean()), 3),
+        }
     result = {
         "categories": int(len(table)),
         "reported": int(len(reported)),
         "suppressed": int((table["status"] == "suppressed").sum()),
         "flagged": reported.loc[reported["status"] == "flag", "category"].tolist(),
-        "planted_flag_categories": sorted(k for k, v in Planted().pay_gap_planted.items() if 1 - np.exp(-v) >= FLAG),
-        "ci_coverage_rate": round(float(reported["ci_covers_planted"].mean()), 3),
+        **recovery,
         "table": table.astype(object).where(table.notna(), None).to_dict("records"),
     }
     (out / "pay_equity.json").write_text(json.dumps(result, indent=2, default=str))

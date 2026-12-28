@@ -6,40 +6,17 @@ period with a 95% interval above zero. The test period is looked at once, after 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score
 
 from pa.models import leakage
 from pa.models.attrition import _calibration, _lgb, _logistic, _metrics
-from pa.models.common import PROTECTED_COLUMNS
+from pa.models.common import PROTECTED_COLUMNS, bootstrap, interval, pr_auc
 
 RULE = "logistic unless LightGBM's PR-AUC gain over it on a validation part of the training period has a 95% CI above zero"
-RESAMPLES = 100
-
-
-def bootstrap(groups: np.ndarray | None, rows: int, stat: Callable[[np.ndarray], np.ndarray], seed: int = 0) -> np.ndarray:
-    """Every figure ``stat`` returns, once per resample. Rows are drawn, or whole ``groups`` if given."""
-    codes = np.arange(rows) if groups is None else pd.factorize(groups)[0]
-    members = None if groups is None else [np.flatnonzero(codes == c) for c in range(codes.max() + 1)]
-
-    def draw(k: int) -> np.ndarray:
-        rng = np.random.default_rng([seed, k])  # its own stream, so the order in which threads finish does not matter
-        if members is None:
-            return stat(rng.integers(0, rows, rows))
-        return stat(np.concatenate([members[c] for c in rng.integers(0, len(members), len(members))]))
-
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        return np.array(list(pool.map(draw, range(RESAMPLES))))
-
-
-def interval(draws: np.ndarray) -> list[float]:
-    """95% percentile interval."""
-    return [round(float(v), 4) for v in np.percentile(draws, [2.5, 97.5])]
 
 
 def evaluate(
@@ -79,10 +56,14 @@ def evaluate(
         """PR-AUC of each prediction in each resample of ``frame``."""
         y = frame["label"].to_numpy()
         groups = frame[group].to_numpy() if group else None
-        return bootstrap(groups, len(y), lambda i: np.array([average_precision_score(y[i], p[i]) for p in preds]))
+        stats = [pr_auc(y, p) for p in preds]
+        return bootstrap(groups, len(y), lambda times: [stat(times) for stat in stats])
+
+    def ci(draws: np.ndarray) -> list[float]:
+        return [round(v, 4) for v in interval(draws)]
 
     held = resampled(validation, [boosted(fit, validation), logistic(fit, validation, features)])
-    gain = interval(held[:, 0] - held[:, 1])
+    gain = ci(held[:, 0] - held[:, 1])
     chosen = "lightgbm" if gain[0] > 0 else "all_features_logistic"  # settled before any test figure exists
 
     y = test["label"].to_numpy()
@@ -105,11 +86,11 @@ def evaluate(
         "features": features,
         "simple_features": simple,
         "models": models,
-        "pr_auc_ci": {k: interval(d) for k, d in draws.items()},
+        "pr_auc_ci": {k: ci(d) for k, d in draws.items()},
         "chosen_model": chosen,
         "selection_rule": RULE,
         "validation_lightgbm_minus_logistic_pr_auc_ci": gain,
-        "chosen_minus_simple_pr_auc_ci": interval(draws[chosen] - draws["simple_logistic"]),
+        "chosen_minus_simple_pr_auc_ci": ci(draws[chosen] - draws["simple_logistic"]),
         "calibration_ratio": round(float(p.mean() / y.mean()), 3),
         "calibration_by_decile": _calibration(y, p),
         "leakage_gini": gini,

@@ -47,9 +47,12 @@ Seeds 7 to 16, full size, from `data/outputs/success_targets.json`. Six targets 
 | Pay equity, false alarms | Seed 15 flags Corporate level 6 | **No** |
 | Pay equity, recovery | 290 of 300 categories (96.7%); 27 of 30 planted gaps flagged | Yes |
 | Leakage | Highest 0.25; the planted leak is caught by a test | Yes |
-| Forecast choice | 10 of 10 seeds | Yes |
+| Forecast choice | 10 of 10 seeds, but true by design¹ | Yes¹ |
 | Forecast intervals | 81.6% over all seeds; each seed between 72.1% and 85.8% | Yes |
 | Fairness | Reported on every run; interval excludes zero on seeds 10, 12 and 16 | [Reviewed](reviews/sprint-16.md#gender-recall-gap-written-review) |
+
+¹ The run published whichever method had the lowest error, so this target could not be missed and is no evidence of quality. Noted in the audit of
+28 December 2026. Since then "no change" is published unless another method is clearly better, and the target is no longer checked.
 
 These seeds are now used up as a fair test. A future change to the methods needs new ones.
 

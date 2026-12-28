@@ -1,7 +1,7 @@
 {
   "source": "Contains information from 'Employee Jobs and Attributes' (County of Marin, CA, https://data.marincounty.gov), made available under the Open Database License (ODbL) 1.0; analysed and aggregated by this project.",
   "label": "voluntary exit (not retirement) in the 12 months after a year-end snapshot",
-  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
+  "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on the last training year has a 95% CI above zero",
   "periods": {
     "2013-2020": {
       "data_quality": {
@@ -131,6 +131,11 @@
             0.0972
           ]
         },
+        "validation_snapshot": 2016,
+        "validation_lightgbm_minus_logistic_pr_auc_ci": [
+          -0.0253,
+          0.0518
+        ],
         "lightgbm_minus_logistic_pr_auc_ci": [
           -0.0293,
           -0.0007
@@ -331,6 +336,11 @@
             0.0585
           ]
         },
+        "validation_snapshot": 2023,
+        "validation_lightgbm_minus_logistic_pr_auc_ci": [
+          -0.0412,
+          0.0054
+        ],
         "lightgbm_minus_logistic_pr_auc_ci": [
           -0.0355,
           0.0045

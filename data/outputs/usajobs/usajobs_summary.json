@@ -81,27 +81,27 @@
     },
     "pr_auc_ci": {
       "simple_logistic": [
-        0.6364,
-        0.6771
+        0.6446,
+        0.6801
       ],
       "all_features_logistic": [
-        0.6708,
-        0.7194
+        0.6717,
+        0.7219
       ],
       "lightgbm": [
-        0.7058,
-        0.7592
+        0.7066,
+        0.7645
       ]
     },
     "chosen_model": "lightgbm",
     "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on a validation part of the training period has a 95% CI above zero",
     "validation_lightgbm_minus_logistic_pr_auc_ci": [
-      0.0236,
-      0.0385
+      0.0234,
+      0.0399
     ],
     "chosen_minus_simple_pr_auc_ci": [
-      0.0528,
-      0.111
+      0.051,
+      0.0986
     ],
     "calibration_ratio": 0.969,
     "calibration_by_decile": [

@@ -6,7 +6,8 @@ promotion dates, termination reason, department, job class, gender, ethnicity an
 Open Database License (ODbL) 1.0. Rows stay in data/raw/marin (gitignored); only aggregates are published.
 
 The method is the synthetic track's (``models.attrition``): same estimators and hyperparameters, a time
-split with no overlap between training labels and test labels, and the same model-selection rule. What
+split with no overlap between training labels and test labels, and the same model-selection rule, applied to
+the last training year. What
 differs is forced by the data: yearly snapshots, so the label is a voluntary exit in the next 12 months,
 and fewer features (no pay, manager, engagement or rating).
 
@@ -32,7 +33,7 @@ from pa.config import MIN_CELL, OUTPUTS, RAW
 from pa.mcg import MCGError, _get
 from pa.models import leakage
 from pa.models.attrition import _calibration, _lgb, _logistic, _metrics
-from pa.models.common import PROTECTED_COLUMNS, cluster_bootstrap
+from pa.models.common import PROTECTED_COLUMNS, pr_auc_ci
 from pa.models.fairness import gap_ci, group_table, published_gap
 from pa.publish import staged
 from pa.suppress import blank_small, is_small, small_parts
@@ -262,29 +263,31 @@ def model(snap: pd.DataFrame, period: Period, seed: int = 42) -> tuple[dict[str,
         gini |= leakage.screen(train[[f]], train["label"], limit)
     y_tr, y = train["label"].to_numpy(), test["label"].to_numpy()
 
-    def logistic(cols: list[str]) -> np.ndarray:
+    def logistic(on: pd.DataFrame, to: pd.DataFrame, cols: list[str]) -> np.ndarray:
         m = _logistic(cols, numeric=period.numeric, categorical=period.categorical)
-        return np.asarray(m.fit(train[cols], y_tr).predict_proba(test[cols]))[:, 1]
+        return np.asarray(m.fit(on[cols], on["label"].to_numpy()).predict_proba(to[cols]))[:, 1]
 
-    boosted = _lgb(train[feats], train["label"], seed, list(period.categorical))
+    def boosted(on: pd.DataFrame, to: pd.DataFrame) -> np.ndarray:
+        return np.asarray(_lgb(on[feats], on["label"], seed, list(period.categorical)).predict_proba(to[feats]))[:, 1]
+
+    # settled before any test figure exists: fitted on the earlier years, compared on the last training year
+    last = int(train["year"].max())
+    fit, val = train[train["year"] < last], train[train["year"] == last]
+    if fit.empty or not fit["label"].any() or not val["label"].any():
+        raise MarinError(f"{period.name}: too few training years with exits to choose a model")
+    held = pr_auc_ci(val["pid"].to_numpy(), val["label"].to_numpy(), boosted(fit, val), logistic(fit, val, feats))
+    chosen = "lightgbm" if held[0] > 0 else "all_features_logistic"
     preds = {
         "base_rate": np.full(len(y), y_tr.mean()),
-        "tenure_only_logistic": logistic(["tenure_years"]),
-        "all_features_logistic": logistic(feats),
-        "lightgbm": np.asarray(boosted.predict_proba(test[feats]))[:, 1],
+        "tenure_only_logistic": logistic(train, test, ["tenure_years"]),
+        "all_features_logistic": logistic(train, test, feats),
+        "lightgbm": boosted(train, test),
     }
     groups = test["pid"].to_numpy()
 
     def ci(a: str, b: str | None = None) -> list[float]:
-        from sklearn.metrics import average_precision_score as ap
+        return [round(v, 4) for v in pr_auc_ci(groups, y, preds[a], preds[b] if b else None)]
 
-        def stat(i: np.ndarray) -> float:
-            return float(ap(y[i], preds[a][i]) - (ap(y[i], preds[b][i]) if b else 0.0))
-
-        return [round(v, 4) for v in cluster_bootstrap(groups, stat)]
-
-    gain = ci("lightgbm", "all_features_logistic")
-    chosen = "lightgbm" if gain[0] > 0 else "all_features_logistic"  # same rule as the synthetic track
     test["p"] = preds[chosen]
     return {
         "train_snapshots": sorted(int(v) for v in train["year"].unique()),
@@ -297,7 +300,9 @@ def model(snap: pd.DataFrame, period: Period, seed: int = 42) -> tuple[dict[str,
         "test_prevalence": round(float(y.mean()), 4),
         "models": {k: {m: None if v is None else round(v, 4) for m, v in _metrics(y, p).items()} for k, p in preds.items()},
         "pr_auc_ci": {k: ci(k) for k in preds if k != "base_rate"},
-        "lightgbm_minus_logistic_pr_auc_ci": gain,
+        "validation_snapshot": last,
+        "validation_lightgbm_minus_logistic_pr_auc_ci": [round(v, 4) for v in held],
+        "lightgbm_minus_logistic_pr_auc_ci": ci("lightgbm", "all_features_logistic"),
         "logistic_minus_tenure_pr_auc_ci": ci("all_features_logistic", "tenure_only_logistic"),
         "chosen_model": chosen,
         "calibration_ratio": round(float(test["p"].mean() / y.mean()), 3),
@@ -380,7 +385,7 @@ def run(download: bool = True, base: Path = MARIN_RAW, out: Path = MARIN_OUT) ->
     summary: dict[str, Any] = {
         "source": ATTRIBUTION,
         "label": "voluntary exit (not retirement) in the 12 months after a year-end snapshot",
-        "selection_rule": "logistic unless LightGBM's PR-AUC gain over it has a 95% CI above zero",
+        "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on the last training year has a 95% CI above zero",
         "periods": results,
     }
     with staged(out) as (new,):

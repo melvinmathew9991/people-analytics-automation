@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from pa import manifest
 from pa.config import (
     BUSINESS_UNITS,
     COUNTRIES,
@@ -105,6 +107,7 @@ PAYROLL_CUTOFF_DAY = 25
 PAYROLL_LATE_JOINER, PAYROLL_LATE_LEAVER = 0.01, 0.02
 PAYROLL_STREAM = 7_001
 FEMALE_BY_LEVEL = (0.48, 0.45, 0.42, 0.36, 0.30, 0.25)
+TRUTH = "ground_truth.json"  # planted effects, settings and a hash of every export
 COURSES = (
     "Data Privacy Essentials",
     "Code of Conduct",
@@ -637,10 +640,28 @@ def export(sim: Simulator, out: Path) -> dict[str, Any]:
         "fx_rates.csv": fx,
         "hris_pay_ranges.csv": pay_ranges,
     }
+    new = out / ".new"  # nothing in ``out`` is replaced before every file is complete and its hash is recorded
+    new.mkdir(exist_ok=True)
     for name, df in files.items():
-        df.to_csv(out / name, index=False)
-    (out / "ground_truth.json").write_text(json.dumps(truth, indent=2, default=str))
+        df.to_csv(new / name, index=False)
+    truth["files"] = manifest.hashes(new, files)
+    (out / TRUTH).write_text(json.dumps(truth, indent=2, default=str))
+    for name in files:
+        (new / name).replace(out / name)
+    new.rmdir()
     return truth
+
+
+def simulation(raw: Path, present: Sequence[str]) -> SimConfig | None:
+    """The settings behind the exports in ``raw``, or None if any of them was not written by this module, or was changed since."""
+    record = raw / TRUTH
+    if not present or not record.exists():
+        return None
+    truth = json.loads(record.read_text())
+    known: dict[str, str] = truth.get("files", {})
+    if any(known.get(name) != digest for name, digest in manifest.hashes(raw, present).items()):
+        return None
+    return SimConfig(**truth["simulation"])
 
 
 def _ats(sim: Simulator) -> tuple[pd.DataFrame, pd.DataFrame]:

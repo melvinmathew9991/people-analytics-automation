@@ -72,8 +72,9 @@ To see the exit code: `echo $?` in Bash, `$LASTEXITCODE` in PowerShell.
 | Option | Use |
 |---|---|
 | none | Reproduces the published reference results, October 2021 to September 2026 |
-| `--skip-generate` | **Needed with real exports.** Reads the files already in `data/raw/`. Without it, the run writes simulated files over them |
-| `--keep-raw` | Keeps the raw exports, which a successful run otherwise deletes |
+| `--skip-generate` | **Needed with real exports.** Reads the files already in `data/raw/`. Without it, the run stops if they were not simulated here |
+| `--keep-raw` | Keeps the simulated exports, which a successful run otherwise deletes |
+| `--delete-raw` | Also deletes exports you supplied after a successful run. Without it they stay |
 | `--skip-models` | Publishes without the model tables |
 | `--create-issues` | Opens a GitHub issue per alert; needs the `gh` program, signed in |
 | `--base <folder>` | Writes everything to another folder, for a trial that must not touch the published results. Give `verify` and `rollback` the same option |
@@ -109,6 +110,8 @@ After a failed run the previous results are still published and the raw exports 
 |---|---|
 | Exit code 2, "data-quality checks failed" | Open `data/failed_run/dq_report.json`, correct the source file, run again with `--skip-generate`. On GitHub the report is in the artifact `failed-run-<number>` |
 | Exit code 2, "usage:" | An option is misspelt or not valid. Nothing ran |
+| Exit code 2, "holds exports that were not simulated here" | Nothing was overwritten. Add `--skip-generate` to use them, or move them away to simulate |
+| "another run is using" the folder | Wait until the other run or rollback has finished. The lock goes with it, also after a crash |
 | Exit code 1 | A step failed; the log names it |
 | "PA_HMAC_KEY not set" | The keys are not loaded. Repeat the last step of [Set up](#1-set-up-once), then run again: pseudonyms from this run match no other |
 | "No module named pa" | The environment is off, or setup did not finish. Activate `.venv`, or run `python scripts/setup.py` again |
@@ -182,7 +185,8 @@ Keep a copy of `PA_HMAC_KEY` in a password manager, never in the repository. Wha
 
 ## 9. Deletion on time
 
-`python -m pa purge --dry-run` lists what is past its limit without deleting it. Every run deletes raw exports and refused rows over 30 days old and run folders over 24 months old, also when it fails. If months can pass without a run,
+`python -m pa purge --dry-run` lists what is past its limit without deleting it. Every run deletes simulated exports and refused rows over 30 days old and run folders over 24 months old, also when it fails. For exports you supplied it only
+warns: **delete those yourself** with `pa purge`, or use `--delete-raw`. If months can pass without a run,
 schedule the same clean-up every day on the computer that holds the data. Replace the path with the project's:
 
 ```bash

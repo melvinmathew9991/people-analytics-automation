@@ -1268,7 +1268,12 @@ def demo_view() -> None:
                 "expect a much wider range at a real employer."
             )
             with st.expander("For analysts: forecast methods compared"):
-                st.write(f"Used: **{METHODS[f['published_model']]}**, the method with the lowest average error.")
+                used, test = METHODS[f["published_model"]], f["selection"]
+                lo, hi = test["mase_minus_naive_ci"]
+                st.write(
+                    f"Used: **{used}**. Rule: assume no change unless another method is clearly better. The best other one, "
+                    f"{METHODS[test['compared']]}, differed by {test['mase_minus_naive']:+.2f} in average error (95% range {lo:+.2f} to {hi:+.2f})."
+                )
                 errors = pd.DataFrame({"mean": f["mean_mase"], "median": f["median_mase"]}).rename_axis("method").reset_index()
                 table(
                     errors.assign(method=errors["method"].map(METHODS)).sort_values("mean"),
@@ -1413,7 +1418,7 @@ def demo_view() -> None:
                     "where 0.5 is no hint and 1 is certainty."
                 )
         rec = pq("survival_recovery.parquet")
-        if not rec.empty:
+        if "planted" in rec:  # simulated data only
             with st.expander("Do the methods find the effects that were planted?"):
                 table(
                     rec.assign(

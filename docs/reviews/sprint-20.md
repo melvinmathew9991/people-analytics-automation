@@ -14,6 +14,7 @@
 | Scope-of-work table with evidence | Evidence added for every finished deliverable; Power BI and the version tag are open | [Scope of work](../sow.md#4-deliverables-and-acceptance-criteria) |
 | Live dashboard after the merge | Every tab opens without errors at desktop and phone width; all 42 headline figures match a local run | Browser check, 28 December 2026 |
 | Documents | All reviewed; out-of-date statements corrected | [Changelog](../../CHANGELOG.md) |
+| Audit of 28 December | Five findings fixed, plus four smaller ones | Below |
 | Version tag | Open | |
 
 ## Load test
@@ -27,7 +28,27 @@ Ten clients for 10 seconds, each asking for the next thing as soon as it has an 
 
 Client and server ran on the same machine, so network time is not included.
 
+## Audit of 28 December 2026
+
+A full run with another secret key gave all 41 published files again, byte for byte. Nothing critical was found. Fixed since:
+
+| Finding | Now |
+|---|---|
+| Supplied exports were compared with planted effects, and the API always said the data was synthetic | Left out; the API reads the manifest |
+| A run could overwrite supplied exports, or delete them after success | It stops; it deletes them only on request |
+| Drift was published although its lead over no change is within chance | No change, unless another method is clearly better |
+| The target for the choice of forecast could not be missed | Marked as true by design |
+| The job-announcement score was described as predicting failure | It predicts a selection, and the text says so |
+| Marin's model was chosen on the test years | Chosen on the last training year; same model |
+| Survey and job-announcement intervals used 100 resamples | 300 |
+| Every resample was sorted again | Sorted once: a full run took 86 seconds instead of 202 on one laptop, with other work running both times |
+| Two runs could use one folder | The second stops |
+
+Still open: a licence, and splitting the dashboard into one file per tab with type checks.
+
 ## Company forecast range
+
+*This was the forecast before the audit. It is now 8,160, with a range of 48 people either way.*
 
 The six-month company forecast is 8,206, with a range of only 8 people either way. This was checked because it looks too narrow.
 

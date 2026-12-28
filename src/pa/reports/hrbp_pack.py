@@ -109,7 +109,7 @@ def _load(out: Path) -> dict[str, Any]:
     }
 
 
-def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
+def render(out: Path = OUTPUTS, dest: Path | None = None, simulated: bool = True) -> list[Path]:
     dest = dest or out / "reports"
     dest.mkdir(parents=True, exist_ok=True)
     data = _load(out)
@@ -168,6 +168,7 @@ def render(out: Path = OUTPUTS, dest: Path | None = None) -> list[Path]:
         alerts = [a for a in data["alerts"] if unit == "All" or a["scope"] == unit or str(a["scope"]).startswith(unit + " - ")]
         html = tmpl.render(
             unit=unit,
+            simulated=simulated,
             unit_title="Company" if unit == "All" else unit,
             as_of=as_of.strftime("%B %Y"),
             tiles=tiles,

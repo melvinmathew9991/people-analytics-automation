@@ -56,7 +56,7 @@
   "pr_auc_ci": {
     "tenure_only_logistic": [
       0.0822994646318564,
-      0.0977545253094272
+      0.09775452530942719
     ],
     "all_features_logistic": [
       0.09494855373712584,
@@ -68,16 +68,16 @@
     ]
   },
   "logistic_minus_tenure_pr_auc_ci": [
-    0.006086564843068239,
+    0.0060865648430682324,
     0.021808006813772898
   ],
   "lightgbm_minus_tenure_pr_auc_ci": [
     0.006041525954219818,
-    0.02178949841614723
+    0.021789498416147236
   ],
   "lightgbm_minus_logistic_pr_auc_ci": [
-    -0.005629938776470173,
-    0.005433769781198572
+    -0.005629938776470179,
+    0.005433769781198586
   ],
   "chosen_model": "all_features_logistic",
   "selection_rule": "logistic unless LightGBM's PR-AUC gain over it on validation snapshots has a 95% CI above zero",
@@ -103,12 +103,12 @@
       "lightgbm": 0.0971316863522731
     },
     "lightgbm_minus_logistic_pr_auc_ci": [
-      -0.0135859961107702,
-      -0.0012056856931014174
+      -0.013585996110770177,
+      -0.0012056856931014109
     ]
   },
   "chosen_minus_tenure_pr_auc_ci": [
-    0.006086564843068239,
+    0.0060865648430682324,
     0.021808006813772898
   ],
   "calibration_by_decile": [

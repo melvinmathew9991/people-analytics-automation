@@ -5,6 +5,12 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
+- The headcount forecast assumes no change unless another method is clearly better. On the reference run it is now "no change" (before: drift).
+- `pa run` never writes over exports it did not simulate, and deletes them only with `--delete-raw`. `--keep-raw` is for simulated exports.
+- With supplied exports, comparisons with planted effects are left out, the report pack drops its "Synthetic data" banner and `/health` says `synthetic_data: false`.
+- Bootstrap intervals sort the data once: the attrition step takes 4 seconds instead of 69. The survey and job-announcement intervals use 300 resamples instead of 100.
+- Marin County: the model is chosen on the last training year, not on the test years. The choice is the same.
+- The success target for the choice of forecast is marked as true by design.
 - All documents reviewed and out-of-date statements corrected: what is deployed, sprint status, audit findings, alert rules and retention.
 - The dashboard says why the simulated company's headcount range is so narrow.
 - The handover guide covers ownership, real data and open items; its operating steps moved to the runbook.
@@ -13,8 +19,8 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - The API logs JSON, with one audit line per data request.
 - Files past their time limit are deleted after a failed run too.
 - The attrition model is chosen on validation snapshots; the test period only reports. The choice on the reference run is the same.
-- The headcount forecast publishes the method with the lowest backtest error (drift on the reference run, damped ETS before), with 80% ranges.
-- A successful run deletes the raw exports; `--keep-raw` keeps them. Nationality is no longer collected, and unexpected columns stop at ingestion.
+- The headcount forecast comes with 80% ranges, and the method is chosen by backtest.
+- A successful run deletes the simulated exports. Nationality is no longer collected, and unexpected columns stop at ingestion.
 - Payroll is simulated as a separate system with its own calendar and errors. The check now allows 0.5% or 3 people per legal entity.
 - Run and model settings moved to `config/settings.toml`.
 - README shortened; detailed results moved to `docs/results.md`.
@@ -22,6 +28,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
 
 ### Added
+- A lock: a second run or rollback in the same data folder stops at once.
 - Runbook: set-up, monthly run, checks, troubleshooting, rollback, dashboard, API and keys.
 - Case study built on the real-data findings.
 - Monitoring on every run: drift of each model input, calibration and ranking of the model, and earlier predictions against actual exits. Alerts, a dashboard section and `monitoring.json`.

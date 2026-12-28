@@ -27,7 +27,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from pa.config import MIN_CELL, OUTPUTS, REFERENCE_MONTHS, SETTINGS
 from pa.models import leakage
-from pa.models.common import CATEGORICAL, FEATURES, NUMERIC, PROTECTED_COLUMNS, cluster_bootstrap
+from pa.models.common import CATEGORICAL, FEATURES, NUMERIC, PROTECTED_COLUMNS, cluster_bootstrap, pr_auc_ci
 from pa.suppress import is_small, small_rates
 
 _CFG: dict[str, Any] = SETTINGS["attrition"]
@@ -125,9 +125,7 @@ def choose(train: pd.DataFrame, seed: int) -> tuple[str, dict[str, Any]]:
     y, groups = val["label"].to_numpy(), val["pid"].to_numpy()
     p_lgb = np.asarray(_lgb(fit[FEATURES], fit["label"], seed).predict_proba(val[FEATURES]))[:, 1]
     p_logit = _logistic(FEATURES).fit(fit[FEATURES], fit["label"]).predict_proba(val[FEATURES])[:, 1]
-    lo, hi = cluster_bootstrap(
-        groups, lambda i: average_precision_score(y[i], p_lgb[i]) - average_precision_score(y[i], p_logit[i])
-    )
+    lo, hi = pr_auc_ci(groups, y, p_lgb, p_logit)
     evidence = {
         "fit_snapshots": sorted(int(x) for x in fit["month_idx"].unique()),
         "validation_snapshots": sorted(int(x) for x in val["month_idx"].unique()),
@@ -161,11 +159,7 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> AttritionResult:
     groups = test["pid"].to_numpy()
 
     def ci(p: np.ndarray, other: np.ndarray | None = None) -> tuple[float, float]:
-        if other is None:
-            return cluster_bootstrap(groups, lambda i: average_precision_score(y_te[i], p[i]))
-        return cluster_bootstrap(
-            groups, lambda i: average_precision_score(y_te[i], p[i]) - average_precision_score(y_te[i], other[i])
-        )
+        return pr_auc_ci(groups, y_te, p, other)
 
     models = {"base_rate": base, "tenure_only_logistic": p_tenure, "all_features_logistic": p_logit, "lightgbm": p_lgb}
     metrics: dict[str, Any] = {

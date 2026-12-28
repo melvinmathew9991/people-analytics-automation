@@ -16,8 +16,9 @@ What a new owner takes over, what to do before real data is used, and what is st
 
 1. Review the [DPIA](dpia.md) with the data protection officer before loading any real record.
 2. Make the repository private: alerts become GitHub issues that name teams.
-3. Put files that match the column contracts in `src/pa/ingest.py` into `data/raw/` and run with `--skip-generate`. Without that option
-   the run writes simulated files over them. The GitHub workflow always simulates, so it needs changing first.
+3. Put files that match the column contracts in `src/pa/ingest.py` into `data/raw/` and run with `--skip-generate --delete-raw`. Without
+   the first option the run stops; without the second the exports stay, so schedule [`pa purge`](runbook.md#9-deletion-on-time). Comparisons with planted effects are left out. The dashboard's
+   *Product demo* tab still says the company is simulated and needs new wording. The GitHub workflow always simulates, so it needs changing first.
 4. Recheck the model against its baselines and repeat the fairness audit. Results on simulated data do not carry over.
 5. Use team bands to start a conversation, never to make a decision about a person.
 
@@ -26,7 +27,6 @@ What a new owner takes over, what to do before real data is used, and what is st
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
 - API: not deployed. The container image is built and tested in CI.
 - Runbook: tried in a fresh copy on Windows, not on Linux or a clean machine, and not by another person.
-- `pa run` does not check for real exports before it simulates: use `--skip-generate`.
 - No version tag.
 - No time-to-promotion analysis or time-to-hire alert.
 

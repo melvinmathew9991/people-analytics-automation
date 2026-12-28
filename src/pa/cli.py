@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar
 
-from pa import config, logs
+from pa import config, lock, logs
 
 if TYPE_CHECKING:
     from pa.alerts import Alert
@@ -87,13 +87,25 @@ def run(
     create_issues: bool = False,
     key: bytes | None = None,
     keep_raw: bool = False,
+    delete_raw: bool = False,
 ) -> dict[str, Any]:
-    from pa import retention
+    """``keep_raw`` keeps simulated exports, which a successful run deletes; ``delete_raw`` also deletes exports that were supplied."""
+    from pa import generator, ingest, retention
 
-    try:
-        return _run(paths, sim, generate, models, create_issues, key, keep_raw)
-    finally:  # after a failed run too, so files past their limit do not wait for a run that succeeds
-        retention.purge(paths.raw, paths.restricted, paths.runs)
+    def exports() -> list[str]:
+        return [n for n in ingest.SCHEMAS if (paths.raw / n).exists()]
+
+    with lock.only_one(paths.warehouse.parent):
+        try:
+            if generate and (there := exports()) and generator.simulation(paths.raw, there) is None:
+                raise PipelineError(
+                    f"{paths.raw} holds exports that were not simulated here, or were changed since: {', '.join(there)}. Nothing was "
+                    "overwritten. To use them, add --skip-generate; to simulate, move them away first"
+                )
+            return _run(paths, sim, generate, models, create_issues, key, keep_raw, delete_raw)
+        finally:  # after a failed run too, so files past their limit do not wait for a run that succeeds
+            supplied = bool(there := exports()) and generator.simulation(paths.raw, there) is None
+            retention.purge(paths.raw, paths.restricted, paths.runs, spare_raw=supplied)
 
 
 def _run(
@@ -104,6 +116,7 @@ def _run(
     create_issues: bool,
     key: bytes | None,
     keep_raw: bool,
+    delete_raw: bool,
 ) -> dict[str, Any]:
     from pa import alerts, generator, ingest, manifest, publish, retention, warehouse
 
@@ -118,6 +131,7 @@ def _run(
         truth = _step("generate")(generator.generate)(sim, config.Planted(), paths.raw)
         summary["generate"] = {"months": len(truth["monthly"]), "defects_injected": truth["defects"]}
     present = [n for n in ingest.SCHEMAS if (paths.raw / n).exists()]  # ingestion reports a missing one
+    sim = generator.simulation(paths.raw, present)  # None: real exports, which have no planted effects to compare with
     about = manifest.describe(sim, manifest.hashes(paths.raw, present), started)
     summary["ingest"] = {
         k: v for k, v in _step("ingest")(ingest.run)(paths.raw, paths.clean, paths.restricted, key).items() if k != "issues"
@@ -134,7 +148,7 @@ def _run(
     summary["run_id"] = about["run_id"]
     manifest.pending(paths.runs, about["run_id"]).mkdir(exist_ok=True)  # a run without models still keeps its manifest
     manifest.settle(paths.runs, paths.outputs, paths.powerbi)
-    if not keep_raw:
+    if delete_raw or (sim and not keep_raw):  # supplied files may be someone's only copy
         summary["raw_files_deleted"] = len(retention.delete_raw(paths.raw))
     if paths.failed.exists():
         shutil.rmtree(paths.failed)  # the failure it describes is over
@@ -168,7 +182,7 @@ def build_results(
     summary["powerbi"] = _step("powerbi export")(powerbi.export)(paths.warehouse, paths.outputs, paths.powerbi)
     found = _step("alerts")(alerts.run)(paths.outputs)
     summary["alerts"] = len(found)
-    summary["reports"] = [p.name for p in _step("report")(hrbp_pack.render)(paths.outputs)]
+    summary["reports"] = [p.name for p in _step("report")(hrbp_pack.render)(paths.outputs, simulated=simulation is not None)]
     return found
 
 
@@ -178,15 +192,16 @@ def run_models(paths: Paths, run_folder: Path, simulation: dict[str, Any] | None
     from pa.models.common import FEATURES, protected, snapshot_frame
 
     out, db = paths.outputs, paths.warehouse
+    planted = config.Planted() if simulation else None
     df = _step("attrition: features")(snapshot_frame)(db)
     res = _step("attrition: train and evaluate")(attrition.train_and_evaluate)(df)
     attrition.save(res, out)
     saved = manifest.save_model(res.model, res.trained_on, run_folder)
     prot = protected(paths.restricted)
     fair = _step("fairness audit")(fairness.run)(res.test, df.loc[res.test.index, FEATURES], prot, out)
-    surv = _step("survival")(survival.run)(db, out)
-    pay = _step("pay equity")(pay_equity.run)(prot, db, out)
-    mob = _step("mobility")(mobility.run)(prot, db, out)
+    surv = _step("survival")(survival.run)(db, out, planted)
+    pay = _step("pay equity")(pay_equity.run)(prot, db, out, planted)
+    mob = _step("mobility")(mobility.run)(prot, db, out, planted)
     fc = _step("forecast")(forecast.run)(db, out)
     watch = _step("monitoring")(monitor.run)(df, res.test, paths.runs, simulation, out)
     m = res.metrics
@@ -194,12 +209,13 @@ def run_models(paths: Paths, run_folder: Path, simulation: dict[str, Any] | None
         "attrition_chosen": m["chosen_model"],
         "attrition_pr_auc": {k: round(v["pr_auc"], 4) for k, v in m["models"].items()},
         "gender_proxy_auc": fair["gender_proxy_auc"],
-        "survival_terms_covered": int(sum(r["ci_covers_planted"] for r in surv["recovery"])),
         "pay_flagged": pay["flagged"],
-        "promotion_gap_ci_covers": mob["ci_covers_planted"],
-        "forecast_best": fc["best_model"],
+        "forecast_published": fc["published_model"],
         "inputs_drifted": [f["feature"] for f in watch["inputs"]["features"] if f["drifted"]],
     }
+    if planted:
+        summary["survival_terms_covered"] = int(sum(r["ci_covers_planted"] for r in surv["recovery"]))
+        summary["promotion_gap_ci_covers"] = mob["ci_covers_planted"]
     return summary, saved
 
 
@@ -311,9 +327,10 @@ def run_rollback(args: argparse.Namespace) -> int:
         print(json.dumps(rollback.available(paths.runs), indent=2))
         return 0
     try:
-        done = rollback.rollback(paths.outputs, paths.powerbi, paths.runs, NOT_FROM_THIS_RUN, args.to, args.reason)
-        changed = manifest.verify(paths.outputs, paths.powerbi, paths.runs)["changed"]
-    except (rollback.RollbackError, manifest.ManifestError) as exc:
+        with lock.only_one(paths.warehouse.parent):
+            done = rollback.rollback(paths.outputs, paths.powerbi, paths.runs, NOT_FROM_THIS_RUN, args.to, args.reason)
+            changed = manifest.verify(paths.outputs, paths.powerbi, paths.runs)["changed"]
+    except (lock.BusyError, rollback.RollbackError, manifest.ManifestError) as exc:
         log.error("%s", exc)
         return 1
     print(json.dumps(done | {"changed": changed}, indent=2))
@@ -359,7 +376,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--defects", action="store_true", help="inject known data defects (negative control)")
     r.add_argument("--skip-generate", action="store_true", help="use the raw exports already in place")
     r.add_argument("--skip-models", action="store_true")
-    r.add_argument("--keep-raw", action="store_true", help="keep the raw exports; by default a successful run deletes them")
+    r.add_argument("--keep-raw", action="store_true", help="keep the simulated exports; by default a successful run deletes them")
+    r.add_argument("--delete-raw", action="store_true", help="after a successful run, delete exports you supplied as well")
     r.add_argument("--create-issues", action="store_true", help="open a GitHub issue per alert (needs gh)")
     o = sub.add_parser("opm", help="real-data track: US federal workforce data from OPM (data.opm.gov)")
     o.add_argument("--start", default="2021-10", help="first month, YYYY-MM (default: same window as the synthetic run)")
@@ -432,7 +450,11 @@ def main(argv: list[str] | None = None) -> int:
             models=not args.skip_models,
             create_issues=args.create_issues,
             keep_raw=args.keep_raw,
+            delete_raw=args.delete_raw,
         )
+    except lock.BusyError as exc:
+        log.error("%s", exc)
+        return 1
     except PipelineError as exc:
         log.error("%s", exc)
         return 2

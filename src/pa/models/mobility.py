@@ -37,7 +37,7 @@ def _records(table: pd.DataFrame) -> list[dict[str, Any]]:
     return rows
 
 
-def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> dict[str, Any]:
+def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS, planted: Planted | None = None) -> dict[str, Any]:
     cyc = promotion_cycles(db).merge(protected[["pid", "gender"]], on="pid", how="left")
     cyc["female"] = (cyc["gender"] == "Female").astype(int)
     cyc["promoted"] = cyc["promoted"].astype(int)
@@ -65,12 +65,14 @@ def run(protected: pd.DataFrame, db: Path = WAREHOUSE, out: Path = OUTPUTS) -> d
     fill = suppress(fill, "filled", ["internal_fill_rate", "filled"]).drop(columns="suppressed")
     transfers["transfers"] = transfers["transfers"].mask(transfers["transfers"].between(1, MIN_CELL - 1))
     rates.to_parquet(out / "promotion_rates.parquet", index=False)
+    recovery = {}
+    if planted is not None:  # simulated data only: real data has no true value to compare with
+        recovery = {"planted_female_log_odds": planted.promo_female, "ci_covers_planted": bool(lo <= planted.promo_female <= hi)}
     result = {
         "eligible_person_cycles": int(len(cyc)),
         "female_log_odds": round(float(fit.params["female"]), 3),
         "ci": [round(float(lo), 3), round(float(hi), 3)],
-        "planted_female_log_odds": Planted().promo_female,
-        "ci_covers_planted": bool(lo <= Planted().promo_female <= hi),
+        **recovery,
         "promotion_rates": _records(rates),
         "internal_fill": _records(fill),
         "transfers": _records(transfers),

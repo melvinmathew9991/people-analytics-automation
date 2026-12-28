@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import numpy as np
@@ -25,6 +26,7 @@ NUMERIC = [
 ]
 CATEGORICAL = ["job_family", "country", "business_unit", "org_unit", "hire_source"]
 FEATURES = NUMERIC + CATEGORICAL
+RESAMPLES = 300  # of every bootstrap interval, unless a caller asks for more
 PROTECTED_COLUMNS = {"gender", "birth_year", "nationality", "age_band", "female"}
 
 
@@ -69,17 +71,57 @@ def age_band(birth_year: pd.Series, at_year: pd.Series) -> pd.Series:
     return pd.cut(age, [0, 29, 44, 200], labels=["<30", "30-44", "45+"]).astype(str)
 
 
-def cluster_bootstrap(
-    groups: np.ndarray, stat: Callable[[np.ndarray], float], n: int = 300, seed: int = 0
-) -> tuple[float, float]:
-    """95% percentile interval, resampling whole clusters (employees) with replacement."""
+def bootstrap(
+    groups: np.ndarray | None, rows: int, stat: Callable[[np.ndarray], Any], n: int = RESAMPLES, seed: int = 0
+) -> np.ndarray:
+    """What ``stat`` returns, once per resample. It gets the number of times each row was drawn.
+
+    Whole ``groups`` (employees, say) are drawn with replacement, or single rows if there are none. Counts instead of copied rows
+    let a statistic sort its data once and not once per resample.
+    """
     rng = np.random.default_rng(seed)
-    inverse, codes = pd.factorize(groups)  # in order of appearance: sorting pseudonyms would depend on the secret key
-    members = np.split(np.argsort(inverse, kind="stable"), np.cumsum(np.bincount(inverse))[:-1])
-    vals = []
+    # in order of appearance: sorting pseudonyms would depend on the secret key
+    codes = None if groups is None else pd.factorize(groups)[0]
+    k = rows if codes is None else int(codes.max()) + 1
+    draws = []
     for _ in range(n):
-        pick = rng.integers(0, len(codes), len(codes))
-        idx = np.concatenate([members[i] for i in pick])
-        vals.append(stat(idx))
-    lo, hi = np.percentile(vals, [2.5, 97.5])
+        times = np.bincount(rng.integers(0, k, k), minlength=k)
+        draws.append(stat(times if codes is None else times[codes]))
+    return np.array(draws)
+
+
+def interval(draws: np.ndarray) -> tuple[float, float]:
+    """95% percentile interval."""
+    lo, hi = np.percentile(draws, [2.5, 97.5])
     return float(lo), float(hi)
+
+
+def cluster_bootstrap(
+    groups: np.ndarray, stat: Callable[[np.ndarray], float], n: int = RESAMPLES, seed: int = 0
+) -> tuple[float, float]:
+    """95% interval of a statistic that takes row numbers, resampling whole clusters (employees) with replacement."""
+    rows = np.arange(len(groups))
+    return interval(bootstrap(groups, len(rows), lambda times: stat(np.repeat(rows, times)), n, seed))
+
+
+def pr_auc(y: np.ndarray, p: np.ndarray) -> Callable[[np.ndarray], float]:
+    """PR-AUC as a function of how often each row counts: scikit-learn's average precision, with the sorting done once."""
+    order = np.argsort(-p, kind="stable")
+    hit, score = y[order], p[order]
+    last = np.append(score[1:] != score[:-1], True)  # equal scores are one step of the curve
+
+    def stat(times: np.ndarray) -> float:
+        t = times[order]
+        found, flagged = np.cumsum(t * hit)[last], np.cumsum(t)[last]
+        return float((np.diff(found, prepend=0) * found / np.maximum(flagged, 1)).sum() / max(found[-1], 1))
+
+    return stat
+
+
+def pr_auc_ci(groups: np.ndarray, y: np.ndarray, p: np.ndarray, other: np.ndarray | None = None) -> tuple[float, float]:
+    """95% interval of the PR-AUC of ``p``, or of its gain over ``other`` on the same resamples."""
+    mine = pr_auc(y, p)
+    if other is None:
+        return interval(bootstrap(groups, len(y), mine))
+    theirs = pr_auc(y, other)
+    return interval(bootstrap(groups, len(y), lambda times: mine(times) - theirs(times)))

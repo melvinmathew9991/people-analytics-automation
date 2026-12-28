@@ -87,7 +87,7 @@ by 6% in three real grades moves each adjusted gap by exactly 6.0 points.
 
 `python -m pa marin` runs the attrition method on real, person-level records: County of Marin, California
 employees with masked IDs, hire and exit dates and exit reasons. Same estimators, hyperparameters and
-selection rule as the synthetic track, nothing tuned; the label is a voluntary exit (not retirement) in the
+selection rule as the synthetic track, nothing tuned; the model is chosen on the last training year; the label is a voluntary exit (not retirement) in the
 next 12 months. The county's two files are modelled separately. Details, data problems and limits:
 [data-card-marin.md](data-card-marin.md). Numbers are in `data/outputs/marin/`.
 
@@ -189,7 +189,7 @@ Numbers are in `data/outputs/fevs/`.
 
 The share fell from about 60% in 2020 to 54% in the second quarter of 2023, while typical applications fell from 23 to 13.
 
-**Can we tell which announcements will fail?** Trained on 644,479 announcements up to 4 July 2022, tested on 311,229 of the year after, all with at least one application:
+**Can we tell which announcements will end in a selection?** Scores measure predicting a selection, not a failure. Trained on 644,479 announcements up to 4 July 2022, tested on 311,229 of the year after, all with at least one application:
 
 | Model | PR-AUC | ROC-AUC |
 |---|---|---|
@@ -198,7 +198,7 @@ The share fell from about 60% in 2020 to 54% in the second quarter of 2023, whil
 | Logistic regression, all inputs | 0.692 | 0.666 |
 | **LightGBM (used)** | 0.726 | 0.701 |
 
-- The gain over the number of applications alone is 0.053 to 0.111 (95% range, drawing whole bureaus).
+- The gain over the number of applications alone is 0.051 to 0.099 (95% range, drawing whole bureaus).
 - Of the 10% ranked least likely to succeed, 79% ended with nobody selected, against 43% of all. Predicted over actual is 0.97.
 
 ## Simulated company (seed 42, full scale)
@@ -255,10 +255,11 @@ CI covers the planted gap in 30 of 30 categories.
 **Promotion gap**: women's log-odds −0.273 (CI −0.340 to −0.206) vs planted −0.30.
 
 **Forecast** (6-month horizon, 19 origins × 6 units): mean MASE drift 2.25, damped ETS 2.26,
-naive 2.35, seasonal naive 4.44. The best one, drift, is published. No model reaches MASE < 1:
-at this horizon, headcount is close to a random walk. The 80% ranges held 73.5% of the actual values in the backtest, less well five and six
-months ahead (69% and 68%) and in the smallest units (People 61%, Technology 61%). The company range held 85%. It is narrow, 8 people either way at six months, because the
-simulator refills every exit; a real employer would vary far more.
+naive ("no change") 2.35, seasonal naive 4.44. Drift's lead over no change is within chance (−0.10, CI −0.29 to +0.03, drawing blocks of six months) and it
+does worse in 4 of 6 units, so no change is published: another method is used only when it is clearly better. No model reaches MASE < 1:
+at this horizon, headcount is close to a random walk. The 80% ranges held 75.1% of the actual values in the backtest, less well six
+months ahead (69%) and in Technology (65%), People (66%) and Language Services (68%). The company range held 83%. It is narrow, 48 people either way at six months, because
+the simulator refills every exit; a real employer would vary far more.
 
 ### Which findings hold on other seeds
 
@@ -274,10 +275,14 @@ simulator refills every exit; a real employer would vary far more.
 | All ten driver signs right; promotion gap CI covers the planted value | 7 of 7 | 10 of 10 |
 | All three planted pay gaps flagged | 4 of 7; the others each miss one | 7 of 10; the others each miss one |
 | Pay category flagged without a planted gap | None | One, on seed 15 |
-| 80% forecast ranges hold the actual value | 82%, 71% to 91% by seed | 82%, 72% to 86% by seed |
-| Best forecast method | Drift 3, naive 3, damped ETS 1 | Drift 8, damped ETS 2 |
+| 80% forecast ranges hold the actual value | 83%, 72% to 91% by seed | 82%, 72% to 86% by seed¹ |
+| Lowest forecast error | Drift 3, no change 3, damped ETS 1 | Drift 8, damped ETS 2 |
+| Forecast published | No change 5, drift 1, damped ETS 1 | Lowest error¹ |
 | Women who leave flagged more often than men who leave | CI above zero on 3 of 7 | CI above zero on 3 of 10 |
 | Women's exits, predicted over observed | 0.91 on seed 42, 1.06 to 1.16 on the others | 0.99 to 1.14 |
+
+¹ Recorded on 26 December 2026, when the method with the lowest error was published. The rule changed on 28 December and these seeds were not run again,
+because they are used up as a fair test.
 
 The recall gap between under-30s and over-45s is hidden on 14 of the 17 seeds, because fewer than 10 people are behind one of the figures. Where it is
 shown, it is +20 to +27 points.

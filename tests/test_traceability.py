@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pa import cli, config, ingest, manifest, retention, targets
-from pa.models import attrition, forecast, leakage
+from pa import api, cli, config, generator, ingest, lock, manifest, retention, targets
+from pa.models import attrition, forecast, leakage, mobility, pay_equity, survival
 from pa.models.common import FEATURES, snapshot_frame
 
 
@@ -28,7 +28,7 @@ def other_key(pipeline, tmp_path_factory):
     first, _ = pipeline
     paths = cli.Paths.under(tmp_path_factory.mktemp("other_key"))
     paths.make()
-    for name in ingest.SCHEMAS:
+    for name in (*ingest.SCHEMAS, generator.TRUTH):
         shutil.copy2(first.raw / name, paths.raw / name)
     cli.run(paths, generate=False, key=b"a-completely-different-key")
     return paths
@@ -142,10 +142,28 @@ def test_a_leaking_feature_stops_the_run() -> None:
 
 
 # ---------------------------------------------------------------- forecast
-def test_the_best_tested_forecast_is_published_with_ranges(pipeline) -> None:
+def _errors(gap: list[float]) -> pd.DataFrame:
+    """Backtest errors where drift differs from no change by ``gap`` at each origin, and the other methods are worse."""
+    level = {"naive": [2.0] * len(gap), "drift": [2.0 + g for g in gap], "ets_damped": [3.0] * len(gap)}
+    return pd.DataFrame(
+        [{"business_unit": "A", "origin": o, "model": m, "mase": v} for m, x in level.items() for o, v in enumerate(x)]
+    )
+
+
+def test_no_change_is_forecast_unless_another_method_is_clearly_better() -> None:
+    chosen, why = forecast.choose(_errors([-0.5, -0.4] * 10))
+    assert chosen == "drift" and why["compared"] == "drift" and why["mase_minus_naive_ci"][1] < 0
+    chosen, why = forecast.choose(_errors([-0.9] * 6 + [0.6] * 7 + [-0.3] * 7))  # lower on average, but only in some periods
+    assert chosen == "naive" and why["mase_minus_naive"] < 0 < why["mase_minus_naive_ci"][1]
+    assert forecast.choose(_errors([0.2] * 20))[0] == "naive"
+    assert forecast.choose(_errors([-0.2] * 3))[0] == "drift"  # fewer origins than one block
+
+
+def test_the_chosen_forecast_is_published_with_ranges(pipeline) -> None:
     paths, _ = pipeline
     f = json.loads((paths.outputs / "forecast.json").read_text())
-    assert f["published_model"] == min(f["mean_mase"], key=f["mean_mase"].get)
+    assert f["best_model"] == min(f["mean_mase"], key=f["mean_mase"].get)
+    assert f["published_model"] == (f["selection"]["compared"] if f["selection"]["mase_minus_naive_ci"][1] < 0 else "naive")
     fc = pd.read_parquet(paths.outputs / "headcount_forecast.parquet")
     assert (fc["forecast_low"] <= fc["forecast_headcount"]).all() and (fc["forecast_headcount"] <= fc["forecast_high"]).all()
     history = pd.read_parquet(paths.outputs / "headcount_history.parquet")
@@ -257,6 +275,53 @@ def test_purge_deletes_only_what_is_past_its_limit(tmp_path) -> None:
     assert {p.name for p in runs.iterdir()} == {"20250101T000000Z", "keepTmeZ"}
 
 
+def test_real_exports_are_never_overwritten_and_only_deleted_on_request(pipeline, monkeypatch, tmp_path) -> None:
+    """Exports count as real if this program did not write them, or if someone changed them since."""
+    done, _ = pipeline
+    paths = cli.Paths.under(tmp_path)
+    shutil.copytree(done.raw, paths.raw)
+    present = list(ingest.SCHEMAS)
+    assert generator.simulation(paths.raw, present) == generator.simulation(done.raw, present) != None  # noqa: E711
+    fx = paths.raw / "fx_rates.csv"
+    fx.write_text(fx.read_text() + "CHF,1.05\n")
+    assert generator.simulation(paths.raw, present) is None
+    past = (datetime.now(UTC) - timedelta(days=config.SETTINGS["retention"]["raw_days"] + 1)).timestamp()
+    os.utime(fx, (past, past))
+    before = manifest.hashes(paths.raw)
+    assert cli.main(["run", "--base", str(tmp_path)]) == 2
+    assert manifest.hashes(paths.raw) == before and not paths.outputs.exists()  # not even the one past its limit is gone
+
+    summary = cli.run(paths, generate=False, models=False, key=b"k")
+    assert manifest.hashes(paths.raw) == before and "raw_files_deleted" not in summary
+    assert _manifest(paths)["simulation"] is None
+    assert "Synthetic data" not in (paths.outputs / "reports" / "all.html").read_text(encoding="utf-8")
+    monkeypatch.setenv("PA_OUTPUTS", str(paths.outputs))
+    assert api.health().synthetic_data is False
+    assert cli.run(paths, generate=False, models=False, key=b"k", delete_raw=True)["raw_files_deleted"] == len(present)
+
+
+def test_real_data_gets_no_comparison_with_planted_effects(pipeline, tmp_path) -> None:
+    paths, _ = pipeline
+    prot = pd.read_parquet(paths.restricted / "protected.parquet")
+    found = {"pay": pay_equity.run(prot, paths.warehouse, tmp_path), "mobility": mobility.run(prot, paths.warehouse, tmp_path)}
+    found["survival"] = survival.run(paths.warehouse, tmp_path)
+    assert "planted" not in json.dumps(found) and "planted" not in "".join(p.read_text() for p in tmp_path.glob("*.json"))
+    for f in tmp_path.glob("*.parquet"):
+        assert not [c for c in pd.read_parquet(f).columns if "planted" in c], f.name
+    published = json.loads((paths.outputs / "pay_equity.json").read_text())
+    assert found["pay"]["flagged"] == published["flagged"] and published["planted_flag_categories"]
+
+
+def test_a_second_run_in_the_same_folder_is_refused(tmp_path) -> None:
+    folder = cli.Paths.under(tmp_path).warehouse.parent
+    with lock.only_one(folder):
+        for command in ("run", "rollback"):
+            assert cli.main([command, "--base", str(tmp_path)]) == 1
+        assert not (tmp_path / "data" / "raw").exists()
+    with lock.only_one(folder):  # free again
+        pass
+
+
 def test_purge_command(tmp_path, capsys) -> None:
     assert cli.main(["purge", "--dry-run", "--base", str(tmp_path)]) == 0
     assert json.loads(capsys.readouterr().out) == {"raw": [], "rejected": [], "runs": []}
@@ -273,8 +338,6 @@ def _good(seed: int) -> dict:
         "pay_covered": 28,
         "pay_reported": 30,
         "highest_gini": 0.2,
-        "forecast_published": "drift",
-        "forecast_best": "drift",
         "forecast_coverage": 0.8,
         "gender_recall_gap": [0.01, -0.02, 0.04],
     }
@@ -282,15 +345,14 @@ def _good(seed: int) -> dict:
 
 def test_targets_are_reported_as_met_or_missed() -> None:
     good = [_good(s) for s in targets.SEEDS]
-    assert len(good) == 10 and [t["met"] for t in targets.check(good)] == [True] * 7 + [None]
+    assert len(good) == 10 and [t["met"] for t in targets.check(good)] == [True] * 6 + [None]
     worse = {
         0: {"chosen_minus_tenure": [-0.01, 0.02]},
         1: {"team_validation": {"high_over_normal": None}},
         2: {"pay_flagged": ["Finance|1"]},
         3: {"pay_covered": 20},
         4: {"highest_gini": 0.36},
-        5: {"forecast_published": "ets_damped"},
-        6: {"forecast_coverage": 0.6},
+        5: {"forecast_coverage": 0.6},
     }
     for i, change in worse.items():
         met = [t["met"] for t in targets.check([{**r, **change} for r in good])]
