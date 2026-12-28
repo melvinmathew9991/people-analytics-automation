@@ -7,8 +7,7 @@ Acceptance criteria are in the [scope of work](sow.md).
 **State on 28 December 2026.** Sprints 0 to 12 and 14 to 19 are done, apart from the Power BI report. Still open:
 
 1. The Power BI report file (sprint 13).
-2. The runbook followed on Linux and on a clean machine (sprint 20).
-3. The version tag (sprint 20).
+2. The runbook followed by another person on their own computer (sprint 20).
 
 ## Original plan
 
@@ -72,7 +71,7 @@ saved models (16), drift checks and the live dashboard (18).
 | 17 Serving | Done | Typed API, rate limit, audit log, readiness check | API not deployed |
 | 18 Operations | Done | Drift checks, rollback, first monthly run on GitHub, live dashboard | — |
 | 19 Real data first | Done | Employee survey and job announcements; dashboard led by real data | — |
-| 20 Handover | In progress | Runbook, case study, final scans and load test, evidence per deliverable | Runbook on Linux and a clean machine, version tag |
+| 20 Handover | In progress | Runbook, case study, final scans and load test, evidence per deliverable, runbook on Linux, licence, version `v1.0.0` | Runbook followed by another person |
 
 One modelling point to know: the attrition test is split by time, and intervals resample whole employees, but the
 same person can be in both training and test (88% of test rows). In a one-off check, holding those people out of training

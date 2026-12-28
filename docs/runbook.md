@@ -15,7 +15,8 @@ Who owns what and what is still open is in the [handover guide](handover.md).
 
 ## 1. Set up, once
 
-You need git, an internet connection and any Python from 3.9. From an empty folder:
+You need git, an internet connection and any Python from 3.9. On Ubuntu or Debian, first run `sudo apt install git python3-venv libgomp1`; the last two are often
+missing, and setup or the model then fails. From an empty folder:
 
 ```bash
 git clone https://github.com/melvinmathew9991/people-analytics-automation.git
@@ -23,7 +24,7 @@ cd people-analytics-automation
 python scripts/setup.py        # python3 on some Linux systems
 ```
 
-This takes about 5 to 10 minutes and ends with `Ready.` It installs Python 3.13 packages into `.venv`, creates `.env` with new random keys and runs the tests.
+This takes about 5 to 10 minutes, longer on a slow connection, and ends with `Ready.` It installs Python 3.13 packages into `.venv`, creates `.env` with new random keys and runs the tests.
 If this computer replaces an earlier one, copy the old `PA_HMAC_KEY` into `.env` before the first run.
 
 **In every new terminal**, from the project folder, turn on the environment and load the keys. Nothing loads `.env` by itself.
@@ -114,6 +115,7 @@ After a failed run the previous results are still published and the raw exports 
 | "another run is using" the folder | Wait until the other run or rollback has finished. The lock goes with it, also after a crash |
 | Exit code 1 | A step failed; the log names it |
 | "PA_HMAC_KEY not set" | The keys are not loaded. Repeat the last step of [Set up](#1-set-up-once), then run again: pseudonyms from this run match no other |
+| "ensurepip is not available" or "libgomp.so.1: cannot open" | Linux system packages are missing. Run `sudo apt install python3-venv libgomp1`, then `python3 scripts/setup.py` again |
 | "No module named pa" | The environment is off, or setup did not finish. Activate `.venv`, or run `python scripts/setup.py` again |
 | Git Bash says "uname: command not found" | It was opened from a terminal where an environment was already active. Open Git Bash from the Start menu instead |
 | "close programs that have files in it open" | Windows could not replace a results folder. Close Power BI, Excel or the dashboard, then run again |

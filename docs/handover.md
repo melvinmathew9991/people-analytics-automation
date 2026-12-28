@@ -26,8 +26,7 @@ What a new owner takes over, what to do before real data is used, and what is st
 
 - Power BI report file: extracts, measures and a [build guide](../powerbi/README.md) are ready; the measures have not been run in Power BI Desktop.
 - API: not deployed. The container image is built and tested in CI.
-- Runbook: tried in a fresh copy on Windows, not on Linux or a clean machine, and not by another person.
-- No version tag.
+- Runbook: followed in a fresh copy on Windows and in a new Ubuntu 24.04 container, not on a clean Windows machine and not by another person.
 - No time-to-promotion analysis or time-to-hire alert.
 
 Risks are in the [risk register](risk-register.md), and the order of work in the [project plan](project-plan.md).

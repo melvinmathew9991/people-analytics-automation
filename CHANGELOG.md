@@ -2,7 +2,7 @@
 
 Dates are the dates the work was committed. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.0.0: 28 December 2026
 
 ### Changed
 - The headcount forecast assumes no change unless another method is clearly better. On the reference run it is now "no change" (before: drift).
@@ -28,6 +28,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 - `.gitignore` extended to cover secrets, editor files, logs and local notes.
 
 ### Added
+- MIT licence for the code and documents. The source data keeps its own terms.
 - A lock: a second run or rollback in the same data folder stops at once.
 - Runbook: set-up, monthly run, checks, troubleshooting, rollback, dashboard, API and keys.
 - Case study built on the real-data findings.
@@ -75,7 +76,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 
 ## Baseline: 25 December 2026
 
-First commit, package version 1.0.0 (not tagged). Work before this date was not under version control.
+First commit, already numbered 1.0.0 in the package but never tagged. Work before this date was not under version control.
 
 - Simulated HR data, ingestion with pseudonyms, DuckDB warehouse and 9 data-quality checks.
 - KPI catalogue, attrition, survival, fairness, pay-equity, mobility and forecast analyses.
