@@ -1,6 +1,7 @@
 # Architecture
 
-High-level design of the system as built. Differences from the original design are in section 8, and planned changes in section 9.
+High-level design of the system as built. State as of 28 December 2026. Differences from the original design are in section 8,
+and the parts around the model in section 9.
 Schemas, API and errors are in the [low-level design](low-level-design.md).
 
 ## 1. System context and data flow
@@ -68,13 +69,14 @@ All code is in `src/pa/`.
 | `models/pay_equity.py` | Raw and adjusted gap per job category; 5% flag |
 | `models/mobility.py` | Promotion gap, internal fill rate, transfers |
 | `models/forecast.py` | Naive, seasonal naive, drift and damped ETS; the one with the lowest backtest error is published, with 80% ranges |
+| `rollback.py`, `logs.py` | Publishes an earlier run again; JSON logs with a run or request ID |
 | `reports/`, `alerts.py`, `powerbi.py`, `api.py` | HRBP pack, rule-based alerts, Power BI extracts, team-level API |
 | `manifest.py`, `retention.py` | Run manifest, saved model, check of published files; deletion on time |
 | `targets.py` | Success targets against ten seeds that were never used in development |
 | `stability.py` | Re-runs the pipeline on several seeds and compares the findings |
 | `opm/`, `mcg.py`, `marin.py`, `fulton.py`, `fevs.py`, `usajobs.py` | Real-data tracks |
 | `download.py`, `models/holdout.py` | Large downloads that resume; training on one period and testing on a later one |
-| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `fulton`, `fevs`, `usajobs`, `stability` |
+| `cli.py` | `pa run`, `opm`, `mcg`, `marin`, `fulton`, `fevs`, `usajobs`, `verify`, `rollback`, `purge`, `stability` |
 | `app/streamlit_app.py` | Dashboard; reads `data/outputs/` only |
 
 ## 3. Workflows
@@ -101,9 +103,13 @@ All code is in `src/pa/`.
 
 ## 5. Deployment
 
-Nothing is deployed yet. The API has a Dockerfile, and the dashboard needs only `data/outputs/`, so it can run
-on Streamlit Community Cloud. The image (562 MB, non-root, no modelling libraries) is built and tested in CI. Neither has been tested in its host. The CI workflow passes on GitHub;
-the monthly workflow has not run there yet.
+| Part | Where | State |
+|---|---|---|
+| Dashboard | [Streamlit Community Cloud](https://people-analytics-automation.streamlit.app/) | Live since 27 December 2026. It reads the results committed to `main` and updates when `main` changes |
+| Monthly run | GitHub Actions | First run passed on 27 December 2026, started by hand. Its results are kept as an artifact; they do not reach the live dashboard |
+| API | Container image: 562 MB, non-root, no modelling libraries | Built and tested in CI, not deployed |
+
+Operating steps are in the [runbook](runbook.md).
 
 ## 6. Tools considered and left out
 
@@ -137,19 +143,19 @@ the monthly workflow has not run there yet.
 | `.pbix` in the repository | CSV extracts, DAX measures and a build guide | Built by hand in Power BI Desktop; open item |
 | Requisition table for Power BI | KPI and funnel tables only | A filled requisition is one person's hire, and its agency fee reveals the salary |
 
-## 9. ML architecture and planned changes
+## 9. ML architecture
 
-| Part | Today | Planned | Sprint |
-|---|---|---|---|
-| Data pipeline | Contracts, pseudonyms, quality gate, all-or-nothing publication, moving monthly window | Retention and deletion | 16 |
-| Feature store | Features are columns of `fct_employee_month` | None needed: one monthly batch model, no real-time features, one source for training and scoring | – |
-| Embedding store | None | None needed: no text or language model | – |
-| Training | Every run, settings in `config/settings.toml`; the model is chosen on validation data, separate from test data | Same | Done in 16 |
-| Model registry | Saved model and JSON manifest per run in `data/runs/`, with hashes of data, model, settings and results | Same | Done in 16 |
-| Serving | Batch: results are files, read by the dashboard and API | Same | Done in 15 and 17 |
-| Monitoring | Quality checks; drift of inputs, calibration and ranking on every run, with alerts | Same | Done in 18 |
-| Feedback loop | Published predictions are compared with actual exits six months later, by risk band, because team counts are too small to show | Same; the model owner decides on changes | Done in 18 |
-| Rollback | Every run keeps its published files and model; `pa rollback` restores them | Same | Done in 18 |
+| Part | As built | Sprint |
+|---|---|---|
+| Data pipeline | Contracts, pseudonyms, quality gate, all-or-nothing publication, moving monthly window, deletion on time | 14, 16 |
+| Feature store | None. Features are columns of `fct_employee_month`: one monthly batch model, no real-time features, one source for training and scoring | – |
+| Embedding store | None: no text or language model | – |
+| Training | Every run, settings in `config/settings.toml`; the model is chosen on validation data, separate from test data | 16 |
+| Model registry | Saved model and JSON manifest per run in `data/runs/`, with hashes of data, model, settings and results | 16 |
+| Serving | Batch: results are files, read by the dashboard and API | 15, 17 |
+| Monitoring | Quality checks; drift of inputs, calibration and ranking on every run, with alerts | 18 |
+| Feedback loop | Published predictions are compared with actual exits six months later, by risk band, because team counts are too small to show. The model owner decides on changes | 18 |
+| Rollback | Every run keeps its published files and model; `pa rollback` restores them | 18 |
 
 **Model versions: JSON manifest or MLflow?** The manifest was chosen. There is one model a month and one user, so a tracking server adds upkeep and
 no answer the manifest lacks. MLflow becomes worthwhile with several models or people.
@@ -159,7 +165,7 @@ worthwhile when raw data is stored remotely and shared.
 
 ## 10. Scaling up
 
-The workload is about 480,000 employee-months, processed in under a minute on a laptop. Nothing below is needed at this size.
+The workload is about 480,000 employee-months, processed in 1 to 3 minutes on a laptop. Nothing below is needed at this size.
 
 | If this happens | Then |
 |---|---|

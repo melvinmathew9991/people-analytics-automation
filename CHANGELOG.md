@@ -5,6 +5,7 @@ Dates are the dates the work was committed. Versions follow [Semantic Versioning
 ## Unreleased
 
 ### Changed
+- All documents reviewed and out-of-date statements corrected: what is deployed, sprint status, audit findings, alert rules and retention.
 - The dashboard says why the simulated company's headcount range is so narrow.
 - The handover guide covers ownership, real data and open items; its operating steps moved to the runbook.
 - The dashboard opens on real data. The simulated company has one labelled tab, Product demo. Plain names, alerts grouped by type, one dark theme, and model statistics in sections that open on a click.

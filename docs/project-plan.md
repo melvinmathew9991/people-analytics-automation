@@ -1,7 +1,14 @@
 # Project plan
 
-Owner: Melvin Mathew. The original plan comes first, then [the sprint log](#sprint-log) of what was delivered, then [what is next](#next).
+Owner: Melvin Mathew. The original plan comes first, then [the sprint log](#sprint-log) of what was
+delivered, then [sprints 11 to 20](#sprints-11-to-20) in detail.
 Acceptance criteria are in the [scope of work](sow.md).
+
+**State on 28 December 2026.** Sprints 0 to 12 and 14 to 19 are done, apart from the Power BI report. Still open:
+
+1. The Power BI report file (sprint 13).
+2. The runbook followed on Linux and on a clean machine (sprint 20).
+3. The version tag (sprint 20).
 
 ## Original plan
 
@@ -39,6 +46,9 @@ Always kept: leakage screen, fairness audit, PII boundary, pay equity, baselines
 Sprints 0–10 were done before the project was under version control, so they have no branches or merge records. They
 entered git as one baseline commit on 25 December 2026. From sprint 11 on, each sprint has its own branch.
 
+The last column shows what was missing when the sprint ended. Later sprints closed several of these gaps: forecast ranges and choice of method,
+saved models (16), drift checks and the live dashboard (18).
+
 | Sprint | Status | Delivered | Dropped or still open |
 |---|---|---|---|
 | 0 Foundation | Done | Package, CI, docs, `.env.example`. Strict types, coverage gate and lock file were completed in sprint 10 | — (first CI run on GitHub passed on 25 December 2026) |
@@ -53,12 +63,22 @@ entered git as one baseline commit on 25 December 2026. From sprint 11 on, each 
 | 8 Audit and docs | Done | Results review, model card, DPIA, data cards, README | — |
 | 9 Real data (added) | Done | OPM, Montgomery County and Marin County tracks; Real data tab | — |
 | 10 Audit fixes and standards (added) | Done | Salary leak in the Power BI export closed; most counts under 10 hidden (exceptions found in the December audit); old results not reused after a failed run; team bands backtested; findings checked on seven seeds; strict types, 90% coverage gate, hash-checked lock | No saved model versions or drift monitoring |
+| 11 Fulton County data | Done | Vacancies, time to refill, exits and department outlook | — |
+| 12 Delivery documents | Done | Scope of work, success metrics, designs, governance, security, risk register | — |
+| 13 Power BI | **Open** | — | The report file, screenshots |
+| 14 Critical fixes | Done | All-or-nothing publication, small-count rule, clean dependencies, moving monthly window | — |
+| 15 Foundations | Done | One-command setup, scans, smaller tested API image | — |
+| 16 Data and modelling | Done | Manifests, saved models, model choice on validation data, forecast ranges, ten unseen seeds | One of seven targets missed: a false pay flag on seed 15 |
+| 17 Serving | Done | Typed API, rate limit, audit log, readiness check | API not deployed |
+| 18 Operations | Done | Drift checks, rollback, first monthly run on GitHub, live dashboard | — |
+| 19 Real data first | Done | Employee survey and job announcements; dashboard led by real data | — |
+| 20 Handover | In progress | Runbook, case study, final scans and load test, evidence per deliverable | Runbook on Linux and a clean machine, version tag |
 
 One modelling point to know: the attrition test is split by time, and intervals resample whole employees, but the
 same person can be in both training and test (88% of test rows). In a one-off check, holding those people out of training
 changed PR-AUC from 0.103 to 0.101 on the same rows.
 
-## Next
+## Sprints 11 to 20
 
 The order follows the audit of 26 December 2026: critical fixes first, then foundations. Sprints 11 and 13 keep their original numbers but come later, so that
 they build on the fixed base. Each sprint lasts two weeks or less, has one branch and one pull request, and ends with a review note in `docs/reviews/`.
@@ -68,8 +88,10 @@ documents and changelog are updated, and the owner has approved the pull request
 
 ### Sprint 12: Delivery documents
 
+**Status:** done.
+
 Audit, scope of work, success metrics, designs, governance, security, responsible AI and risk register. The first monthly run, deployment and version tag, once
-planned here, moved to sprints 18 and 19.
+planned here, moved to sprints 18 and 20.
 
 ### Sprint 14: Critical fixes
 
@@ -142,6 +164,8 @@ Branch `sprint-11-fulton-data`. **Goal:** The methods are tested on real vacanci
 
 ### Sprint 13: Power BI
 
+**Status:** open. The extracts, measures and [build guide](../powerbi/README.md) are ready.
+
 Branch `sprint-13-powerbi`. **Goal:** The same numbers are available in Power BI.
 
 - **User stories:** As a reporting team, I can use the results in the tool we already have.
@@ -204,7 +228,7 @@ Branch `sprint-19-real-data`. **Goal:** A visitor sees findings from real data f
 ### Sprint 20: Handover
 
 **Status:** in progress. The [runbook](runbook.md) is written. Set-up, a monthly run, a failed run, checks, rollback, dashboard and API were tried in a fresh copy on Windows; Linux and a clean machine are still to do. The final
-security scan and load test passed. See the [review note](reviews/sprint-20.md).
+security scan and load test passed. Merged in pull request #23 on 27 December 2026. See the [review note](reviews/sprint-20.md).
 
 Branch `sprint-20-handover`. **Goal:** Another team could take over.
 
@@ -219,4 +243,4 @@ Branch `sprint-20-handover`. **Goal:** Another team could take over.
 - **Test plan:** Full suite including the slow test; runbook followed on a clean machine.
 - **Demo:** Final walkthrough.
 
-**Backlog:** time-to-promotion, time-to-hire alert, a Mobility & learning page, more dashboard filters.
+**Backlog:** time-to-promotion, time-to-hire alert, a Mobility & learning page, more dashboard filters, a check that stops `pa run` from writing over real exports.

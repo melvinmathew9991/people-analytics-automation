@@ -14,21 +14,21 @@ is ready to be measured. Small test runs on seed 7 (1,500 employees) do not coun
 | Time from export to report pack | Under 5 minutes | Run log |
 | Metric definitions | One per KPI; dashboard, pack, API and Power BI agree | Reconciliation test; Power BI by hand |
 | Wrong data published | None: a failed check or step publishes nothing | Failure tests |
-| Handover | Another person completes a run from the runbook alone | Walkthrough in sprint 20 |
+| Handover | Another person completes a run from the runbook alone | Not measured yet. The author followed the [runbook](runbook.md) in a fresh copy; another person has not |
 
 These measure the product. Effects on real attrition or pay cannot be measured without a real employer.
 
 ## Model measures (seeds 7 to 16)
 
-| Area | Target | Known results, seeds 42 and 1 to 6 |
+| Area | Target | Known on 26 December, when the targets were set (seeds 42 and 1 to 6) |
 |---|---|---|
 | Attrition model | PR-AUC gain over tenure-only has a 95% interval above zero on at least 8 of 10 seeds | Seed 42: +0.013 (+0.006 to +0.021) |
 | Team bands | High teams have a higher observed exit rate than normal teams on at least 9 of 10 seeds | 7 of 7 |
 | Pay equity, false alarms | No unplanted category flagged on any seed | None on 7 seeds |
 | Pay equity, recovery | Interval covers the planted gap in at least 90% of reported categories, all seeds together | Seed 42: 30 of 30 |
 | Leakage | No unreviewed feature above 0.35 Gini; the planted leak is caught | Highest 0.21 |
-| Forecast choice | The published model has the lowest mean backtest error for that run | Not met today: ETS is always published |
-| Forecast intervals | 80% intervals contain 70% to 90% of actual values in the backtest | No intervals today |
+| Forecast choice | The published model has the lowest mean backtest error for that run | Not met then: ETS was always published |
+| Forecast intervals | 80% intervals contain 70% to 90% of actual values in the backtest | No intervals then |
 | Fairness | Recall and flag-rate gaps by gender and age reported on every run. A gender recall gap whose interval excludes zero gets a written review | Excludes zero on 3 of 7 seeds |
 
 Missing two of the three planted pay gaps on one seed would not break a target above, so the number of planted gaps found is reported next to them.
@@ -59,10 +59,10 @@ No accuracy target: these results are already published. They must reproduce exa
 
 ## Service and engineering measures
 
-| Measure | Target | Measured 26 December 2026 |
+| Measure | Target | Measured 26 and 27 December 2026 |
 |---|---|---|
-| Full run | Under 5 minutes on a laptop | 51 seconds |
-| API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | 31 ms (27 December, [load test](reviews/sprint-17.md#load-test)) |
+| Full run | Under 5 minutes on a laptop | 51 seconds; about 3 minutes with other work on the same laptop |
+| API latency, 95th percentile | Under 500 ms, local container, 10 clients at once | 31 ms on a laptop, 25 ms in CI ([load test](reviews/sprint-20.md#load-test)) |
 | API availability | No target until it is hosted | Not deployed |
 | Test coverage of `src/` | At least 90% | 98% |
 | Dependency advisories with a fix available | 0 | 0 |

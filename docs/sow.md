@@ -1,6 +1,6 @@
 # Scope of work
 
-People Analytics & Automation · Owner: Melvin Mathew · Version 1, 26 December 2026
+People Analytics & Automation · Owner: Melvin Mathew · Version 1, 26 December 2026 · Status updated 28 December 2026
 
 An independent project, run to client-delivery standards. No client commissioned it. It is designed for the target organisation in
 the [project brief](project-brief.md), and has two parts: findings from six real public sources, and a monthly HR reporting
@@ -50,12 +50,12 @@ Turn the working analytics pipeline into a product another team could install, r
 
 ## 5. Milestones
 
-| Milestone | Sprints | Review question |
-|---|---|---|
-| M1 Safe to publish | 12, 14 | Are the critical gaps closed? The repository becomes public here |
-| M2 Repeatable | 15, 16 | Can someone else rebuild it and get the same results? |
-| M3 Complete | 11, 13, 17 | Are all outputs built and tested? |
-| M4 Handed over | 18, 19, 20 | Can another team run it from the runbook alone? |
+| Milestone | Sprints | Review question | Status |
+|---|---|---|---|
+| M1 Safe to publish | 12, 14 | Are the critical gaps closed? The repository becomes public here | Reached |
+| M2 Repeatable | 15, 16 | Can someone else rebuild it and get the same results? | Reached |
+| M3 Complete | 11, 13, 17 | Are all outputs built and tested? | Open: Power BI |
+| M4 Handed over | 18, 19, 20 | Can another team run it from the runbook alone? | Open: clean machine and version tag |
 
 ## 6. Assumptions
 

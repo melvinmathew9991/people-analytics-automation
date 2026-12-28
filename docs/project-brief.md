@@ -1,6 +1,6 @@
 # Project brief
 
-People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 27 December 2026
+People Analytics & Automation · Owner: Melvin Mathew · Written 14 October 2026 · Updated 28 December 2026
 
 This is an independent project with no commissioning client. It has two parts:
 
@@ -41,9 +41,10 @@ careful with personal data.
 | Pay-equity check against the EU directive's 5% rule | Dashboard, report pack | Delivered |
 | Promotion, internal hiring and transfer analysis | Dashboard | Delivered, without time-to-promotion |
 | Headcount forecast per business unit | Dashboard | Delivered |
-| Dashboard, monthly report pack, alerts and API | `app/`, `src/pa/` | Built; dashboard deployed, API not deployed |
+| Dashboard, monthly report pack, alerts and API | `app/`, `src/pa/` | Built; [dashboard live](https://people-analytics-automation.streamlit.app/), API not deployed |
 | Power BI report | [Build guide](../powerbi/README.md) | Extracts and measures ready; report file open |
-| Data protection assessment, model and data cards, handover guide | `docs/` | Delivered |
+| Case study on the real-data findings | [Case study](case-study.md) | Delivered |
+| Data protection assessment, model and data cards, runbook, handover guide | `docs/` | Delivered |
 
 ## 4. Out of scope
 

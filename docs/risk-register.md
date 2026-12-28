@@ -1,9 +1,11 @@
 # Risk register
 
-Reviewed at the end of every sprint. The owner of every risk is Melvin Mathew; the "role" column shows who would own it in a real organisation.
+Reviewed at the end of every sprint, last on 28 December 2026. The owner of every risk is Melvin Mathew; the "role" column shows who would own it in a real organisation.
 Severity combines likelihood and impact.
 
-## Open audit findings (26 December 2026)
+## Audit findings of 26 December 2026
+
+All 13 are closed.
 
 | ID | Finding | Severity | Role | Action | Sprint |
 |---|---|---|---|---|---|
@@ -30,10 +32,11 @@ Severity combines likelihood and impact.
 | R3 | Data | A public source changes layout or terms | Medium | Medium | Column checks stop the run; cached files; terms checked before each new use |
 | R4 | Data | Simulated data makes the methods look better than they are | High | Medium | Dashboard and README lead with real data; simulated results described as recovery |
 | R5 | Security | A key is exposed | Low | High | Keys only in the environment; secret scan; replacement steps in [security](security.md#5-access-and-secrets) |
-| R6 | Security | Alerts about real teams are posted to a public repository | Low | High | Private repository required for real data; stated in the handover guide |
+| R6 | Security | Alerts about real teams are posted to a public repository | Low | High | Private repository required for real data; stated in the [handover guide](handover.md#using-real-company-data) |
 | R7 | Delivery | One person does all the work and all the reviews | High | Medium | Small sprints; automated checks; written review notes |
 | R8 | Delivery | Free hosting limits rule out the API | Medium | Low | The tested container image is the deliverable |
 | R9 | Delivery | Scope grows | Medium | Medium | Change process in the [scope of work](sow.md#7-change-requests) |
 | R10 | Compliance | The output is used against an individual | Low | High | No individual scores exist; prohibited uses stated; human oversight |
 | R11 | Compliance | Documents are read as legal advice or certification | Medium | High | "Designed to align with" wording; list of points for a lawyer |
 | R12 | Compliance | Montgomery County data has no stated licence | Low | Medium | Aggregates only; attribution; check terms before wider reuse |
+| R13 | Data | `pa run` without `--skip-generate` writes simulated files over real exports in `data/raw/` | Medium | High | Stated in the [runbook](runbook.md#on-a-computer) and handover guide; the exports would have to be taken again. No check in the code yet |
